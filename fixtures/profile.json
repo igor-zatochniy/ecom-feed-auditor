@@ -1,0 +1,13 @@
+{
+  "source": "Tea Atelier",
+  "market": "UA",
+  "locale": "uk-UA",
+  "currency": "UAH",
+  "channel": "Google",
+  "kind": "full",
+  "format": "auto",
+  "encoding": "utf-8",
+  "decimal": ".",
+  "id_as_sku": false,
+  "mode": "file"
+}

@@ -1,0 +1,15 @@
+/feed-data/
+/*.exe
+/feed-auditor
+/ecom-feed-auditor
+/report.*
+/coverage.out
+.env
+.env.*
+/private/
+/uploads/
+/exports/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

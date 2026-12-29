@@ -1,0 +1,19 @@
+id,sku,title,link,image_link,price_minor,currency,availability,gtin,mpn,brand,item_group_id,sale_minor,sale_price_effective_date,product_type
+T250,T250,Улун · 250 г,https://tea.example/oolong?sku=T250,https://tea.example/img/T250.jpg,32900,UAH,in_stock,0482000100001,MPN-0,Tea Atelier,OOLONG,,,Улуны
+T250C,T250C,Улун сливочный · 250 г,https://tea.example/tea/t250c?sku=T250C,https://tea.example/img/T250C.jpg,32900,UAH,in_stock,0482000100018,MPN-1,Tea Atelier,,,,Улуны
+T100,T100,Улун · 100 г,https://tea.example/oolong?sku=T100,https://tea.example/img/T100.jpg,14900,UAH,in_stock,0482000100025,MPN-2,Tea Atelier,OOLONG,,,Улуны
+T500,T500,Улун · 500 г,https://tea.example/oolong?sku=T500,https://tea.example/img/T500.jpg,59900,UAH,in_stock,0482000100032,MPN-3,Tea Atelier,OOLONG,48900,2026-12-01T00:00:00Z/2026-12-15T00:00:00Z,Улуны
+T600,T600,Сенча · 100 г,https://tea.example/tea/t600?sku=T600,https://tea.example/img/T600.jpg,21000,UAH,in_stock,0482000100049,MPN-4,Tea Atelier,,,,Чай
+T700,T700,Матча · 50 г,https://tea.example/tea/t700?sku=T700,https://tea.example/img/T700.jpg,45000,UAH,in_stock,0482000100056,MPN-5,Tea Atelier,,,,Чай
+T800,T800,Пуэр · 200 г,https://tea.example/tea/t800?sku=T800,https://tea.example/img/T800.jpg,80000,UAH,in_stock,0482000100063,MPN-6,Tea Atelier,,,,Чай
+T900,T900,Ассам · 100 г,https://tea.example/tea/t900?sku=T900,https://tea.example/img/T900.jpg,33000,UAH,in_stock,0482000100070,MPN-7,Tea Atelier,,,,Чай
+M500,M500,Дарджилинг · 100 г,https://tea.example/tea/m500?sku=M500,https://tea.example/img/M500.jpg,26900,UAH,in_stock,0482000100087,MPN-8,Tea Atelier,,,,Чай
+M100,M100,Эрл Грей · 100 г,https://tea.example/tea/m100?sku=M100,https://tea.example/img/M100.jpg,22000,UAH,in_stock,12345678,MPN-9,Tea Atelier,,,,Чай
+M600,M600,Жасмин · 100 г,https://tea.example/tea/m600?sku=M600,https://tea.example/img/M600.jpg,17500,UAH,in_stock,,MPN-10,Tea Atelier,,,,Чай
+M200,M200,Белый чай · 50 г,https://tea.example/tea/m200?sku=M200,https://tea.example/img/M200.jpg,34900,UAH,in_stock,0482000100117,MPN-11,Tea Atelier,,,,Чай
+M300,M300,Ройбуш · 100 г,https://tea.example/tea/m300?sku=M300,https://tea.example/img/M300.jpg,28900,UAH,in_stock,0482000100124,MPN-12,Tea Atelier,,,,Чай
+M400,M400,Да Хун Пао · 100 г,https://tea.example/tea/m400?sku=M400,https://tea.example/img/M400.jpg,39900,UAH,in_stock,0482000100131,MPN-13,Tea Atelier,,,,Чай
+DUP,DUP,Чабрец · 50 г,https://tea.example/tea/dup?sku=DUP,https://tea.example/img/DUP.jpg,8500,UAH,in_stock,0482000100148,MPN-14,Tea Atelier,,,,Чай
+DUP,DUP,Мята · 50 г,https://tea.example/tea/dup?sku=DUP,https://tea.example/img/DUP.jpg,9500,UAH,in_stock,0482000100155,MPN-15,Tea Atelier,,,,Чай
+M700,GABA50,Габа · 50 г,https://tea.example/tea/m700?sku=GABA50,https://tea.example/img/M700.jpg,29900,UAH,in_stock,0482000100162,MPN-16,Tea Atelier,,,,Чай
+M701,GABA50,Габа · подарочная упаковка,https://tea.example/tea/m701?sku=GABA50,https://tea.example/img/M701.jpg,34900,UAH,in_stock,0482000100179,MPN-17,Tea Atelier,,,,Чай
