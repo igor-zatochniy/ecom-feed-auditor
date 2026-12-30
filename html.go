@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"golang.org/x/net/html"
+	"io"
 	"strconv"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 func attr(n *html.Node, k string) string {
@@ -34,8 +36,17 @@ func walk(n *html.Node, f func(*html.Node) bool) {
 	}
 }
 func visible(n *html.Node) bool {
-	style := strings.ReplaceAll(strings.ToLower(attr(n, "style")), " ", "")
-	return !has(n, "hidden") && attr(n, "aria-hidden") != "true" && !strings.Contains(style, "display:none") && !strings.Contains(style, "visibility:hidden") && n.Data != "template" && n.Data != "noscript"
+	style := strings.ToLower(strings.Join(strings.Fields(attr(n, "style")), ""))
+	return !has(n, "hidden") && !strings.EqualFold(attr(n, "aria-hidden"), "true") && !strings.Contains(style, "display:none") && !strings.Contains(style, "visibility:hidden") && n.Data != "template" && n.Data != "noscript"
+}
+func noIndexDirective(content string) bool {
+	content = strings.ReplaceAll(content, ":", " ")
+	for _, token := range strings.Fields(strings.ReplaceAll(content, ",", " ")) {
+		if strings.EqualFold(token, "noindex") || strings.EqualFold(token, "none") {
+			return true
+		}
+	}
+	return false
 }
 func visibleText(n *html.Node) string {
 	var b strings.Builder
@@ -86,15 +97,15 @@ func extractHTML(b []byte, p *Page) {
 		case "html":
 			p.Locale = attr(n, "lang")
 		case "meta":
-			if attr(n, "name") == "robots" && strings.Contains(strings.ToLower(attr(n, "content")), "noindex") {
+			if strings.EqualFold(attr(n, "name"), "robots") && noIndexDirective(attr(n, "content")) {
 				p.NoIndex = true
 			}
 		case "link":
-			if attr(n, "rel") == "canonical" {
+			if strings.EqualFold(attr(n, "rel"), "canonical") {
 				p.Canonical = attr(n, "href")
 			}
 		case "script":
-			if attr(n, "type") == "application/ld+json" && n.FirstChild != nil {
+			if strings.EqualFold(attr(n, "type"), "application/ld+json") && n.FirstChild != nil {
 				blocks = append(blocks, n.FirstChild.Data)
 			}
 		}
@@ -226,6 +237,52 @@ func typed(o object, t string) bool {
 	}
 	return false
 }
+
+// Decode JSON-LD without silently replacing repeated properties at any nesting level.
+func schemaValue(d *json.Decoder, depth int) (any, error) {
+	if depth > 64 {
+		return nil, fmt.Errorf("превышена глубина JSON-LD")
+	}
+	t, err := d.Token()
+	if err != nil {
+		return nil, err
+	}
+	switch t {
+	case json.Delim('{'):
+		obj := object{}
+		for d.More() {
+			key, err := d.Token()
+			name, ok := key.(string)
+			if err != nil || !ok {
+				return nil, fmt.Errorf("неверный ключ JSON-LD")
+			}
+			if _, dup := obj[name]; dup {
+				return nil, fmt.Errorf("повторное поле JSON-LD")
+			}
+			value, err := schemaValue(d, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			obj[name] = value
+		}
+		_, err = d.Token()
+		return obj, err
+	case json.Delim('['):
+		var values []any
+		for d.More() {
+			value, err := schemaValue(d, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			values = append(values, value)
+		}
+		_, err = d.Token()
+		return values, err
+	default:
+		return t, nil
+	}
+}
+
 func schema(blocks []string, p *Page) {
 	refs := map[string]object{}
 	ambiguous := map[string]bool{}
@@ -257,12 +314,16 @@ func schema(blocks []string, p *Page) {
 		}
 	}
 	for _, block := range blocks {
-		var v any
 		d := json.NewDecoder(strings.NewReader(block))
 		d.UseNumber()
-		if !json.Valid([]byte(block)) || d.Decode(&v) != nil {
-			p.SchemaNote = "Есть неразбираемый блок JSON-LD"
-			continue
+		v, err := schemaValue(d, 0)
+		if err != nil {
+			p.SchemaNote = "Некорректный блок JSON-LD или повторяющиеся поля"
+			return
+		}
+		if _, err = d.Token(); err != io.EOF {
+			p.SchemaNote = "Есть лишние данные после блока JSON-LD"
+			return
 		}
 		scan(v, 0)
 	}

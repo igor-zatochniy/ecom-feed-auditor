@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.2.0"
+const version = "1.2.1"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -235,7 +235,13 @@ func amount(s, decimal string) (*int64, string, error) {
 }
 func stock(v string) string {
 	v = strings.ToLower(strings.TrimSpace(v))
-	v = v[strings.LastIndex(v, "/")+1:]
+	// Only strip a known vocabulary prefix, never part of a mixed status.
+	for _, prefix := range []string{"https://schema.org/", "http://schema.org/", "schema.org/"} {
+		if strings.HasPrefix(v, prefix) {
+			v = strings.TrimPrefix(v, prefix)
+			break
+		}
+	}
 	switch strings.NewReplacer("_", "", " ", "", "-", "").Replace(v) {
 	case "true", "instock", "limitedavailability", "onlineonly", "вналичии", "внаявності", "1":
 		return "in_stock"

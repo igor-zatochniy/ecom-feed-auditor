@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -96,6 +97,15 @@ func main() {
 		format := f.String("format", "json", "json, html, csv")
 		out := f.String("out", "", "файл отчёта")
 		f.Parse(args)
+		if cmd == "showcase" {
+			*format = "html"
+		}
+		if *format != "csv" && *format != "json" && *format != "html" {
+			log.Fatal("выберите csv, json или html")
+		}
+		if *out != "" {
+			check(checkOutput(*out, *feed, *pages, *profile))
+		}
 		var s *Snapshot
 		var e error
 		if cmd == "demo" || cmd == "showcase" {
@@ -134,21 +144,61 @@ func main() {
 			h.Snapshot = "demo-feed"
 			h.Started = demoTime
 			h.Created = demoTime
-			*format = "html"
 		}
 		report := audit(context.Background(), h, s, nil, nil)
-		var w io.Writer = os.Stdout
-		if *out != "" {
-			file, err := os.Create(*out)
-			check(err)
-			defer file.Close()
-			w = file
+		if *out == "" {
+			check(export(os.Stdout, report, *format))
+		} else {
+			check(exportFile(*out, report, *format))
 		}
-		check(export(w, report, *format))
 	default:
 		log.Fatal("Команды: serve | audit | demo | showcase. Используйте -help после команды.")
 	}
 }
+func checkOutput(path string, inputs ...string) error {
+	dst, err := os.Lstat(path)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !dst.Mode().IsRegular() {
+		return fmt.Errorf("для отчёта выберите обычный файл")
+	}
+	for _, name := range inputs {
+		if name == "" {
+			continue
+		}
+		src, err := os.Stat(name)
+		if err != nil {
+			return err
+		}
+		if os.SameFile(src, dst) {
+			return fmt.Errorf("файл отчёта совпадает с исходным файлом %q", name)
+		}
+	}
+	return nil
+}
+
+// Keep the previous report intact until the complete replacement is closed.
+func exportFile(path string, r *Report, format string) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".feed-report-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	writeErr := export(tmp, r, format)
+	closeErr := tmp.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
 func check(e error) {
 	if e != nil {
 		log.Fatal(e)
@@ -178,7 +228,9 @@ func export(w io.Writer, r *Report, format string) error {
 	case "json":
 		return json.NewEncoder(w).Encode(r)
 	case "csv":
-		_, _ = io.WriteString(w, "\uFEFF")
+		if _, err := io.WriteString(w, "\uFEFF"); err != nil {
+			return err
+		}
 		c := csv.NewWriter(w)
 		c.Comma = ';'
 		c.UseCRLF = true

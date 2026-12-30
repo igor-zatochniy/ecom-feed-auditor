@@ -285,11 +285,24 @@ func (a *app) stop(w http.ResponseWriter, r *http.Request) {
 		if cancel != nil {
 			cancel()
 		} else {
-			delete(a.running, id)
 			var h Head
-			_ = a.st.get("audit_runs", id, &h)
+			if a.st.get("audit_runs", id, &h) != nil {
+				problem(w, 500, "Не удалось прочитать запуск")
+				return
+			}
 			h.Status = "cancelled"
-			_ = a.st.put("audit_runs", id, h)
+			h.Reason = "Проверка остановлена до запуска"
+			if a.st.put("audit_runs", id, h) != nil {
+				problem(w, 500, "Не удалось записать отмену")
+				return
+			}
+			delete(a.running, id)
+		}
+	} else {
+		var h Head
+		if err := a.st.get("audit_runs", id, &h); err != nil {
+			problem(w, 404, "Запуск не найден")
+			return
 		}
 	}
 	reply(w, 202, map[string]string{"run_id": id})

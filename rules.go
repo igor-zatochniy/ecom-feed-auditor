@@ -223,18 +223,17 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 	}
 	if p.SchemaNote != "" {
 		r.add("SCHEMA_REVIEW", "REVIEW", "Однозначный Offer", p.SchemaNote)
+		return
 	}
 	if p.SchemaPrice != nil && p.Price != nil && p.PriceNote == "" {
 		if p.SchemaCurrency != "" && p.Currency != "" && p.SchemaCurrency == p.Currency {
-			if p.SchemaNote == "" {
-				r.pass("SCHEMA_REVIEW")
-			}
+			r.pass("SCHEMA_REVIEW")
 			if *p.SchemaPrice != *p.Price {
 				r.add("SCHEMA_PRICE_DIFF", "FAIL", money(*p.Price, p.Currency), money(*p.SchemaPrice, p.SchemaCurrency))
 			} else {
 				r.pass("SCHEMA_PRICE_DIFF")
 			}
-		} else if p.SchemaNote == "" {
+		} else {
 			r.add("SCHEMA_REVIEW", "REVIEW", p.Currency, p.SchemaCurrency)
 		}
 	}
@@ -317,11 +316,11 @@ func audit(ctx context.Context, h Head, s *Snapshot, prev *Report, progress func
 				switch field {
 				case "image_link", "title":
 					// Missing descriptive fields do not invalidate a stable variant.
-				case "price", "currency", "sale_price", "sale_interval", "price#2", "sale_price#2", "currencyid#2", "sale_price_effective_date#2":
+				case "price", "currency", "sale_price", "sale_interval", "price#2", "price_minor#2", "sale_price#2", "sale_minor#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
 					r.Price = nil
 				case "gtin#2", "barcode#2":
 					uniqueGTIN = false
-				case "availability", "availability#2":
+				case "availability", "availability#2", "stock#2":
 					r.Offer.Stock = ""
 				default:
 					block = true
@@ -426,7 +425,7 @@ func diff(r, prev *Report) {
 	for _, x := range r.Results {
 		id := x.Offer.ID
 		for code, state := range x.Checks {
-			if state == "PASS" {
+			if state == "PASS" && id != "" && x.Checks["ID_DUP"] != "FAIL" {
 				passed[key{id, code}] = true
 			}
 		}

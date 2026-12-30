@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -176,7 +177,11 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 				recordDepth = len(path)
 				fields = map[string]string{}
 				for _, a := range x.Attr {
-					fields["@"+a.Name.Local] = a.Value
+					key := "@" + a.Name.Local
+					if _, exists := fields[key]; exists {
+						return fmt.Errorf("запись %d: повторяется атрибут XML %s", len(s.Offers)+1, key)
+					}
+					fields[key] = a.Value
 				}
 			} else if fields != nil && len(path) == recordDepth+1 {
 				key = x.Name.Local
@@ -255,10 +260,9 @@ func (s *Snapshot) add(raw map[string]string) error {
 		return ""
 	}
 	o := Offer{Row: len(s.Offers) + 1, ID: get("id", "offer_id", "@id"), SKU: get("sku"), Title: get("title", "name", "название"), Group: get("item_group_id", "group_id", "@group_id"), Image: get("image_link", "picture", "image"), Link: get("link", "url"), Brand: get("brand", "vendor"), GTIN: get("gtin", "barcode"), MPN: get("mpn", "vendorcode"), Category: get("product_type", "category", "categoryid"), Raw: raw}
-	if s.Config.Format == "yml" {
-		o.ID = get("id", "@id")
-		if raw["@id"] != "" {
-			o.ID = raw["@id"]
+	if s.Config.Format == "yml" && s.Config.Fields["id"] == "" {
+		if id, ok := m["@id"]; ok {
+			o.ID = id
 		}
 	}
 	if s.Config.IDasSKU && o.SKU == "" {
@@ -294,7 +298,7 @@ func (s *Snapshot) add(raw map[string]string) error {
 	if !ok || o.Base == nil || *o.Base <= 0 {
 		o.Invalid = append(o.Invalid, "price")
 	}
-	if o.Currency == "" && s.Config.Format == "csv" {
+	if o.Currency == "" && (s.Config.Format == "csv" || s.Config.Format == "tsv") {
 		o.Currency = s.Config.Currency
 	}
 	if !currencyRx.MatchString(o.Currency) {
@@ -331,11 +335,14 @@ func (s *Snapshot) add(raw map[string]string) error {
 	if o.Title == "" && s.Config.Channel == "Google" {
 		o.Invalid = append(o.Invalid, "title")
 	}
-	for k := range m {
-		switch k {
-		case "id#2", "price#2", "sale_price#2", "link#2", "availability#2", "sku#2", "gtin#2", "barcode#2", "currencyid#2", "sale_price_effective_date#2":
-			o.Invalid = append(o.Invalid, k)
+	if s.Config.Format == "rss" || s.Config.Format == "yml" {
+		for k := range m {
+			switch k {
+			case "id#2", "offer_id#2", "price#2", "price_minor#2", "sale_price#2", "sale_minor#2", "link#2", "url#2", "availability#2", "stock#2", "sku#2", "gtin#2", "barcode#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
+				o.Invalid = append(o.Invalid, k)
+			}
 		}
+		sort.Strings(o.Invalid)
 	}
 	s.Offers = append(s.Offers, o)
 	return nil

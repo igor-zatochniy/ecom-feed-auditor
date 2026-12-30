@@ -219,7 +219,9 @@ func (w *crawler) observe(o Offer) Page {
 			p.Note = "Ожидался HTML"
 		} else {
 			extractHTML(r.data, &p)
-			p.NoIndex = p.NoIndex || strings.Contains(strings.ToLower(r.headers.Get("X-Robots-Tag")), "noindex")
+			for _, value := range r.headers.Values("X-Robots-Tag") {
+				p.NoIndex = p.NoIndex || noIndexDirective(value)
+			}
 		}
 	}
 	if w.config.Images && o.Image != "" {

@@ -122,6 +122,8 @@ const pick = (name, items, def) =>
   name +
   '">' +
   Object.entries(items)
+    // Integer-like keys precede other properties in JS, including the default option.
+    .sort(([a], [b]) => Number(b === "") - Number(a === ""))
     .map(
       ([k, v]) =>
         '<option value="' + esc(k) + '" ' + (def === k ? "selected" : "") + ">" + esc(v) + "</option>",
@@ -423,18 +425,29 @@ function searchDialog() {
   );
   const input = $("#find");
   const results = () => {
-    const q = input.value.trim().toLowerCase(),
-      matches = [];
+    const q = input.value.trim().toLowerCase();
+    const ids = [],
+      skus = [],
+      other = [];
+    const limit = 9;
     for (const x of r.results) {
       if (!q && x.findings.length === 0) continue;
       const o = x.offer;
+      const group = q && o.id.toLowerCase() === q ? ids : q && o.sku.toLowerCase() === q ? skus : other;
+      if (group.length >= limit) continue;
       const f = x.findings.find((f) => (f.title + " " + f.rule).toLowerCase().includes(q));
-      if (!f && ![o.title, o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)) continue;
-      matches.push(
+      if (
+        group === other &&
+        !f &&
+        ![o.title, o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)
+      )
+        continue;
+      group.push(
         `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(o.title)}</b><small>${esc(f?.title || o.sku || "Строка " + o.row)}</small></span>${icon("right")}</button>`,
       );
-      if (matches.length === 9) break;
+      if (ids.length === limit || (!q && other.length === limit)) break;
     }
+    const matches = [...ids, ...skus, ...other].slice(0, limit);
     $("#matches").innerHTML = matches.length
       ? '<div class="navlabel">' + (q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
       : '<div class="empty">Совпадений нет</div>';
@@ -474,12 +487,14 @@ for (const event of ["mouseover", "mouseout", "focusin", "focusout"])
 function priceSummary(x) {
   const o = x.offer,
     p = x.page;
-  if (!p || x.variant !== "exact" || x.effective_minor == null || p.price_minor == null) return "";
+  if (!p || x.variant !== "exact" || p.price_note || x.effective_minor == null || p.price_minor == null)
+    return "";
   const rows = [
     ["Фид", x.effective_minor, o.currency],
     ["На сайте", p.price_minor, p.currency],
   ];
-  if (p.schema_price_minor != null) rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
+  if (p.schema_price_minor != null && !p.schema_note)
+    rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
   return `<section class="priceCompare" style="--n:${rows.length}">${rows.map(([name, value, currency]) => `<div><small>${name}</small><b>${esc(money(value, currency))}</b></div>`).join("")}</section>`;
 }
 
@@ -505,13 +520,13 @@ function listing() {
     tab +
     '"><div class="filters"><input aria-label="Поиск" name="q" placeholder="Поиск по ID, SKU, названию…">' +
     available
-      .map(([k, t, v]) =>
-        pick(
-          k,
-          { "": t, ...Object.fromEntries([...new Set(v.filter(Boolean))].sort().map((s) => [s, label(s)])) },
-          filters[k],
-        ),
-      )
+      .map(([k, t, values]) => {
+        const options = new Set(values.filter(Boolean));
+        if (filters[k]) options.add(filters[k]);
+        const literal = k === "brand" || k === "category";
+        const entries = [...options].sort().map((s) => [s, literal ? s : label(s)]);
+        return pick(k, { "": t, ...Object.fromEntries(entries) }, filters[k]);
+      })
       .join("") +
     act("reset", "Сбросить", "", "plain") +
     '</div><div id="rows"></div></div>'
@@ -564,7 +579,7 @@ function updateTable() {
                 : [
                     esc(o.sku || "—"),
                     esc(money(x.effective_minor, o.currency)),
-                    esc(x.variant === "exact" ? money(p.price_minor, p.currency) : "—"),
+                    esc(x.variant === "exact" && !p.price_note ? money(p.price_minor, p.currency) : "—"),
                     esc(label(o.availability) || "—"),
                     fmt(x.findings.length),
                   ];
@@ -659,8 +674,8 @@ function details(n) {
         "Активный SKU": p.candidates?.join(", ") || p.sku,
         "Базовая цена": money(o.price_minor, o.currency),
         "Цена с учётом акции": money(x.effective_minor, o.currency),
-        "Цена на странице": money(p.price_minor, p.currency),
-        "Цена в Offer": money(p.schema_price_minor, p.schema_currency),
+        "Цена на странице": p.price_note || money(p.price_minor, p.currency),
+        "Цена в Offer": p.schema_note || money(p.schema_price_minor, p.schema_currency),
         "Сравнение цен": label(x.price_state),
         "Наличие в фиде": label(o.availability),
         "Наличие на сайте": label(p.availability),
