@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
 	"flag"
@@ -217,7 +218,24 @@ func export(w io.Writer, r *Report, format string) error {
 		if e != nil {
 			return e
 		}
-		html := strings.Replace(string(body), `<link rel="stylesheet" href="/style.css">`, "<style>"+string(css)+"</style>", 1)
+		logo, err := files.ReadFile("web/logo.svg")
+		if err != nil {
+			return err
+		}
+		style := string(css)
+		for _, font := range []string{"onest-latin.woff2", "onest-cyrillic.woff2"} {
+			data, err := files.ReadFile("web/" + font)
+			if err != nil {
+				return err
+			}
+			style = strings.ReplaceAll(style, "/"+font, "data:font/woff2;base64,"+base64.StdEncoding.EncodeToString(data))
+		}
+		license, err := files.ReadFile("web/Onest-OFL.txt")
+		if err != nil {
+			return err
+		}
+		html := strings.Replace(string(body), `<link rel="stylesheet" href="/style.css">`, "<style>/*\n"+string(license)+"\n*/\n"+style+"</style>", 1)
+		html = strings.Replace(html, `href="/logo.svg"`, `href="data:image/svg+xml;base64,`+base64.StdEncoding.EncodeToString(logo)+`"`, 1)
 		html = strings.Replace(html, `<script src="/app.js"></script>`, "<script>window.REPORT="+string(b)+";\n"+string(js)+"</script>", 1)
 		_, e = io.WriteString(w, html)
 		return e

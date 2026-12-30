@@ -10,6 +10,44 @@ import (
 	"testing"
 )
 
+func TestCompatibleDashboardVersions(t *testing.T) {
+	previous := Head{Version: "1.1.0", Config: Config{Source: "Demo", Currency: "UAH"}}
+	current := previous
+	current.Version = "1.2.0"
+	if !comparableRuns(previous, current) || !comparableRuns(current, previous) {
+		t.Fatal("presentation changes should preserve audit history")
+	}
+	other := previous
+	other.Version = "1.0.0"
+	if comparableRuns(current, other) {
+		t.Fatal("mixed rule versions")
+	}
+	other = previous
+	other.Config.Currency = "EUR"
+	if comparableRuns(current, other) {
+		t.Fatal("mixed currencies")
+	}
+	other = previous
+	other.Demo = true
+	if comparableRuns(current, other) {
+		t.Fatal("mixed demo and imported reports")
+	}
+}
+
+func TestPortableDashboard(t *testing.T) {
+	var out bytes.Buffer
+	if err := export(&out, runDemo(demo(), nil), "html"); err != nil {
+		t.Fatal(err)
+	}
+	html := out.String()
+	if strings.Count(html, "data:font/woff2;base64,") != 2 || strings.Contains(html, "/onest-") || !strings.Contains(html, "SIL OPEN FONT LICENSE") {
+		t.Fatal("expected two embedded fonts with the license")
+	}
+	if !strings.Contains(html, "window.REPORT=") || strings.Contains(html, `src="/app.js"`) || strings.Contains(html, `href="/style.css"`) || strings.Contains(html, `href="/logo.svg"`) {
+		t.Fatal("offline report depends on external assets")
+	}
+}
+
 func TestSecondPass(t *testing.T) {
 	t.Run("ContradictoryVisiblePrice", func(t *testing.T) {
 		s := only(demo(), "T250C")

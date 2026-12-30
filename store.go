@@ -143,7 +143,14 @@ func after(a, b Head) bool {
 	return x.After(y)
 }
 func comparableRuns(a, b Head) bool {
-	return a.Version == b.Version && a.Demo == b.Demo && a.Config.scope() == b.Config.scope()
+	// The 1.2 release changes the presentation only. It shares 1.1 audit rules.
+	rules := func(v string) string {
+		if v == "1.2.0" {
+			return "1.1.0"
+		}
+		return v
+	}
+	return rules(a.Version) == rules(b.Version) && a.Demo == b.Demo && a.Config.scope() == b.Config.scope()
 }
 func (s *store) previous(h Head) *Report {
 	heads, _ := s.heads()

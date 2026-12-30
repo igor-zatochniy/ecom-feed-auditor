@@ -61,6 +61,8 @@ const labels = {
   unknown: "Нет данных",
   ambiguous: "Неоднозначно",
   skipped: "Пропущено",
+  CLEAN: "Без замечаний",
+  COMPARED: "Сверенные цены",
   first: "Первый запуск",
   persistent: "Сохраняется",
   fixed: "Исправлено",
@@ -126,8 +128,6 @@ const pick = (name, items, def) =>
     )
     .join("") +
   "</select>";
-const logo =
-  '<svg viewBox="0 0 30 30" fill="#55e0c0"><rect x="1" y="17" width="6" height="11" rx="2"/><rect x="11" y="10" width="6" height="18" rx="2"/><rect x="21" y="2" width="6" height="26" rx="2"/></svg>';
 let r,
   historyList = [],
   tab = "overview",
@@ -167,64 +167,93 @@ function dialog(title, body, drawer = false) {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
+Object.assign(paths, {
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15.5 15.5 21 21",
+  calendar: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4M17 3v4M3 10h18",
+  layers: "m12 3 10 5.5-10 5.4L2 8.5Zm-10 10 10 5 10-5M2 17l10 5 10-5",
+  launch: "M5 19 19 5M6 5h13v13",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  down: "m6 9 6 6 6-6",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.1",
+  globe: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z",
+  split: "M4 6h15m-4-4 4 4-4 4M20 18H5m4-4-4 4 4 4",
+  leaf: "M5 18C-1 6 15 8 20 3c1 14-5 19-13 16m-4 3L15 10",
+  broken:
+    "M8 15 6 17a3.5 3.5 0 0 0 5 5l4-4m2-9 2-2a3.5 3.5 0 0 0-5-5l-4 4M3 10l3 1M6 5l2 2m10 6 3 1m-5 3 2 2",
+  compare: "M5 4v16M3 7l2-3 2 3M12 7h9M12 12h6M12 17h4",
+  bookmark: "M6 3h12v18l-6-4-6 4z",
+  panel: "M3 4h18v16H3zM9 4v16",
+  bars: "M4 19v-4m5 4V9m5 10V5m5 14v-7",
+  variants:
+    "M5 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6M5 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6M5 9v6m0-1c0-6 14 0 14-5",
+  overview: "M4 3h6v8H3V4zM14 3h6l1 1v4h-7zM3 15h7v6H4l-1-1zM14 12h7v8l-1 1h-6z",
+});
+const repo = "https://github.com/igor-zatochniy/ecom-feed-auditor";
+const logo = `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<path fill="#036E58" d="M2 31 11 6a4 4 0 0 1 4-3h20l-2.8 7H18l-7.5 21Z"/>
+<path fill="#10A47D" d="m14 14 15.5 0-2.6 7H11.5Z"/><path fill="#44CA99" d="M10 25h11.5l-2.7 6H8Z"/>
+</svg>`;
+const toolButton = (a, i, title, cl = "") =>
+  `<button class="tool ${cl}" data-act="${a}" title="${esc(title)}" aria-label="${esc(title)}">${icon(i)}</button>`;
+function navLinks() {
+  return Object.entries(tabs)
+    .map(
+      ([k, v]) =>
+        (k === "overview"
+          ? '<div class="navlabel">Аудит</div>'
+          : k === "coverage"
+            ? '<div class="navlabel">Аналитика</div>'
+            : k === "settings"
+              ? '<div class="navline"></div>'
+              : "") +
+        act(
+          "tab-" + k,
+          v + (k === "issues" ? "<b>" + fmt(r.summary.issues) + "</b>" : ""),
+          k,
+          k === tab ? "active" : "",
+        ),
+    )
+    .join("");
+}
+function navFooter() {
+  return `<footer>${act("help", "Как читать отчёт", "help", "sidebutton")}
+    <a class="byline" href="${repo}" target="_blank" rel="noreferrer">
+    <span class="avatar">IZ</span><span><strong>Igor Zatochniy</strong><small>GitHub · v${esc(r.version)}</small></span>${icon("launch")}</a></footer>`;
+}
 function render() {
-  let c = r.config,
-    z = r.summary,
-    readOnly = offline && r.demo,
-    when = r.started;
-  root.innerHTML =
-    '<aside><div class="logo">' +
-    logo +
-    'Feed Auditor</div><div class="navlabel">Рабочая область</div><nav>' +
-    Object.entries(tabs)
-      .map(([k, v]) =>
-        act("tab-" + k, v + (k === "issues" ? "<b>" + z.issues + "</b>" : ""), k, k === tab ? "active" : ""),
-      )
-      .join("") +
-    "</nav><footer>" +
-    act("help", "Как читать отчёт", "help", "sidebutton") +
-    '<div class="footnote">Feed Auditor · v' +
-    esc(r.version) +
-    '<br><a href="https://github.com/igor-zatochniy" rel="noreferrer" target="_blank">@igor-zatochniy</a></div></footer></aside>' +
-    '<main><div class="top"><span class="project">' +
-    icon("shop") +
-    "</span><div><strong>" +
-    esc(c.source) +
-    '</strong><div class="sub">' +
-    esc([c.market, c.locale, c.currency].join(" · ")) +
-    "</div></div>" +
-    (r.demo ? badge("demo", "Демо") : "") +
-    '<div class="push actions">' +
-    act("export", "Экспорт", "download") +
-    (offline
-      ? act("about", readOnly ? "О проекте" : "Об отчёте", "help", "primary")
-      : act("new", "Новый аудит", "plus", "primary")) +
-    "</div></div>" +
-    '<div class="container"><div class="heading"><div><div class="row wrap"><h1>' +
-    (tab === "overview" ? "Сводка аудита" : tabs[tab]) +
-    "</h1>" +
-    badge(r.status) +
-    "</div><p>" +
-    esc(date(when)) +
-    " &nbsp;·&nbsp; " +
-    esc(c.format.toUpperCase()) +
-    " &nbsp;·&nbsp; " +
-    esc(label(c.mode)) +
-    " &nbsp;·&nbsp; " +
-    (c.kind === "delta" ? "Изменения" : "Полный фид") +
-    "</p></div>" +
-    (!offline ? act("recheck", "Перепроверить", "refresh") : "") +
-    "</div>" +
-    (r.reason ? '<div class="notice warn">' + esc(r.reason) + "</div>" : "") +
-    '<div id="content"></div><p class="fine">' +
-    (r.demo ? "Синтетические данные для демонстрации. " : "") +
-    "Выводы относятся к этому запуску. Статусы Merchant Center не запрашивались.</p></div></main>";
+  const c = r.config,
+    z = r.summary;
+  const title = tab === "overview" ? "Сводка аудита" : tabs[tab];
+  const brand = `<button class="logo" data-act="tab-overview">${logo}Feed Auditor</button>`;
+  const project = `<button class="workspace" data-act="tab-settings"><span class="avatar">${icon(r.demo ? "leaf" : "shop")}</span>
+ <span class="source"><strong>${esc(c.source)}</strong><small>${esc([c.market, c.locale, c.currency].join(" · "))}</small></span>${icon("right")}</button>`;
+  root.innerHTML = `<aside>${brand}${project}<nav aria-label="Основное меню">${navLinks()}</nav>${navFooter()}</aside>
+ <main>
+  <header class="top">
+   <div class="mobilebar">${toolButton("menu", "menu", "Меню")}${brand}</div>
+   <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">Аудиты</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
+   ${r.demo ? badge("demo", "Демо") : ""}
+   <div class="push actions"><button data-act="search" class="quick" aria-label="Поиск">${icon("search")}<span>Поиск по отчёту</span><kbd>Ctrl K</kbd></button>
+   ${toolButton("help", "help", "Справка")}</div>
+  </header>
+  <div class="container"><div class="heading">
+   <div class="titleblock"><div class="row wrap"><h1>${title}</h1>${badge(r.status)}</div>
+    <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${c.kind === "delta" ? "Изменения" : "Полный фид"}</span><i></i><span>${esc(label(c.mode))}</span></div>
+   </div>
+   <div class="actions">${offline ? "" : toolButton("recheck", "refresh", "Перепроверить этот аудит")}
+    ${act("export", "Экспорт", "download", offline && !r.demo ? "primary" : "")}
+    ${offline ? (r.demo ? act("about", "О проекте " + icon("launch"), "", "primary") : "") : act("new", "Новый аудит", "plus", "primary")}
+   </div>
+  </div>
+  ${r.reason ? '<div class="notice warn">' + esc(r.reason) + "</div>" : ""}
+  <div id="content"></div>
+  <p class="fine">${r.demo ? "В демо использованы вымышленные товары. " : ""}Статусы Merchant Center не запрашивались.</p></div>
+ </main>`;
   r.results = r.results || [];
-  const rows = r.results;
-  all = rows
+  all = r.results
     .flatMap((x) => x.findings.map((f) => ({ x, f })))
     .sort((a, b) => a.f.priority.localeCompare(b.f.priority) || a.x.offer.row - b.x.offer.row);
-  let el = $("#content");
+  const el = $("#content");
   if (tab === "overview") el.innerHTML = overview();
   if (["issues", "offers", "variants"].includes(tab)) {
     el.innerHTML = listing();
@@ -233,148 +262,227 @@ function render() {
   if (tab === "history") el.innerHTML = historyView();
   if (tab === "coverage") el.innerHTML = coverage();
   if (tab === "settings") el.innerHTML = settings();
+  if (tab === "history" || tab === "coverage") labelColumns(el);
+}
+function labelColumns(root) {
+  for (const select of root.closest(".results")?.querySelectorAll(".filters select") || []) {
+    select.setAttribute("aria-label", select.querySelector('option[value=""]').textContent);
+  }
+  for (const table of root.querySelectorAll("table")) {
+    const names = Array.from(table.querySelectorAll("thead th"), (h) => h.textContent);
+    for (const row of table.querySelectorAll("tbody tr")) {
+      Array.from(row.cells).forEach((cell, i) => (cell.dataset.label = names[i] || ""));
+    }
+  }
+}
+// Decorative linework, independent of the feed values.
+function filaments() {
+  const paths = Array.from({ length: 68 }, (_, i) => {
+    const t = i / 67;
+    const d = `M-15 ${161 - 47 * t} C88 ${206 - 122 * t} ${91 + 80 * t} ${14 + 105 * t} 207 ${95 - 40 * t} S${348 - 30 * t} ${133 - 155 * t} 486 ${-9 + 148 * t}`;
+    return `<path d="${d}" opacity="${0.27 + 0.64 * Math.pow(Math.sin(t * Math.PI), 1.2)}"/>`;
+  }).join("");
+  const lines = Array.from(
+    { length: 24 },
+    (_, i) =>
+      `<path d="M 35 ${162 + i} Q 151 ${39 + i * 4} 246 ${117 + i} T 488 ${11 + i * 2}" opacity="${0.26 - i * 0.008}"/>`,
+  ).join("");
+  return `<svg class="art" aria-hidden="true" viewBox="0 0 465 180" preserveAspectRatio="none" fill="none">
+ <defs>
+ <linearGradient id="ribbon"><stop stop-color="#0ED19A" stop-opacity="0"/><stop offset=".32" stop-color="#26d8a0" stop-opacity=".55"/><stop offset=".67" stop-color="#BDFFB8"/><stop offset="1" stop-color="#32e1ca"/></linearGradient>
+ <pattern id="dust" patternUnits="userSpaceOnUse" width="18" height="17"><circle cx="2" cy="2" r=".75" fill="#aeffdb" opacity=".32"/></pattern>
+ <radialGradient id="fog"><stop stop-color="#77ffbe" stop-opacity=".22"/><stop offset="1" stop-color="#17cb92" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#dust)"/><ellipse cx="315" cy="70" rx="170" ry="92" fill="url(#fog)"/>
+ <g stroke="url(#ribbon)" stroke-width=".78">${paths}</g><g stroke="url(#ribbon)" stroke-width=".7">${lines}</g>
+ </svg>`;
+}
+const segmentData = () => {
+  const z = r.summary;
+  let parts = [
+    ["С ошибками", z.failed, "#F27965", "FAIL"],
+    ["Проверить", z.review, "#F3BA58", "REVIEW"],
+    ["Нет данных", z.unknown, "#94A6C2", "UNKNOWN"],
+    ["Без замечаний", z.clean, "#14AA83", "CLEAN"],
+  ];
+  if (z.total > r.done) parts.push(["Пропущено", z.total - r.done, "#dae2e7", "NOT_RUN"]);
+  return parts;
+};
+function donut() {
+  const parts = segmentData(),
+    total = r.summary.total;
+  let offset = 0;
+  const arcs = parts
+    .map(([, v, col, code]) => {
+      if (!v || !total) return "";
+      const n = (100 * v) / total,
+        gap = n === 100 ? 0 : Math.min(0.85, n * 0.16);
+      const arc = `<circle data-segment="${code}" cx="80" cy="80" r="65" stroke="${col}" pathLength="100" stroke-width="22" stroke-dasharray="${n - gap} ${100 - n + gap}" stroke-dashoffset="-${offset + gap / 2}"/>`;
+      offset += n;
+      return arc;
+    })
+    .join("");
+  return `<div class="card panel statuses"><div class="row between"><h2>Статус предложений</h2>${toolButton("help", "info", "Как считаются статусы")}</div>
+ <div class="chart"><div class="ring">
+ <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">${arcs}</svg>
+ <div class="ringtext"><strong>${pct(r.summary.failed, total)}</strong><small>с ошибками</small></div>
+ </div>
+ <div class="legend">${parts
+   .map(
+     ([
+       t,
+       n,
+       col,
+       code,
+     ]) => `<button data-segment="${code}" data-act="status-${code}" ${n === 0 || code === "NOT_RUN" ? "disabled" : ""}>
+ <span class="dot" style="background:${col}"></span><span>${t}</span><b>${fmt(n)}</b><small>${pct(n, total)}</small></button>`,
+   )
+   .join("")}</div></div></div>`;
 }
 function overview() {
   const z = r.summary,
-    total = z.total,
-    parts = [
-      ["С ошибками", z.failed, "#ed746c"],
-      ["Проверить", z.review, "#efb854"],
-      ["Нет данных", z.unknown, "#91a5c9"],
-      ["Без замечаний", z.clean, "#20b59b"],
-    ];
-  if (total > r.done) parts.push(["Пропущено", total - r.done, "#dde6eb"]);
-  let off = 0;
-  const circle = parts
-    .map(([, v, color]) => {
-      let n = (100 * v) / total;
-      let s =
-        '<circle cx="60" cy="60" r="52" stroke="' +
-        color +
-        '" pathLength="100" stroke-width="13" fill="none" stroke-dasharray="' +
-        Math.max(n - (n === 100 ? 0 : 0.55), 0) +
-        ' 100" stroke-dashoffset="-' +
-        off +
-        '"/>';
-      off += n;
-      return s;
-    })
-    .join("");
-  let kpis = [
-    ["offers", "Предложения", total, "В загруженном фиде"],
-    ["check", "Цены сопоставлены", z.compared, pct(z.compared, total) + " от всех строк"],
-    ["issues", "С ошибками", z.failed, "Уникальных ID: " + fmt(z.failed_ids)],
-    [
-      "tag",
-      "Цена отличается",
-      z.price_diff,
-      pct(z.price_diff, z.compared) + (z.compared ? " от сравнений" : ""),
-    ],
+    total = z.total;
+  const kpis = [
+    ["Цены сверены", z.compared, "metric-compared", "check"],
+    ["С ошибками", z.failed, "status-FAIL", "issues"],
+    ["Цена отличается", z.price_diff, "metric-prices", "tag"],
   ];
   const bars = [
-    ["Определён статус страницы", z.pages],
-    ["Подтверждён вариант", z.matched],
-    ["Сопоставима цена", z.compared],
-    ["Сопоставимо наличие", z.stock],
+    ["Статус страницы", z.pages],
+    ["Вариант товара", z.matched],
+    ["Цена", z.compared],
+    ["Наличие", z.stock],
   ];
-  return (
-    '<div class="grid kpis">' +
-    kpis
-      .map(
-        ([ico, t, v, sub], i) =>
-          '<div class="card kpi"><div class="row"><span class="icon i' +
-          i +
-          '">' +
-          icon(ico) +
-          "</span>" +
-          t +
-          '</div><div class="big">' +
-          fmt(v) +
-          "</div><small>" +
-          sub +
-          "</small></div>",
-      )
-      .join("") +
-    "</div>" +
-    '<div class="grid panels"><div class="card panel"><div class="row between"><h2>Статус предложений</h2>' +
-    act("help", "О статусах", "", "plain") +
-    '</div><div class="chart"><div class="ring"><svg viewBox="0 0 120 120">' +
-    circle +
-    "</svg><div><strong>" +
-    fmt(total) +
-    '</strong><small>всего</small></div></div><div class="legend">' +
-    parts
-      .map(
-        ([t, n, color]) =>
-          '<div><span class="dot" style="background:' +
-          color +
-          '"></span>' +
-          t +
-          "<b>" +
-          fmt(n) +
-          "</b><small>" +
-          pct(n, total) +
-          "</small></div>",
-      )
-      .join("") +
-    "</div></div></div>" +
-    '<div class="card panel"><div class="row between"><h2>Охват проверок</h2>' +
-    act("tab-coverage", "Подробнее " + icon("arrow"), "", "plain") +
-    "</div>" +
-    bars
-      .map(
-        ([t, n]) =>
-          '<div class="baritem"><div class="flex">' +
-          t +
-          '<small class="push">' +
-          fmt(n) +
-          " из " +
-          fmt(total) +
-          "</small><b>" +
-          pct(n, total) +
-          '</b></div><div class="track"><div style="width:' +
-          (100 * n) / total +
-          '%"></div></div></div>',
-      )
-      .join("") +
-    "</div></div>" +
-    '<div class="card"><div class="cardhead"><h2>Приоритетные проблемы</h2>' +
-    act("tab-issues", "Все (" + z.issues + ") " + icon("arrow"), "", "plain") +
-    "</div>" +
-    issueTable(all.slice(0, 6)) +
-    "</div>"
-  );
+  return `<div class="overview-grid">
+ <section class="card hero kpis">
+  ${filaments()}
+  <button data-act="tab-offers" class="kpi intro"><span class="lead">${icon("offers")} Предложений в фиде</span><span class="big">${fmt(total)}</span></button>
+  <div class="stats">${kpis.map(([name, num, key, i]) => `<button class="kpi" data-act="${key}"><span>${icon(i)}${name}</span><b class="big${num >= 10000 ? " large" : ""}">${fmt(num)}</b></button>`).join("")}</div>
+ </section>
+ ${donut()}
+ </div>
+ <div class="lower-grid">
+ <section class="card priorities"><div class="cardhead"><h2>Приоритетные проблемы</h2>${act("tab-issues", "Все " + fmt(z.issues) + " " + icon("arrow"), "", "plain")}</div>
+ ${issueTable(all.slice(0, 5), true)}</section>
+ <section class="card panel coverage"><div class="row between"><h2>Охват проверок</h2>${toolButton("tab-coverage", "launch", "Подробное покрытие")}</div>
+ <div class="bars">${bars
+   .map(
+     ([
+       t,
+       n,
+     ]) => `<div class="baritem"><div class="row"><span>${t}</span><small>${fmt(n)} / ${fmt(total)}</small><b>${pct(n, total)}</b></div>
+ <div class="track"><div style="width:${total ? (n / total) * 100 : 0}%"></div></div></div>`,
+   )
+   .join("")}</div>
+ ${act("tab-coverage", "Подробный отчёт " + icon("arrow"), "", "wide")}
+ </section></div>`;
 }
-function issueTable(list) {
-  if (!list.length) return '<div class="empty">По выбранным условиям замечаний нет.</div>';
+function problemIcon(rule) {
+  if (rule.startsWith("VARIANT")) return "split";
+  if (rule.includes("PRICE")) return "tag";
+  if (rule.includes("STOCK")) return "offers";
+  if (rule.includes("CURRENCY") || rule.includes("LANG")) return "globe";
+  if (rule.includes("PAGE") || rule.includes("IMAGE")) return "broken";
+  return "file";
+}
+function issueTable(list, compact = false) {
+  if (!list.length)
+    return '<div class="empty">' + icon("check") + "<p>По выбранным условиям замечаний нет.</p></div>";
   return table(
-    ["Приоритет", "Проблема", "Предложение", "Ответственный", "Статус", ""],
+    ["Проблема", "Предложение", "Приоритет", ...(compact ? [] : ["Ответственный", "Статус"]), ""],
     list.map(
-      ({ x, f }) =>
-        '<tr data-row="' +
-        x.offer.row +
-        '"><td>' +
-        badge(f.priority) +
-        '</td><td><button class="plain" data-row="' +
-        x.offer.row +
-        '">' +
-        esc(f.title) +
-        "</button><code>" +
-        esc(f.rule) +
-        "</code></td><td><b>" +
-        esc(x.offer.id || "—") +
-        "</b><small>" +
-        esc(x.offer.title) +
-        "</small></td><td>" +
-        esc(f.owner) +
-        "</td><td>" +
-        badge(f.outcome) +
-        "</td><td>" +
-        icon("right", "chev") +
-        "</td></tr>",
+      ({ x, f }) => `<tr data-row="${x.offer.row}">
+ <td><button class="problem" data-row="${x.offer.row}"><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
+ <span class="problemText"><b>${esc(f.title)}</b><code>${esc(f.rule)}</code></span></button></td>
+ <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(x.offer.title)}</small></td>
+ <td class="prio">${badge(f.priority)}</td>
+ ${compact ? "" : `<td>${esc(f.owner)}</td><td>${badge(f.outcome)}</td>`}
+ <td class="to">${icon("right", "chev")}</td></tr>`,
     ),
   );
 }
+
+function rowState(x) {
+  const flags = new Set(x.findings.map((f) => f.outcome));
+  if (flags.has("FAIL")) return "FAIL";
+  if (flags.has("UNKNOWN") || (r.config.mode === "web" && !x.page)) return "UNKNOWN";
+  if (flags.has("REVIEW")) return "REVIEW";
+  return "CLEAN";
+}
+function openList(next, selection) {
+  tab = next;
+  listPage = 1;
+  filters = selection;
+  render();
+  window.scrollTo(0, 0);
+}
+function searchDialog() {
+  dialog(
+    "Поиск по отчёту",
+    `<div class="searchfield">${icon("search")}<input id="find" placeholder="Товар, SKU или правило" aria-label="Поиск по товарам и правилам" autocomplete="off"></div><div id="matches"></div>`,
+  );
+  const input = $("#find");
+  const results = () => {
+    const q = input.value.trim().toLowerCase(),
+      matches = [];
+    for (const x of r.results) {
+      if (!q && x.findings.length === 0) continue;
+      const o = x.offer;
+      const f = x.findings.find((f) => (f.title + " " + f.rule).toLowerCase().includes(q));
+      if (!f && ![o.title, o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)) continue;
+      matches.push(
+        `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(o.title)}</b><small>${esc(f?.title || o.sku || "Строка " + o.row)}</small></span>${icon("right")}</button>`,
+      );
+      if (matches.length === 9) break;
+    }
+    $("#matches").innerHTML = matches.length
+      ? '<div class="navlabel">' + (q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
+      : '<div class="empty">Совпадений нет</div>';
+  };
+  input.oninput = results;
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") $("#matches button")?.click();
+  };
+  results();
+  input.focus();
+}
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.code === "KeyK" || e.key.toLowerCase() === "k") && !modal.open && r) {
+    e.preventDefault();
+    searchDialog();
+  }
+});
+modal.addEventListener("click", (e) => {
+  if (e.target !== modal) return;
+  const box = modal.getBoundingClientRect();
+  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+    modal.close();
+});
+function highlightSegment(e) {
+  const el = e.target.closest(".legend button[data-segment]");
+  if (!el) return;
+  const reset = ["mouseout", "focusout"].includes(e.type);
+  const [text, n] = segmentData().find((v) => v[3] === (reset ? "FAIL" : el.dataset.segment));
+  $(".ringtext strong").textContent = pct(n, r.summary.total);
+  $(".ringtext small").textContent = text.toLowerCase();
+  document
+    .querySelectorAll(".ring circle")
+    .forEach((c) => (c.style.opacity = reset || c.dataset.segment === el.dataset.segment ? 1 : 0.26));
+}
+for (const event of ["mouseover", "mouseout", "focusin", "focusout"])
+  document.addEventListener(event, highlightSegment);
+function priceSummary(x) {
+  const o = x.offer,
+    p = x.page;
+  if (!p || x.variant !== "exact" || x.effective_minor == null || p.price_minor == null) return "";
+  const rows = [
+    ["Фид", x.effective_minor, o.currency],
+    ["На сайте", p.price_minor, p.currency],
+  ];
+  if (p.schema_price_minor != null) rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
+  return `<section class="priceCompare" style="--n:${rows.length}">${rows.map(([name, value, currency]) => `<div><small>${name}</small><b>${esc(money(value, currency))}</b></div>`).join("")}</section>`;
+}
+
 function listing() {
   let available = [
     ["brand", "Все бренды", r.results.map((x) => x.offer.brand)],
@@ -387,9 +495,15 @@ function listing() {
       ["owner", "Все владельцы", all.map((x) => x.f.owner)],
       ["priority", "Приоритет", all.map((x) => x.f.priority)],
     );
-  else available.unshift(["variant", "Все варианты", r.results.map((x) => x.variant)]);
+  else {
+    available.unshift(["variant", "Все варианты", r.results.map((x) => x.variant)]);
+    available.unshift(["rowState", "Все статусы", ["FAIL", "REVIEW", "UNKNOWN", "CLEAN"]]);
+    available.unshift(["price_state", "Проверка цен", ["COMPARED", "PASS", "FAIL", "UNKNOWN", "SKIPPED"]]);
+  }
   return (
-    '<div class="card"><div class="filters"><input aria-label="Поиск" name="q" placeholder="Поиск по ID, SKU, названию…">' +
+    '<div class="card results ' +
+    tab +
+    '"><div class="filters"><input aria-label="Поиск" name="q" placeholder="Поиск по ID, SKU, названию…">' +
     available
       .map(([k, t, v]) =>
         pick(
@@ -415,7 +529,14 @@ function updateTable() {
         .includes(filters.q.toLowerCase())
     )
       return false;
-    return Object.entries(filters).every(([k, v]) => !v || k === "q" || [o[k], x[k], f[k]].includes(v));
+    return Object.entries(filters).every(
+      ([k, v]) =>
+        !v ||
+        k === "q" ||
+        (k === "rowState" && rowState(x) === v) ||
+        (k === "price_state" && v === "COMPARED" && ["PASS", "FAIL"].includes(x.price_state)) ||
+        [o[k], x[k], f[k]].includes(v),
+    );
   });
   const n = list.length,
     pages = Math.max(1, Math.ceil(n / 30));
@@ -476,6 +597,9 @@ function updateTable() {
     pages +
     act("next", "→") +
     "</div>";
+  labelColumns($("#rows"));
+  $('.paging [data-act="prev"]').disabled = listPage <= 1;
+  $('.paging [data-act="next"]').disabled = listPage >= pages;
 }
 function details(n) {
   let x = r.results.find((x) => x.offer.row == n);
@@ -503,6 +627,7 @@ function details(n) {
       " · " +
       esc(date(x.comparison_at || r.config.at || p.observed_at || r.started)) +
       "</small>" +
+      priceSummary(x) +
       issues
         .map(
           (f) =>
@@ -668,7 +793,7 @@ function settings() {
       "Тип выгрузки": c.kind === "full" ? "Полная" : "Изменения",
       Домены: c.hosts?.join(", "),
       "Лимит карточек": c.mode === "web" ? c.limit : null,
-      "Версия правил": r.version,
+      "Версия приложения": r.version,
       "ID запуска": r.run_id,
       "ID снимка": r.snapshot_id,
     }) +
@@ -700,7 +825,7 @@ function about() {
   }
   dialog(
     "Feed Auditor",
-    '<h3>Как проверить, что по ссылке из фида открывается нужный товар?</h3><p>Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.</p><p>Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.</p><a class="btn" href="https://github.com/igor-zatochniy" target="_blank" rel="noreferrer">Мой GitHub · @igor-zatochniy ' +
+    '<h3>Как проверить, что по ссылке из фида открывается нужный товар?</h3><p>Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.</p><p>Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.</p><a class="btn" href="https://github.com/igor-zatochniy/ecom-feed-auditor/releases/latest" target="_blank" rel="noreferrer">Скачать Feed Auditor для Windows ' +
       icon("arrow") +
       "</a>",
   );
@@ -1033,7 +1158,19 @@ document.addEventListener("click", async (e) => {
   let a = t.dataset.act || "";
   try {
     if (t.dataset.run) return await load(t.dataset.run);
+    if (a === "search") return searchDialog();
+    if (a === "menu") {
+      dialog(
+        r.config.source || "Feed Auditor",
+        '<nav class="mobileNav">' + navLinks() + "</nav>" + navFooter(),
+      );
+      return;
+    }
+    if (a.startsWith("status-")) return openList("offers", { rowState: a.slice(7) });
+    if (a === "metric-compared") return openList("offers", { price_state: "COMPARED" });
+    if (a === "metric-prices") return openList("issues", { rule: "PRICE_DIFF" });
     if (a.startsWith("tab-")) {
+      modal.close();
       tab = a.slice(4);
       listPage = 1;
       filters = {};
