@@ -64,6 +64,7 @@ const labels = {
   CLEAN: "Без замечаний",
   COMPARED: "Сверенные цены",
   first: "Первый запуск",
+  not_compared: "Без сравнения",
   persistent: "Сохраняется",
   fixed: "Исправлено",
   new: "Новое",
@@ -136,7 +137,8 @@ let r,
   all = [],
   listPage = 1,
   filters = {},
-  ticker;
+  ticker,
+  loadSequence = 0;
 const toast = (msg) => {
   $("#toast").textContent = msg;
   setTimeout(() => ($("#toast").textContent = ""), 5000);
@@ -199,6 +201,7 @@ const toolButton = (a, i, title, cl = "") =>
   `<button class="tool ${cl}" data-act="${a}" title="${esc(title)}" aria-label="${esc(title)}">${icon(i)}</button>`;
 function navLinks() {
   return Object.entries(tabs)
+    .filter(([k]) => !r.unavailable || ["overview", "history", "settings"].includes(k))
     .map(
       ([k, v]) =>
         (k === "overview"
@@ -235,7 +238,7 @@ function render() {
    <div class="mobilebar">${toolButton("menu", "menu", "Меню")}${brand}</div>
    <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">Аудиты</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
    ${r.demo ? badge("demo", "Демо") : ""}
-   <div class="push actions"><button data-act="search" class="quick" aria-label="Поиск">${icon("search")}<span>Поиск по отчёту</span><kbd>Ctrl K</kbd></button>
+   <div class="push actions">${r.unavailable ? "" : `<button data-act="search" class="quick" aria-label="Поиск">${icon("search")}<span>Поиск по отчёту</span><kbd>Ctrl K</kbd></button>`}
    ${toolButton("help", "help", "Справка")}</div>
   </header>
   <div class="container"><div class="heading">
@@ -243,11 +246,12 @@ function render() {
     <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${c.kind === "delta" ? "Изменения" : "Полный фид"}</span><i></i><span>${esc(label(c.mode))}</span></div>
    </div>
    <div class="actions">${offline ? "" : toolButton("recheck", "refresh", "Перепроверить этот аудит")}
-    ${act("export", "Экспорт", "download", offline && !r.demo ? "primary" : "")}
+    ${r.unavailable ? "" : act("export", "Экспорт", "download", offline && !r.demo ? "primary" : "")}
     ${offline ? (r.demo ? act("about", "О проекте " + icon("launch"), "", "primary") : "") : act("new", "Новый аудит", "plus", "primary")}
    </div>
   </div>
   ${r.reason ? '<div class="notice warn">' + esc(r.reason) + "</div>" : ""}
+  ${r.history_warning ? '<div class="notice warn">' + esc(r.history_warning) + "</div>" : ""}
   <div id="content"></div>
   <p class="fine">${r.demo ? "В демо использованы вымышленные товары. " : ""}Статусы Merchant Center не запрашивались.</p></div>
  </main>`;
@@ -256,7 +260,12 @@ function render() {
     .flatMap((x) => x.findings.map((f) => ({ x, f })))
     .sort((a, b) => a.f.priority.localeCompare(b.f.priority) || a.x.offer.row - b.x.offer.row);
   const el = $("#content");
-  if (tab === "overview") el.innerHTML = overview();
+  if (tab === "overview")
+    el.innerHTML = r.unavailable
+      ? '<section class="card panel"><h2>Отчёт недоступен</h2><p class="sub">Откройте предыдущий аудит или запустите проверку заново.</p>' +
+        act("tab-history", "История запусков", "history") +
+        "</section>"
+      : overview();
   if (["issues", "offers", "variants"].includes(tab)) {
     el.innerHTML = listing();
     updateTable();
@@ -460,7 +469,13 @@ function searchDialog() {
   input.focus();
 }
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && (e.code === "KeyK" || e.key.toLowerCase() === "k") && !modal.open && r) {
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    (e.code === "KeyK" || e.key.toLowerCase() === "k") &&
+    !modal.open &&
+    r &&
+    !r.unavailable
+  ) {
     e.preventDefault();
     searchDialog();
   }
@@ -744,7 +759,11 @@ function historyView() {
   }, {});
   return (
     '<div class="card panel"><h2>Динамика замечаний</h2><p class="sub">' +
-    (r.baseline ? "Сравнение с запуском " + esc(r.baseline) : "Первый сопоставимый запуск") +
+    (r.unavailable || r.history_warning
+      ? "Нет данных для сравнения"
+      : r.baseline
+        ? "Сравнение с запуском " + esc(r.baseline)
+        : "Первый сопоставимый запуск") +
     "</p>" +
     kv(Object.fromEntries(Object.entries(events).map(([k, v]) => [label(k), v]))) +
     "<small>По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.</small></div><br>" +
@@ -1012,10 +1031,13 @@ function newAudit() {
     $("#snap").hidden = form.elements.mode.value !== "pages";
     $("#net").hidden = form.elements.mode.value !== "web";
   };
-  form.elements.feed.onchange = () => {
-    $("#map").innerHTML = "";
-    $("#preview").innerHTML = "";
-  };
+  form.addEventListener("input", (e) => {
+    form.dataset.revision = String(Number(form.dataset.revision || 0) + 1);
+    form.querySelector("#preview").replaceChildren();
+    form.querySelector("#err").textContent = "";
+    if (["feed", "format", "delimiter", "encoding"].includes(e.target.name))
+      form.querySelector("#map").replaceChildren();
+  });
   form.onsubmit = (e) => {
     e.preventDefault();
     submitFeed(false);
@@ -1024,6 +1046,8 @@ function newAudit() {
 async function submitFeed(preview) {
   const form = $("#import");
   if (!form.reportValidity()) return;
+  const revision = form.dataset.revision;
+  const current = () => modal.open && form.isConnected && form.dataset.revision === revision;
   let d = new FormData(form),
     c = {},
     fields = {};
@@ -1065,6 +1089,7 @@ async function submitFeed(preview) {
   try {
     if (preview) {
       const res = await call("sources/preview", d);
+      if (!current()) return;
       if (res.headers?.length) {
         const cols = { "": "Авто", "-": "Пропустить", ...Object.fromEntries(res.headers.map((k) => [k, k])) };
         $("#map").innerHTML = [
@@ -1118,24 +1143,53 @@ async function submitFeed(preview) {
     } else {
       let s = await call("snapshots", d);
       let h = await call("audits", { snapshot_id: s.snapshot_id });
-      modal.close();
-      await load(h.run_id);
+      if (!form.isConnected || !modal.open) {
+        toast("Аудит запущен. Результат будет доступен в истории.");
+        return;
+      }
+      await openRun(async () => h);
     }
   } catch (e) {
-    error.textContent = e.message;
+    if (current()) error.textContent = e.message;
+    else if (!preview) toast(e.message);
   } finally {
     form.querySelectorAll("button").forEach((b) => (b.disabled = false));
   }
 }
+// Hide earlier results before the first asynchronous step of a new run.
+async function openRun(start) {
+  const previous = r;
+  clearTimeout(ticker);
+  ++loadSequence;
+  modal.close();
+  r = undefined;
+  root.innerHTML =
+    '<div class="container"><div class="card panel progress" role="status"><h2>Запускаем проверку…</h2></div></div>';
+  try {
+    const h = await start();
+    await load(h.run_id);
+  } catch (error) {
+    r = previous;
+    render();
+    throw error;
+  }
+}
 async function load(id) {
+  const request = ++loadSequence;
   clearTimeout(ticker);
   if (offline) {
     r = window.REPORT;
     historyList = [r];
   } else {
-    historyList = await call("audits");
-    let h = historyList.find((h) => h.run_id === id) || historyList[0];
+    const heads = await call("audits");
+    if (request !== loadSequence) return;
+    const h = id ? heads?.find((h) => h.run_id === id) : heads?.[0];
+    if (!h) throw Error("Запуск не найден. Обновите список аудитов.");
+    historyList = heads;
     if (h.status === "running" || h.status === "queued") {
+      r = undefined;
+      all = [];
+      if (modal.open) modal.close();
       root.innerHTML =
         '<div class="container"><div class="card panel progress"><h2>Проверка · ' +
         esc(h.config.source) +
@@ -1152,8 +1206,17 @@ async function load(id) {
       return;
     }
     if (h.status === "failed" || (h.status === "cancelled" && !h.done)) {
-      r = { ...h, results: [] };
-    } else r = await call("audits/" + h.run_id + "/report");
+      r = { ...h, results: [], unavailable: true };
+    } else {
+      let report;
+      try {
+        report = await call("audits/" + h.run_id + "/report");
+      } catch (err) {
+        report = { ...h, results: [], unavailable: true, reason: err.message };
+      }
+      if (request !== loadSequence) return;
+      r = report;
+    }
   }
   tab = "overview";
   listPage = 1;
@@ -1215,14 +1278,12 @@ document.addEventListener("click", async (e) => {
         !confirm("Повторить сетевые запросы к " + r.config.hosts.join(", ") + "?")
       )
         return;
-      t.disabled = true;
-      let h =
-        a === "demo"
-          ? await call("audits", { demo: true })
-          : await call("audits/" + r.run_id + "/recheck", {});
-      modal.close();
-      await load(h.run_id);
-      if (a === "recheck" && r?.config.mode !== "web") toast("Повторный расчёт по сохранённым данным");
+      const stored = a === "recheck" && r.config.mode !== "web";
+      const id = r.run_id;
+      await openRun(() =>
+        a === "demo" ? call("audits", { demo: true }) : call("audits/" + id + "/recheck", {}),
+      );
+      if (stored) toast("Повторный расчёт по сохранённым данным");
     } else if (a.startsWith("stop-")) {
       await call("audits/" + a.slice(5) + "/cancel", {});
       await load(a.slice(5));

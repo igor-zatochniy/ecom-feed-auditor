@@ -11,9 +11,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
-const version = "1.2.1"
+const version = "1.2.2"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -50,6 +51,9 @@ var localeRx = regexp.MustCompile("^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$")
 var currencyRx = regexp.MustCompile("^[A-Z]{3}$")
 
 func (c Config) validate() error {
+	if c.Encoding != "" && c.Encoding != "utf-8" && c.Encoding != "windows-1251" {
+		return fmt.Errorf("выберите кодировку UTF-8 или Windows-1251")
+	}
 	if len(strings.TrimSpace(c.Source)) == 0 || len(c.Source) > 200 || !marketRx.MatchString(c.Market) || !localeRx.MatchString(c.Locale) || !currencyRx.MatchString(c.Currency) || c.Channel == "" {
 		return fmt.Errorf("проверьте название, рынок, язык и валюту")
 	}
@@ -173,18 +177,19 @@ type Event struct {
 	Change string `json:"change"`
 }
 type Head struct {
-	ID       string  `json:"run_id"`
-	Snapshot string  `json:"snapshot_id"`
-	Created  string  `json:"created"`
-	Started  string  `json:"started"`
-	Version  string  `json:"version"`
-	Config   Config  `json:"config"`
-	Status   string  `json:"status"`
-	Summary  Summary `json:"summary"`
-	Demo     bool    `json:"demo"`
-	Done     int     `json:"done"`
-	Reason   string  `json:"reason,omitempty"`
-	Baseline string  `json:"baseline,omitempty"`
+	ID             string  `json:"run_id"`
+	Snapshot       string  `json:"snapshot_id"`
+	Created        string  `json:"created"`
+	Started        string  `json:"started"`
+	Version        string  `json:"version"`
+	Config         Config  `json:"config"`
+	Status         string  `json:"status"`
+	Summary        Summary `json:"summary"`
+	Demo           bool    `json:"demo"`
+	Done           int     `json:"done"`
+	Reason         string  `json:"reason,omitempty"`
+	Baseline       string  `json:"baseline,omitempty"`
+	HistoryWarning string  `json:"history_warning,omitempty"`
 }
 type Report struct {
 	Head
@@ -201,9 +206,19 @@ func uid() string {
 	}
 	return hex.EncodeToString(b[:])
 }
-func now() string                           { return time.Now().UTC().Format(time.RFC3339Nano) }
-func timestamp(v string) (time.Time, error) { return time.Parse(time.RFC3339, strings.TrimSpace(v)) }
-func money(n int64, cur string) string      { return fmt.Sprintf("%d,%02d %s", n/100, n%100, cur) }
+func now() string { return time.Now().UTC().Format(time.RFC3339Nano) }
+
+// time.Parse accepts single-digit hours and normalizes out-of-range UTC offsets.
+var timestampRx = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
+
+func timestamp(v string) (time.Time, error) {
+	v = strings.TrimSpace(v)
+	if !timestampRx.MatchString(v) {
+		return time.Time{}, fmt.Errorf("некорректная дата RFC3339")
+	}
+	return time.Parse(time.RFC3339, v)
+}
+func money(n int64, cur string) string { return fmt.Sprintf("%d,%02d %s", n/100, n%100, cur) }
 func amount(s, decimal string) (*int64, string, error) {
 	f := strings.Fields(s)
 	if len(f) < 1 || len(f) > 2 {
@@ -276,8 +291,27 @@ func gtinKey(v string) string {
 	return strings.Repeat("0", 14-len(v)) + v
 }
 
+func jsonBytes(b []byte) ([]byte, error) {
+	b = bytes.TrimPrefix(b, []byte{0xef, 0xbb, 0xbf})
+	if !utf8.Valid(b) {
+		return nil, fmt.Errorf("ожидается JSON в кодировке UTF-8")
+	}
+	return b, nil
+}
+func decodeProfile(b []byte, c *Config) error {
+	data, err := jsonBytes(b)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, c)
+}
+
 // Read keys in source order. A map decoder alone silently keeps the last duplicate.
 func parsePages(b []byte) (map[string]Page, error) {
+	b, err := jsonBytes(b)
+	if err != nil {
+		return nil, err
+	}
 	m := make(map[string]Page)
 	d := json.NewDecoder(bytes.NewReader(b))
 	if tok, e := d.Token(); e != nil || tok != json.Delim('{') || !json.Valid(b) {
@@ -318,6 +352,7 @@ func parsePages(b []byte) (map[string]Page, error) {
 			return nil, fmt.Errorf("снимок %s: %w", k, e)
 		}
 		p.NoIndexKnown = keys["noindex"]
+		p.Observed = strings.TrimSpace(p.Observed)
 		p.Currency = strings.ToUpper(strings.TrimSpace(p.Currency))
 		p.SchemaCurrency = strings.ToUpper(strings.TrimSpace(p.SchemaCurrency))
 		statusOK := func(n int) bool { return n == 0 || n >= 100 && n <= 599 }

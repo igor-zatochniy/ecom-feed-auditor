@@ -118,7 +118,7 @@ func main() {
 			if *profile != "" {
 				b, err := os.ReadFile(*profile)
 				check(err)
-				check(json.Unmarshal(b, &c))
+				check(decodeProfile(b, &c))
 			}
 			if *pages != "" {
 				c.Mode = "pages"

@@ -7,11 +7,14 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	_ "github.com/lib/pq"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
+
+	_ "github.com/lib/pq"
 )
 
 //go:embed migrations/001.sql
@@ -32,6 +35,7 @@ func openStore(dir, dsn string) (*store, error) {
 			return nil, e
 		}
 		if _, e = db.Exec(migration); e != nil {
+			db.Close()
 			return nil, e
 		}
 		st.db = db
@@ -66,6 +70,7 @@ func (s *store) put(t, id string, v any) error {
 	}
 	path := filepath.Join(s.dir, t, id+".gz")
 	tmp := path + ".tmp-" + uid()
+	defer os.Remove(tmp)
 	if err = os.WriteFile(tmp, buf.Bytes(), 0600); err != nil {
 		return err
 	}
@@ -92,7 +97,18 @@ func (s *store) get(t, id string, v any) error {
 		return e
 	}
 	defer z.Close()
-	return json.NewDecoder(z).Decode(v)
+	d := json.NewDecoder(z)
+	if err := d.Decode(v); err != nil {
+		return err
+	}
+	// Consume the gzip trailer to verify the checksum and require a single JSON value.
+	if err := d.Decode(&struct{}{}); err != io.EOF {
+		if err == nil {
+			return fmt.Errorf("лишний объект в хранилище")
+		}
+		return err
+	}
+	return nil
 }
 func (s *store) heads() ([]Head, error) {
 	var heads []Head
@@ -117,14 +133,17 @@ func (s *store) heads() ([]Head, error) {
 			return nil, e
 		}
 	} else {
-		names, err := filepath.Glob(filepath.Join(s.dir, "audit_runs", "*.gz"))
+		entries, err := os.ReadDir(filepath.Join(s.dir, "audit_runs"))
 		if err != nil {
 			return nil, err
 		}
-		for _, n := range names {
+		for _, entry := range entries {
+			id, ok := strings.CutSuffix(entry.Name(), ".gz")
+			if !ok || !keyRx.MatchString(id) || !entry.Type().IsRegular() {
+				continue
+			}
 			var h Head
-			id := filepath.Base(n)
-			if e := s.get("audit_runs", id[:len(id)-3], &h); e != nil {
+			if e := s.get("audit_runs", id, &h); e != nil {
 				return nil, e
 			}
 			heads = append(heads, h)
@@ -143,25 +162,39 @@ func after(a, b Head) bool {
 	return x.After(y)
 }
 func comparableRuns(a, b Head) bool {
-	// The 1.2 release changes the presentation only. It shares 1.1 audit rules.
+	// Preserve comparisons across patches with the same audit rules.
 	rules := func(v string) string {
-		if v == "1.2.0" {
+		switch v {
+		case "1.2.0":
 			return "1.1.0"
+		case "1.2.2":
+			return "1.2.1"
 		}
 		return v
 	}
 	return rules(a.Version) == rules(b.Version) && a.Demo == b.Demo && a.Config.scope() == b.Config.scope()
 }
-func (s *store) previous(h Head) *Report {
-	heads, _ := s.heads()
+func validBaseline(current, old Head) bool {
+	return current.ID != old.ID && (old.Status == "completed" || old.Status == "partial") &&
+		after(current, old) && comparableRuns(current, old)
+}
+func (s *store) previous(h Head) (*Report, error) {
+	heads, err := s.heads()
+	if err != nil {
+		return nil, err
+	}
 	for _, old := range heads {
-		if old.ID == h.ID || !after(h, old) || !comparableRuns(h, old) || old.Status != "completed" && old.Status != "partial" {
+		if !validBaseline(h, old) {
 			continue
 		}
 		var r Report
-		if s.get("audit_reports", old.ID, &r) == nil {
-			return &r
+		if err := s.get("audit_reports", old.ID, &r); err != nil {
+			return nil, err
 		}
+		if r.ID != old.ID || !validBaseline(h, r.Head) {
+			return nil, fmt.Errorf("содержимое отчёта не соответствует запуску")
+		}
+		return &r, nil
 	}
-	return nil
+	return nil, nil
 }

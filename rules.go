@@ -436,6 +436,8 @@ func diff(r, prev *Report) {
 				change = "persistent"
 			} else if _, ok := closed[k]; ok {
 				change = "returned"
+			} else if prev == nil && r.HistoryWarning != "" {
+				change = "not_compared"
 			} else if prev == nil {
 				change = "first"
 			}

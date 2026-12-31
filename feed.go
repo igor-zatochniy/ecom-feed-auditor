@@ -16,6 +16,11 @@ import (
 )
 
 func readFeed(b []byte, c Config) (*Snapshot, error) {
+	c.Encoding = strings.ToLower(strings.TrimSpace(c.Encoding))
+	if c.Encoding == "" {
+		c.Encoding = "utf-8"
+	}
+	c.At = strings.TrimSpace(c.At)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}

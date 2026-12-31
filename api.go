@@ -63,11 +63,11 @@ func newApp(st *store) (*app, error) {
 	return a, nil
 }
 func (a *app) work(id string) {
+	defer func() { a.mu.Lock(); delete(a.running, id); a.mu.Unlock() }()
 	var h Head
 	if a.st.get("audit_runs", id, &h) != nil {
 		return
 	}
-	defer func() { a.mu.Lock(); delete(a.running, id); a.mu.Unlock() }()
 	var s Snapshot
 	if a.st.get("feed_snapshots", h.Snapshot, &s) != nil {
 		h.Status = "failed"
@@ -87,7 +87,11 @@ func (a *app) work(id string) {
 	h.Status = "running"
 	h.Started = now()
 	_ = a.st.put("audit_runs", id, h)
-	r := audit(ctx, h, &s, a.st.previous(h), func(n int) { h.Done = n; _ = a.st.put("audit_runs", id, h) })
+	prev, err := a.st.previous(h)
+	if err != nil {
+		h.HistoryWarning = "Предыдущий сопоставимый отчёт не удалось прочитать. Проверка выполнена без сравнения с историей."
+	}
+	r := audit(ctx, h, &s, prev, func(n int) { h.Done = n; _ = a.st.put("audit_runs", id, h) })
 	if e := a.st.put("audit_reports", id, r); e != nil {
 		r.Status = "failed"
 		r.Reason = "Не удалось сохранить отчёт"
@@ -164,7 +168,7 @@ func (a *app) importFeed(w http.ResponseWriter, r *http.Request) {
 	defer r.MultipartForm.RemoveAll()
 	c := defaults()
 	if v := r.FormValue("config"); v != "" {
-		if e := json.Unmarshal([]byte(v), &c); e != nil {
+		if e := decodeProfile([]byte(v), &c); e != nil {
 			problem(w, 400, "Неверный профиль")
 			return
 		}
@@ -319,8 +323,12 @@ func (a *app) report(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var rep Report
-	if a.st.get("audit_reports", id, &rep) != nil {
-		problem(w, 404, "Отчёт не найден")
+	if err := a.st.get("audit_reports", id, &rep); err != nil {
+		if !keyRx.MatchString(id) || errors.Is(err, os.ErrNotExist) || errors.Is(err, sql.ErrNoRows) {
+			problem(w, 404, "Отчёт не найден")
+		} else {
+			problem(w, 500, "Не удалось прочитать отчёт. Проверьте целостность данных.")
+		}
 		return
 	}
 	q := r.URL.Query()
@@ -340,8 +348,8 @@ func (a *app) report(w http.ResponseWriter, r *http.Request) {
 	case "diff":
 		if base := q.Get("baseline"); base != "" && base != rep.Baseline {
 			var b Report
-			if a.st.get("audit_reports", base, &b) != nil || !comparableRuns(b.Head, rep.Head) {
-				problem(w, 409, "Несопоставимые запуски")
+			if a.st.get("audit_reports", base, &b) != nil || b.ID != base || !validBaseline(rep.Head, b.Head) {
+				problem(w, 409, "Выберите более ранний сопоставимый запуск со статусом completed или partial")
 				return
 			}
 			rep.Events = nil

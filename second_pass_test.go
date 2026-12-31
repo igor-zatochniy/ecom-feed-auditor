@@ -94,7 +94,11 @@ func TestSecondPass(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if heads[0].ID != second.ID || st.previous(second.Head) == nil {
+		previous, err := st.previous(second.Head)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if heads[0].ID != second.ID || previous == nil || previous.ID != first.ID {
 			t.Fatal("newer fractional timestamp sorted before start of second")
 		}
 	})
@@ -114,7 +118,11 @@ func TestSecondPass(t *testing.T) {
 		if e = st.put("audit_reports", first.ID, first); e != nil {
 			t.Fatal(e)
 		}
-		if st.previous(second.Head) != nil {
+		previous, err := st.previous(second.Head)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if previous != nil {
 			t.Fatal("old rule version treated as same baseline")
 		}
 	})
