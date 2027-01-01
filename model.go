@@ -387,7 +387,7 @@ func safeURL(s string) string {
 	q := u.Query()
 	for k := range q {
 		switch strings.ToLower(k) {
-		case "sku", "id", "variant", "size", "color", "product_id", "lang", "currency":
+		case "sku", "id", "variant", "size", "color", "material", "binding mount", "product_id", "lang", "currency":
 		default:
 			if !strings.HasPrefix(strings.ToLower(k), "attribute_") {
 				q.Del(k)

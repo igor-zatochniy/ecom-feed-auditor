@@ -177,6 +177,42 @@ func TestStandardHistory(t *testing.T) {
 	}
 }
 
+// Hydrogen can distinguish offers by option names, without a SKU or variant ID.
+// The URL shown in a report must still open the same offer after redaction.
+func TestHydrogenReportLinks(t *testing.T) {
+	const base = "/board?Color=Blue&Size=154cm"
+	const carbon = base + "&Binding+mount=Nested&Material=Carbon-fiber"
+	const glass = base + "&Binding+mount=Nested&Material=Fiberglass"
+	const otherMount = base + "&Binding+mount=Optimistic&Material=Carbon-fiber"
+	page := jsonLD(`{"@type":"Product","offers":[
+		{"@type":"Offer","url":"` + carbon + `","price":329,"priceCurrency":"UAH","availability":"InStock"},
+		{"@type":"Offer","url":"` + glass + `","price":329,"priceCurrency":"UAH","availability":"InStock"},
+		{"@type":"Offer","url":"` + otherMount + `","price":329,"priceCurrency":"UAH","availability":"InStock"}
+	]}`)
+	for _, path := range []string{carbon, glass, otherMount} {
+		o := teaOffer()
+		o.SKU = ""
+		o.Link = "https://tea.example" + path + "&utm_source=test"
+		o.Raw = map[string]string{"link": o.Link}
+		r := compareShopPage(o, page, "", false)
+		if r.Variant != "exact" || r.PriceState != "PASS" || len(r.Page.Chain) != 1 {
+			t.Fatal(r, r.Page)
+		}
+		for _, link := range []string{r.Offer.Link, r.Offer.Raw["link"], r.Page.URL, r.Page.Chain[0]} {
+			if strings.Contains(link, "utm_source") || !sameDestination(o.Link, link) {
+				t.Errorf("lost variant or retained tracking: %s -> %s", path, link)
+			}
+		}
+		o.Link = r.Offer.Link
+		if replay := compareShopPage(o, page, "", false); replay.Variant != "exact" {
+			t.Errorf("reopening %s: %s", o.Link, replay.Variant)
+		}
+	}
+	if got := safeURL("https://tea.example/board?Material=Wood&token=secret&Binding%20mount=Nested&private=secret#secret"); got != "https://tea.example/board?Binding+mount=Nested&Material=Wood" {
+		t.Fatal(got)
+	}
+}
+
 func TestStandardIdentifiers(t *testing.T) {
 	noSKU := jsonLD(strings.Replace(wooGraph, `"sku":"T250",`, "", 1))
 	gtin := strings.Replace(noSKU, `"offers":`, `"gtin":"123","gtin13":"4006381333931","offers":`, 1)
