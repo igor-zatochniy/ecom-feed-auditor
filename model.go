@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.2.2"
+const version = "1.3.0"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -93,6 +93,8 @@ type Offer struct {
 }
 type Page struct {
 	Status         int      `json:"status"`
+	Source         string   `json:"source,omitempty"`
+	urlMatched     bool     // Computed before URL redaction, never accepted from a snapshot.
 	Chain          []string `json:"chain,omitempty"`
 	URL            string   `json:"url,omitempty"`
 	Observed       string   `json:"observed_at,omitempty"`
@@ -346,6 +348,9 @@ func parsePages(b []byte) (map[string]Page, error) {
 			keys[key] = string(value) != "null"
 		}
 		var p Page
+		if _, found := keys["source"]; found {
+			return nil, fmt.Errorf("снимок %s: поле source определяет только проверка сайта", k)
+		}
 		item := json.NewDecoder(bytes.NewReader(raw))
 		item.DisallowUnknownFields()
 		if e = item.Decode(&p); e != nil {
@@ -384,7 +389,9 @@ func safeURL(s string) string {
 		switch strings.ToLower(k) {
 		case "sku", "id", "variant", "size", "color", "product_id", "lang", "currency":
 		default:
-			q.Del(k)
+			if !strings.HasPrefix(strings.ToLower(k), "attribute_") {
+				q.Del(k)
+			}
 		}
 	}
 	u.RawQuery = q.Encode()

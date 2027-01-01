@@ -499,6 +499,13 @@ function highlightSegment(e) {
 }
 for (const event of ["mouseover", "mouseout", "focusin", "focusout"])
   document.addEventListener(event, highlightSegment);
+function pageSource(p) {
+  if (p.source === "json-ld") return "JSON-LD";
+  if (p.source === "microdata") return "microdata";
+  if (p.status !== 200) return "—";
+  if (r.config.mode === "pages") return "Снимок JSON";
+  return p.unready && !p.market ? "—" : "Шаблон";
+}
 function priceSummary(x) {
   const o = x.offer,
     p = x.page;
@@ -506,7 +513,7 @@ function priceSummary(x) {
     return "";
   const rows = [
     ["Фид", x.effective_minor, o.currency],
-    ["На сайте", p.price_minor, p.currency],
+    [p.source ? pageSource(p) : "На сайте", p.price_minor, p.currency],
   ];
   if (p.schema_price_minor != null && !p.schema_note)
     rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
@@ -685,12 +692,15 @@ function details(n) {
       "<h3>Сопоставление</h3>" +
       kv({
         Вариант: label(x.variant),
+        "Источник данных": pageSource(p),
         "SKU фида": o.sku,
         "Активный SKU": p.candidates?.join(", ") || p.sku,
         "Базовая цена": money(o.price_minor, o.currency),
         "Цена с учётом акции": money(x.effective_minor, o.currency),
-        "Цена на странице": p.price_note || money(p.price_minor, p.currency),
-        "Цена в Offer": p.schema_note || money(p.schema_price_minor, p.schema_currency),
+        [p.source ? "Цена в разметке" : "Цена на странице"]: p.price_note || money(p.price_minor, p.currency),
+        ...(p.source
+          ? { "Примечание к разметке": p.schema_note }
+          : { "Цена в Offer": p.schema_note || money(p.schema_price_minor, p.schema_currency) }),
         "Сравнение цен": label(x.price_state),
         "Наличие в фиде": label(o.availability),
         "Наличие на сайте": label(p.availability),
@@ -998,7 +1008,7 @@ function newAudit() {
       '<div id="snap" class="full" hidden><label>Снимки по ID предложения<input type="file" name="pages" accept=".json"></label><p><a href="/fixtures/pages.json" download>Скачать пример JSON</a></p>' +
       field("Время сравнения в RFC3339, если нужно задать вручную", "at", "") +
       "</div>" +
-      '<div id="net" class="full" hidden><div class="notice">Только для разрешённых вам доменов. Адаптер читает статический HTML с атрибутами data-product, data-market и data-variant-ready. До одного запроса в секунду на домен.</div>' +
+      '<div id="net" class="full" hidden><div class="notice">Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD или microdata из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.</div>' +
       field("Домены без https:// через запятую", "hosts", c.hosts?.join(", ") || "") +
       field("Лимит страниц от 1 до 5000", "limit", c.limit || 50, "number") +
       '<label class="row"><input type="checkbox" name="images">Запрашивать основные фото</label></div></div>' +

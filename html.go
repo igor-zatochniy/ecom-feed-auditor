@@ -119,6 +119,10 @@ func extractHTML(b []byte, p *Page) {
 		}
 		return true
 	})
+	if len(roots) == 0 {
+		extractStandard(root, p)
+		return
+	}
 	if len(roots) != 1 {
 		p.Note = fmt.Sprintf("Блоков main [data-product]: %d", len(roots))
 		p.Unready = true

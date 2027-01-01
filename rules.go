@@ -131,26 +131,32 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 	if p.Market != "" {
 		r.pass("MARKET_DIFF")
 	}
-	if p.RegionRequired || p.MinQty > 1 || p.Market == "" {
+	if p.RegionRequired || p.MinQty > 1 || p.Market == "" && !p.standard() {
 		r.add("CONTEXT_UNKNOWN", "UNKNOWN", "Подтверждённый рынок, одна упаковка", fmt.Sprintf("Рынок %s, выбор региона %t, мин. %d", p.Market, p.RegionRequired, p.MinQty))
 		return
 	}
-	r.pass("CONTEXT_UNKNOWN")
+	if p.Market != "" {
+		r.pass("CONTEXT_UNKNOWN")
+	}
 	if p.SKU == "" && len(p.Candidates) == 1 {
 		p.SKU = p.Candidates[0]
 		r.Page = &p
 	}
 	expected, selected := o.SKU, p.SKU
 	conflict := gtinOK(o.GTIN) && gtinOK(p.GTIN) && expected != "" && selected != "" && ((gtinKey(p.GTIN) == gtinKey(o.GTIN)) != (expected == selected))
-	if (expected == "" || selected == "") && gtinOK(o.GTIN) && gtinOK(p.GTIN) {
-		if !uniqueGTIN {
+	missingSKU := expected == "" || selected == ""
+	matchByURL := missingSKU && p.standard() && p.urlMatched
+	if missingSKU && gtinOK(o.GTIN) && gtinOK(p.GTIN) {
+		sameGTIN := gtinKey(o.GTIN) == gtinKey(p.GTIN)
+		if !uniqueGTIN && !(matchByURL && sameGTIN) {
 			r.Variant = "ambiguous"
 			r.add("VARIANT_UNKNOWN", "UNKNOWN", "Уникальный GTIN упаковки", "Уникальность GTIN не подтверждена в полном фиде")
 			return
 		}
 		expected, selected = gtinKey(o.GTIN), gtinKey(p.GTIN)
+		missingSKU = false
 	}
-	if len(p.Candidates) > 1 || len(p.Candidates) == 1 && p.Candidates[0] != p.SKU || expected == "" || selected == "" || conflict {
+	if len(p.Candidates) > 1 || len(p.Candidates) == 1 && p.Candidates[0] != p.SKU || missingSKU && !matchByURL || conflict {
 		r.Variant = "unknown"
 		msg := p.Note
 		if len(p.Candidates) > 1 || conflict {
@@ -167,7 +173,7 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 		return
 	}
 	r.pass("VARIANT_UNKNOWN")
-	if expected != selected {
+	if !missingSKU && expected != selected {
 		r.Variant = "wrong"
 		r.add("VARIANT_WRONG", "FAIL", expected, selected)
 		return
@@ -223,6 +229,9 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 	}
 	if p.SchemaNote != "" {
 		r.add("SCHEMA_REVIEW", "REVIEW", "Однозначный Offer", p.SchemaNote)
+		return
+	}
+	if p.standard() {
 		return
 	}
 	if p.SchemaPrice != nil && p.Price != nil && p.PriceNote == "" {

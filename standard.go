@@ -1,0 +1,584 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/url"
+	"slices"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+func (p Page) standard() bool {
+	return p.Source == "json-ld" || p.Source == "microdata"
+}
+
+func decodeBlock(s string) (any, bool) {
+	d := json.NewDecoder(strings.NewReader(s))
+	d.UseNumber()
+	v, err := schemaValue(d, 0)
+	if err != nil {
+		return nil, false
+	}
+	_, err = d.Token()
+	return v, err == io.EOF
+}
+
+func extractStandard(root *html.Node, p *Page) {
+	var blocks []any
+	var forms []string
+	walk(root, func(n *html.Node) bool {
+		// A hidden template still has precedence, but cannot provide a public price.
+		if has(n, "data-product") {
+			for a := n.Parent; a != nil; a = a.Parent {
+				if a.Data == "main" {
+					p.Unready = true
+					p.Note = "Блоков main [data-product]: 0"
+					return false
+				}
+			}
+		}
+		switch n.Data {
+		case "script":
+			mime, _, _ := strings.Cut(attr(n, "type"), ";")
+			if strings.EqualFold(strings.TrimSpace(mime), "application/ld+json") && n.FirstChild != nil {
+				if v, ok := decodeBlock(n.FirstChild.Data); ok {
+					blocks = append(blocks, v)
+				} else {
+					p.SchemaNote = "Пропущен некорректный блок JSON-LD или блок с повторяющимися полями"
+				}
+			}
+		case "form":
+			if slices.Contains(strings.Fields(attr(n, "class")), "variations_form") && has(n, "data-product_variations") {
+				forms = append(forms, attr(n, "data-product_variations"))
+			}
+		}
+		return true
+	})
+	if p.Unready {
+		return
+	}
+	g := readGraph(blocks)
+	if g.found() {
+		p.Source = "json-ld"
+	} else {
+		g = readGraph(microdata(root))
+		if !g.found() {
+			p.Unready = true
+			p.Note = "Товар не найден: на странице нет Product в JSON-LD, microdata и шаблоне main [data-product]"
+			return
+		}
+		p.Source = "microdata"
+	}
+	g.selectVariant(p, forms)
+	if g.remaining < 0 {
+		p.Unready = true
+		p.Note = "Слишком много повторных ссылок в разметке товара"
+		p.SKU, p.GTIN, p.Stock, p.Price = "", "", "", nil
+	}
+}
+
+// Convert itemscope boundaries into nested objects. Hidden meta and link elements
+// are valid data sources. Repeated properties have the same shape as JSON arrays.
+func microdata(root *html.Node) []any {
+	var items []any
+	var visit func(*html.Node, object)
+	visit = func(n *html.Node, parent object) {
+		scope := parent
+		if n.Type == html.ElementNode {
+			props := strings.Fields(attr(n, "itemprop"))
+			var value any
+			if has(n, "itemscope") {
+				var types []any
+				for _, t := range strings.Fields(attr(n, "itemtype")) {
+					types = append(types, strings.TrimSuffix(t, "/"))
+				}
+				scope = object{"@type": types}
+				if id := attr(n, "itemid"); id != "" {
+					scope["@id"] = id
+				}
+				if len(props) == 0 {
+					items = append(items, scope)
+				} else if parent == nil {
+					items = append(items, object{props[0]: scope})
+				}
+				value = scope
+				// Attach a nested scope just once so repeated names cannot
+				// multiply its entire subtree at every nesting level.
+				if len(props) > 1 {
+					props = props[:1]
+				}
+			} else if parent != nil && len(props) > 0 {
+				value = microValue(n)
+			}
+			if parent != nil {
+				for _, key := range props {
+					if old, ok := parent[key]; ok {
+						parent[key] = append(list(old), value)
+					} else {
+						parent[key] = value
+					}
+				}
+			}
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			visit(child, scope)
+		}
+	}
+	visit(root, nil)
+	return items
+}
+
+func microValue(n *html.Node) string {
+	for _, key := range []string{"content", "href", "src", "datetime", "value"} {
+		if has(n, key) {
+			return attr(n, key)
+		}
+	}
+	var text strings.Builder
+	for x := range n.Descendants() {
+		if x.Type == html.TextNode {
+			text.WriteString(x.Data)
+		}
+	}
+	return strings.TrimSpace(text.String())
+}
+
+type productGraph struct {
+	refs      map[string][]object
+	products  []object
+	group     bool
+	remaining int
+}
+
+func (g productGraph) found() bool { return g.group || len(g.products) > 0 }
+
+// Index actual definitions only once, including variants defined separately
+// from their ProductGroup. Never follow an @id out to the network.
+func readGraph(values []any) productGraph {
+	g := productGraph{refs: make(map[string][]object)}
+	excluded := make(map[string]bool)
+	variantRefs := make(map[string]bool)
+	var nodes []object
+	var visit func(any, bool, bool, string)
+	visit = func(v any, skip, variant bool, owner string) {
+		switch x := v.(type) {
+		case []any:
+			for _, child := range x {
+				visit(child, skip, variant, owner)
+			}
+		case object:
+			// Bound expansion of shared offers and specifications by the
+			// input size, including duplicate definitions of the same @id.
+			g.remaining += 16
+			id := str(x["@id"])
+			if id != "" {
+				if skip {
+					if id != owner {
+						excluded[id] = true
+					}
+				} else if len(x) > 1 {
+					g.refs[id] = append(g.refs[id], x)
+				} else if variant {
+					variantRefs[id] = true
+				}
+			}
+			if !skip && (typed(x, "Product") || typed(x, "ProductGroup") || variant && len(x) > 1) {
+				nodes = append(nodes, x)
+				owner = id
+			}
+			for k, child := range x {
+				switch k {
+				case "@context":
+					continue
+				case "isRelatedTo", "isSimilarTo", "isAccessoryOrSparePartFor", "isConsumableFor",
+					"itemListElement", "review", "itemReviewed":
+					visit(child, true, false, owner)
+				default:
+					visit(child, skip, k == "hasVariant", owner)
+				}
+			}
+		}
+	}
+	visit(values, false, false, "")
+	for id := range variantRefs {
+		if len(g.refs[id]) == 0 {
+			// A dangling variant is still an alternative. Do not select
+			// the only resolved product by default.
+			nodes = append(nodes, object{"@id": id})
+		}
+		for _, n := range g.refs[id] {
+			if !typed(n, "Product") {
+				nodes = append(nodes, n)
+			}
+		}
+	}
+	for _, n := range nodes {
+		if excluded[str(n["@id"])] {
+			continue
+		}
+		if typed(n, "ProductGroup") {
+			g.group = g.group || n["hasVariant"] != nil
+		} else {
+			g.products = append(g.products, n)
+		}
+	}
+	return g
+}
+
+// Preserve all definitions of a reference. Picking the last one would hide
+// price disagreements between a theme and a plug-in.
+func (g *productGraph) objects(v any) []object {
+	var out []object
+	for _, raw := range list(v) {
+		if g.remaining < 0 {
+			return nil
+		}
+		o, _ := raw.(object)
+		if o != nil && (len(o) > 1 || str(o["@id"]) == "") {
+			g.remaining--
+			out = append(out, o)
+		} else {
+			defs := g.refs[schemaString(raw)]
+			g.remaining -= max(1, len(defs))
+			if g.remaining < 0 {
+				return nil
+			}
+			out = append(out, defs...)
+		}
+	}
+	return out
+}
+
+func schemaString(v any) string {
+	if o, ok := v.(object); ok {
+		v = o["@id"]
+	}
+	return strings.TrimSpace(str(v))
+}
+
+func firstField(key string, objects ...object) string {
+	for _, o := range objects {
+		if s := schemaString(o[key]); s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+func productGTIN(o object) string {
+	for _, key := range []string{"gtin", "gtin13", "gtin14", "gtin12", "gtin8"} {
+		for _, raw := range list(o[key]) {
+			if s := schemaString(raw); gtinOK(s) {
+				return s
+			}
+		}
+	}
+	return ""
+}
+
+type listing struct {
+	product, offer object
+	currency       string
+}
+
+func (l listing) sku() string { return firstField("sku", l.offer, l.product) }
+
+func (p *Page) unknownVariants(count int) {
+	p.Unready = true
+	p.Note = fmt.Sprintf("Не удалось выбрать один вариант. Вариантов на странице: %d", count)
+}
+
+func (g *productGraph) selectVariant(p *Page, forms []string) {
+	var listings []listing
+	selectedWoo := false
+	aggregateOnly := false
+	for _, product := range g.products {
+		if schemaString(product["inProductGroupWithID"]) != "" {
+			selectedWoo = true
+		}
+		offers := g.objects(product["offers"])
+		if len(offers) == 0 {
+			listings = append(listings, listing{product, nil, firstField("priceCurrency", product)})
+		}
+		for _, offer := range offers {
+			currency := firstField("priceCurrency", offer, product)
+			if !typed(offer, "AggregateOffer") {
+				listings = append(listings, listing{product, offer, currency})
+				continue
+			}
+			// A range belongs to the parent. Its identifiers and prices
+			// must never be treated as identifiers and prices of a child.
+			before := len(listings)
+			for _, o := range g.objects(offer["offers"]) {
+				if typed(o, "Offer") || o["@type"] == nil {
+					listings = append(listings, listing{nil, o, currency})
+				}
+			}
+			if len(listings) == before {
+				aggregateOnly = true
+				listings = append(listings, listing{nil, nil, currency})
+			}
+		}
+	}
+
+	if len(forms) > 0 && !selectedWoo {
+		g.selectWoo(p, forms, listings)
+		return
+	}
+	if aggregateOnly {
+		p.unknownVariants(0)
+		return
+	}
+
+	// Only a nonempty SKU is a safe key for merging theme and plugin records.
+	var variants [][]listing
+	bySKU := make(map[string]int)
+	for _, l := range listings {
+		sku := l.sku()
+		if i, ok := bySKU[sku]; ok {
+			variants[i] = append(variants[i], l)
+			continue
+		}
+		if sku != "" {
+			bySKU[sku] = len(variants)
+		}
+		variants = append(variants, []listing{l})
+	}
+	var selected []listing
+	for _, v := range variants {
+		if len(variants) == 1 || slices.ContainsFunc(v, func(l listing) bool {
+			return matchesOfferURL(p.URL, firstField("url", l.offer, l.product))
+		}) {
+			if selected != nil {
+				p.unknownVariants(len(variants))
+				return
+			}
+			selected = v
+		}
+	}
+	if selected == nil {
+		p.unknownVariants(len(variants))
+		return
+	}
+	g.apply(p, selected)
+}
+
+// Only the offer URL can use variant alone. Feed redirects have to preserve
+// the entire path and non-tracking query, including keys hidden in reports.
+func matchesOfferURL(final, offer string) bool {
+	if final == "" || offer == "" {
+		return false
+	}
+	base, err := url.Parse(final)
+	if err != nil {
+		return false
+	}
+	ref, err := url.Parse(offer)
+	if err != nil || ref.Path == "" && ref.RawQuery == "" {
+		return false
+	}
+	if ids, ok := ref.Query()["variant"]; ok {
+		actual := base.Query()["variant"]
+		return len(ids) == 1 && ids[0] != "" && len(actual) == 1 && ids[0] == actual[0]
+	}
+	return sameDestination(final, base.ResolveReference(ref).String())
+}
+
+func sameDestination(a, b string) bool {
+	x, e1 := url.Parse(a)
+	y, e2 := url.Parse(b)
+	if a == "" || b == "" || e1 != nil || e2 != nil || x.EscapedPath() != y.EscapedPath() {
+		return false
+	}
+	q1, q2 := productQuery(x), productQuery(y)
+	return q1 != nil && q2 != nil && q1.Encode() == q2.Encode()
+}
+
+func productQuery(u *url.URL) url.Values {
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil {
+		return nil
+	}
+	out := make(url.Values)
+	for key, values := range q {
+		k := strings.ToLower(key)
+		if strings.HasPrefix(k, "utm_") || k == "gclid" || k == "fbclid" || k == "srsltid" {
+			continue
+		}
+		if strings.HasPrefix(k, "attribute_") {
+			key = decodeAttribute(key)
+			for i, value := range values {
+				values[i] = decodeAttribute(value)
+			}
+		}
+		out[key] = append(out[key], values...)
+	}
+	return out
+}
+
+func decodeAttribute(s string) string {
+	for strings.Contains(s, "%") {
+		value, err := url.PathUnescape(s)
+		if err != nil || s == value {
+			break
+		}
+		s = value
+	}
+	return s
+}
+
+func matchesAttributes(q url.Values, attrs object) bool {
+	if len(attrs) == 0 {
+		return false
+	}
+	for key, raw := range attrs {
+		values := q[decodeAttribute(key)]
+		value, ok := raw.(string)
+		if !ok {
+			return false
+		}
+		want := decodeAttribute(value)
+		if len(values) != 1 || values[0] == "" || want != "" && want != values[0] {
+			return false
+		}
+	}
+	return true
+}
+
+func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
+	var rows []any
+	for _, form := range forms {
+		v, ok := decodeBlock(form)
+		items, array := v.([]any)
+		if !ok || !array || len(items) == 0 {
+			p.unknownVariants(0)
+			return
+		}
+		rows = append(rows, items...)
+	}
+	u, err := url.Parse(p.URL)
+	if err != nil {
+		p.unknownVariants(len(rows))
+		return
+	}
+	q := productQuery(u)
+	var selected object
+	for _, raw := range rows {
+		row, _ := raw.(object)
+		attrs, _ := row["attributes"].(object)
+		if row == nil || len(rows) > 1 && !matchesAttributes(q, attrs) {
+			continue
+		}
+		if selected != nil {
+			p.unknownVariants(len(rows))
+			return
+		}
+		selected = row
+	}
+	if selected == nil {
+		p.unknownVariants(len(rows))
+		return
+	}
+	var currency string
+	for _, parent := range parents {
+		code := parent.currency
+		if code == "" {
+			for _, spec := range g.objects(parent.offer["priceSpecification"]) {
+				if code = firstField("priceCurrency", spec); code != "" {
+					break
+				}
+			}
+		}
+		if code != "" {
+			if currency != "" && !strings.EqualFold(currency, code) {
+				p.PriceNote = "Несколько валют в JSON-LD"
+				break
+			}
+			currency = code
+		}
+	}
+	child := object{"sku": selected["sku"], "price": selected["display_price"]}
+	if v, ok := selected["is_in_stock"]; ok {
+		child["availability"] = fmt.Sprint(v)
+	}
+	g.apply(p, []listing{{offer: child, currency: currency}})
+}
+
+func (g *productGraph) apply(p *Page, items []listing) {
+	p.SKU = items[0].sku()
+	prices := make(map[int64]bool)
+	for _, l := range items {
+		for _, o := range []object{l.offer, l.product} {
+			if gtin := productGTIN(o); gtin != "" {
+				if p.GTIN != "" && gtinKey(p.GTIN) != gtinKey(gtin) {
+					p.Unready = true
+					p.Note = "У варианта несколько разных GTIN"
+					return
+				}
+				p.GTIN = gtin
+			}
+		}
+		for _, raw := range list(l.offer["availability"]) {
+			if state := stock(schemaString(raw)); state != "" {
+				if p.Stock != "" && p.Stock != state {
+					p.StockNote = "Разные статусы наличия у одного варианта"
+				}
+				p.Stock = state
+			}
+		}
+		if l.offer["price"] != nil {
+			addPrices(p, prices, l.offer, l.currency)
+			continue
+		}
+		for _, spec := range g.objects(l.offer["priceSpecification"]) {
+			if _, unit := spec["referenceQuantity"]; unit {
+				continue
+			}
+			if kind := schemaString(spec["priceType"]); spec["priceType"] != nil && kind != "SalePrice" && !strings.HasSuffix(kind, "/SalePrice") {
+				continue
+			}
+			addPrices(p, prices, spec, l.currency)
+		}
+	}
+	if p.StockNote != "" {
+		p.Stock = ""
+	}
+	if len(prices) > 1 {
+		var values []string
+		for price := range prices {
+			values = append(values, money(price, p.Currency))
+		}
+		slices.Sort(values)
+		p.PriceNote = "Разные действующие цены: " + strings.Join(values, " и ")
+	}
+	if p.PriceNote != "" {
+		p.Price = nil
+	}
+}
+
+func addPrices(p *Page, prices map[int64]bool, o object, currency string) {
+	for _, raw := range list(o["price"]) {
+		if raw == nil {
+			continue
+		}
+		value, code, err := amount(schemaString(raw), ".")
+		if err != nil {
+			p.PriceNote = "Не удалось разобрать цену в разметке"
+			continue
+		}
+		for _, cur := range []string{currency, schemaString(o["priceCurrency"]), code} {
+			if cur == "" {
+				continue
+			}
+			if p.Currency != "" && !strings.EqualFold(p.Currency, cur) {
+				p.PriceNote = "Разные валюты у одного варианта"
+			}
+			p.Currency = strings.ToUpper(cur)
+		}
+		prices[*value] = true
+		p.Price = value
+	}
+}

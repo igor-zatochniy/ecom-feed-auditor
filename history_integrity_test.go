@@ -123,7 +123,6 @@ func TestMissingBaselineWarning(t *testing.T) {
 	}
 	old := runDemo(s, nil)
 	old.Created = "2026-01-01T00:00:00Z"
-	old.Version = "1.2.1"
 	if err = st.put("audit_reports", old.ID, old); err != nil {
 		t.Fatal(err)
 	}

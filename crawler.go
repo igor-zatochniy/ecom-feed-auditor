@@ -189,7 +189,7 @@ func (w *crawler) fetch(v string, max int64) (response, error) {
 		}
 		chain = append(chain, safeURL(u.String()))
 		r, e = w.request(u, max, p.wait)
-		r.final = safeURL(u.String())
+		r.final = u.String()
 		r.chain = chain
 		if e != nil {
 			return r, e
@@ -219,11 +219,15 @@ func (w *crawler) observe(o Offer) Page {
 			p.Note = "Ожидался HTML"
 		} else {
 			extractHTML(r.data, &p)
+			if p.standard() && !p.Unready {
+				p.urlMatched = sameDestination(o.Link, r.final)
+			}
 			for _, value := range r.headers.Values("X-Robots-Tag") {
 				p.NoIndex = p.NoIndex || noIndexDirective(value)
 			}
 		}
 	}
+	p.URL = safeURL(p.URL)
 	if w.config.Images && o.Image != "" {
 		img, ok := w.images[o.Image]
 		if !ok {
