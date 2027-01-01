@@ -189,6 +189,10 @@ func TestStandardIdentifiers(t *testing.T) {
 		{"ChangedPath", noSKU, "", "/other", "", "unknown"},
 		{"GTINBeforeURL", gtin, "", "", "96385074", "wrong"},
 		{"GTINAfterRedirect", gtin, "", "/other", "04006381333931", "exact"},
+		{"ConflictingGTINFields", strings.Replace(gtin, `"gtin":"123"`, `"gtin8":"96385074"`, 1), "", "", "4006381333931", "unknown"},
+		{"SameGTINDifferentLength", strings.Replace(gtin, `"gtin":"123"`, `"gtin14":"04006381333931"`, 1), "", "", "4006381333931", "exact"},
+		{"ConflictingSKU", strings.Replace(microTea, `<span itemprop="sku">`, `<meta itemprop="sku" content="T100"><span itemprop="sku">`, 1), "", "", "", "unknown"},
+		{"RepeatedSKU", strings.Replace(microTea, `<span itemprop="sku">`, `<meta itemprop="sku" content="T250"><span itemprop="sku">`, 1), "", "/other", "", "exact"},
 		{"SKUAndGTINConflict", strings.Replace(gtin, `"gtin":`, `"sku":"T250","gtin":`, 1), "", "", "96385074", "ambiguous"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -208,6 +212,9 @@ func TestStandardIdentifiers(t *testing.T) {
 
 func TestStandardSelection(t *testing.T) {
 	woo := jsonLD(wooGraph)
+	single := jsonLD(wooRange) + `<form class="variations_form" data-product_variations='[
+		{"sku":"T250","display_price":329,"is_in_stock":true,"attributes":{"attribute_pa_weight":"250g"}}
+	]'></form>`
 	lazy := `<form class="variations_form" data-product_variations="false"></form>`
 	wildcard := jsonLD(wooRange) + strings.Replace(wooForm, "250g", "", 1)
 	pathOffers := jsonLD(`{"@type":"Product","offers":{"@type":"AggregateOffer","priceCurrency":"UAH","offers":[
@@ -224,12 +231,22 @@ func TestStandardSelection(t *testing.T) {
 		{"JSONFirst", another + microTea, "", "wrong", "SKIPPED"},
 		{"MalformedJSONFallback", jsonLD(`{} trailing`) + microTea, "", "exact", "PASS"},
 		{"WooLazy", woo + lazy, "", "unknown", "SKIPPED"},
+		{"WooSingleDefault", single, "", "exact", "PASS"},
+		{"WooSingleWrongAttribute", single, "?attribute_pa_weight=100g", "unknown", "SKIPPED"},
+		{"WooSingleDuplicateAttribute", single, "?attribute_pa_weight=100g&attribute_pa_weight=250g", "unknown", "SKIPPED"},
 		{"WooSelected", strings.Replace(woo, `"sku":`, `"inProductGroupWithID":"group","sku":`, 1) + lazy, "", "exact", "PASS"},
 		{"WooWildcard", wildcard, "?attribute_pa_weight=500g", "exact", "PASS"},
 		{"WooOverlap", wildcard, "?attribute_pa_weight=100g", "unknown", "SKIPPED"},
 		{"OfferPath", pathOffers, "?x=1&utm_medium=feed&pack=large", "exact", "PASS"},
 		{"NoMatchingPath", pathOffers, "?pack=large", "unknown", "SKIPPED"},
 		{"DuplicateVariant", jsonLD(shopGroup), "?variant=1&variant=2", "unknown", "SKIPPED"},
+		{"MalformedVariant", jsonLD(shopGroup), "?variant=2&variant=%zz", "unknown", "SKIPPED"},
+		{"MissingOfferRef", jsonLD(`{"@type":"Product","offers":[{"@id":"#missing"},{"@type":"Offer","sku":"T250","url":"?variant=2","price":329,"priceCurrency":"UAH"}]}`), "?variant=1", "unknown", "SKIPPED"},
+		{"MissingOnlyVariant", jsonLD(`{"@type":"ProductGroup","hasVariant":{"@id":"#missing"}}`), "", "unknown", "SKIPPED"},
+		{"MissingOnlyAggregateChild", jsonLD(`{"@type":"Product","offers":{"@type":"AggregateOffer","offers":{"@id":"#missing"}}}`), "", "unknown", "SKIPPED"},
+		{"ResolvedSibling", jsonLD(`{"@type":"Product","offers":[{"@id":"#missing"},{"@type":"Offer","sku":"T250","url":"?variant=2","price":329,"priceCurrency":"UAH"}]}`), "?variant=2", "exact", "PASS"},
+		{"WooExtraAttribute", single, "?attribute_pa_weight=250g&attribute_pack=box", "unknown", "SKIPPED"},
+		{"TypedOfferRef", jsonLD(strings.Replace(shopGroup, `[{"@id":"#o"}]`, `[{"@id":"#o","@type":"Offer"}]`, 1)), "?variant=2", "exact", "PASS"},
 		{"RelatedRef", strings.Replace(woo, `"sku":`, `"isSimilarTo":{"@id":"#other"},"sku":`, 1) + jsonLD(`{"@type":"Product","@id":"#other","sku":"other"}`), "", "exact", "PASS"},
 		{"ReviewOfMainProduct", strings.Replace(woo, `"sku":`, `"@id":"#tea","review":{"itemReviewed":{"@id":"#tea"}},"sku":`, 1), "", "exact", "PASS"},
 		{"BrokenVariantRef", jsonLD(`{"@type":"ProductGroup","hasVariant":[{"@id":"#missing"},{"@type":"Product","sku":"T250"}]}`), "", "unknown", "SKIPPED"},
@@ -270,6 +287,7 @@ func TestStandardPrices(t *testing.T) {
 	for _, tc := range []struct{ name, fields, price string }{
 		{"Single", `"priceSpecification":{"price":329}`, "PASS"},
 		{"Multiple", `"priceSpecification":[{"price":329},{"price":349,"priceType":"SalePrice"}]`, "UNKNOWN"},
+		{"MissingPriceRef", `"priceSpecification":[{"price":329},{"@id":"#missing"}]`, "UNKNOWN"},
 		{"DirectPriceFirst", `"price":329,"priceSpecification":{"price":349}`, "PASS"},
 		{"UnitAndReferencePrices", `"priceSpecification":[{"price":1,"referenceQuantity":{"value":1}},
 			{"price":2,"priceType":"RegularPrice"},{"price":3,"priceType":"StrikethroughPrice"},

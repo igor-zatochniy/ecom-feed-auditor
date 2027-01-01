@@ -155,6 +155,11 @@ type productGraph struct {
 
 func (g productGraph) found() bool { return g.group || len(g.products) > 0 }
 
+// A link may repeat the type of its target without defining the item.
+func schemaRef(o object) bool {
+	return str(o["@id"]) != "" && (len(o) == 1 || len(o) == 2 && o["@type"] != nil)
+}
+
 // Index actual definitions only once, including variants defined separately
 // from their ProductGroup. Never follow an @id out to the network.
 func readGraph(values []any) productGraph {
@@ -179,13 +184,13 @@ func readGraph(values []any) productGraph {
 					if id != owner {
 						excluded[id] = true
 					}
-				} else if len(x) > 1 {
+				} else if !schemaRef(x) {
 					g.refs[id] = append(g.refs[id], x)
-				} else if variant {
+				} else if variant || typed(x, "Product") {
 					variantRefs[id] = true
 				}
 			}
-			if !skip && (typed(x, "Product") || typed(x, "ProductGroup") || variant && len(x) > 1) {
+			if !skip && !schemaRef(x) && (typed(x, "Product") || typed(x, "ProductGroup") || variant && len(x) > 1) {
 				nodes = append(nodes, x)
 				owner = id
 			}
@@ -237,16 +242,23 @@ func (g *productGraph) objects(v any) []object {
 			return nil
 		}
 		o, _ := raw.(object)
-		if o != nil && (len(o) > 1 || str(o["@id"]) == "") {
+		if o != nil && !schemaRef(o) {
 			g.remaining--
 			out = append(out, o)
 		} else {
-			defs := g.refs[schemaString(raw)]
+			id := schemaString(raw)
+			defs := g.refs[id]
 			g.remaining -= max(1, len(defs))
 			if g.remaining < 0 {
 				return nil
 			}
-			out = append(out, defs...)
+			if id != "" && len(defs) == 0 {
+				// Retain the missing alternative so another offer cannot
+				// become the sole candidate just because a link was broken.
+				out = append(out, nil)
+			} else {
+				out = append(out, defs...)
+			}
 		}
 	}
 	return out
@@ -268,15 +280,18 @@ func firstField(key string, objects ...object) string {
 	return ""
 }
 
-func productGTIN(o object) string {
+func (p *Page) collectGTIN(o object) bool {
 	for _, key := range []string{"gtin", "gtin13", "gtin14", "gtin12", "gtin8"} {
 		for _, raw := range list(o[key]) {
 			if s := schemaString(raw); gtinOK(s) {
-				return s
+				if p.GTIN != "" && gtinKey(s) != gtinKey(p.GTIN) {
+					return false
+				}
+				p.GTIN = s
 			}
 		}
 	}
-	return ""
+	return true
 }
 
 type listing struct {
@@ -284,7 +299,27 @@ type listing struct {
 	currency       string
 }
 
-func (l listing) sku() string { return firstField("sku", l.offer, l.product) }
+// A repeated itemprop can carry either a duplicate or conflicting values.
+// Only a genuinely absent SKU permits matching by URL.
+func (l listing) sku() (string, bool) {
+	for _, o := range []object{l.offer, l.product} {
+		var sku string
+		for _, raw := range list(o["sku"]) {
+			s := schemaString(raw)
+			if s == "" {
+				continue
+			}
+			if sku != "" && sku != s {
+				return "", false
+			}
+			sku = s
+		}
+		if sku != "" {
+			return sku, true
+		}
+	}
+	return "", true
+}
 
 func (p *Page) unknownVariants(count int) {
 	p.Unready = true
@@ -304,6 +339,10 @@ func (g *productGraph) selectVariant(p *Page, forms []string) {
 			listings = append(listings, listing{product, nil, firstField("priceCurrency", product)})
 		}
 		for _, offer := range offers {
+			if offer == nil && len(offers) > 1 {
+				listings = append(listings, listing{})
+				continue
+			}
 			currency := firstField("priceCurrency", offer, product)
 			if !typed(offer, "AggregateOffer") {
 				listings = append(listings, listing{product, offer, currency})
@@ -313,7 +352,9 @@ func (g *productGraph) selectVariant(p *Page, forms []string) {
 			// must never be treated as identifiers and prices of a child.
 			before := len(listings)
 			for _, o := range g.objects(offer["offers"]) {
-				if typed(o, "Offer") || o["@type"] == nil {
+				if o == nil {
+					listings = append(listings, listing{})
+				} else if typed(o, "Offer") || o["@type"] == nil {
 					listings = append(listings, listing{nil, o, currency})
 				}
 			}
@@ -337,7 +378,7 @@ func (g *productGraph) selectVariant(p *Page, forms []string) {
 	var variants [][]listing
 	bySKU := make(map[string]int)
 	for _, l := range listings {
-		sku := l.sku()
+		sku, _ := l.sku()
 		if i, ok := bySKU[sku]; ok {
 			variants[i] = append(variants[i], l)
 			continue
@@ -359,7 +400,8 @@ func (g *productGraph) selectVariant(p *Page, forms []string) {
 			selected = v
 		}
 	}
-	if selected == nil {
+	// A dangling link can rule out a default, but cannot identify a product.
+	if selected == nil || selected[0].offer == nil && (selected[0].product == nil || schemaRef(selected[0].product)) {
 		p.unknownVariants(len(variants))
 		return
 	}
@@ -380,8 +422,12 @@ func matchesOfferURL(final, offer string) bool {
 	if err != nil || ref.Path == "" && ref.RawQuery == "" {
 		return false
 	}
-	if ids, ok := ref.Query()["variant"]; ok {
-		actual := base.Query()["variant"]
+	params := productQuery(ref)
+	if params == nil {
+		return false
+	}
+	if ids, ok := params["variant"]; ok {
+		actual := productQuery(base)["variant"]
 		return len(ids) == 1 && ids[0] != "" && len(actual) == 1 && ids[0] == actual[0]
 	}
 	return sameDestination(final, base.ResolveReference(ref).String())
@@ -431,7 +477,7 @@ func decodeAttribute(s string) string {
 }
 
 func matchesAttributes(q url.Values, attrs object) bool {
-	if len(attrs) == 0 {
+	if len(attrs) == 0 || len(q) != len(attrs) {
 		return false
 	}
 	for key, raw := range attrs {
@@ -465,11 +511,22 @@ func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
 		return
 	}
 	q := productQuery(u)
+	if q == nil {
+		p.unknownVariants(len(rows))
+		return
+	}
+	for key := range q {
+		if !strings.HasPrefix(key, "attribute_") {
+			q.Del(key)
+		}
+	}
+	// A lone variation is a default only if the URL has no explicit choice.
+	requireMatch := len(rows) > 1 || len(q) > 0
 	var selected object
 	for _, raw := range rows {
 		row, _ := raw.(object)
 		attrs, _ := row["attributes"].(object)
-		if row == nil || len(rows) > 1 && !matchesAttributes(q, attrs) {
+		if row == nil || requireMatch && !matchesAttributes(q, attrs) {
 			continue
 		}
 		if selected != nil {
@@ -508,19 +565,23 @@ func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
 }
 
 func (g *productGraph) apply(p *Page, items []listing) {
-	p.SKU = items[0].sku()
+	sku, ok := items[0].sku()
+	if !ok {
+		p.Unready = true
+		p.Note = "У варианта несколько разных SKU"
+		return
+	}
+	for _, l := range items {
+		if !p.collectGTIN(l.offer) || !p.collectGTIN(l.product) {
+			p.GTIN = ""
+			p.Unready = true
+			p.Note = "У варианта несколько разных GTIN"
+			return
+		}
+	}
+	p.SKU = sku
 	prices := make(map[int64]bool)
 	for _, l := range items {
-		for _, o := range []object{l.offer, l.product} {
-			if gtin := productGTIN(o); gtin != "" {
-				if p.GTIN != "" && gtinKey(p.GTIN) != gtinKey(gtin) {
-					p.Unready = true
-					p.Note = "У варианта несколько разных GTIN"
-					return
-				}
-				p.GTIN = gtin
-			}
-		}
 		for _, raw := range list(l.offer["availability"]) {
 			if state := stock(schemaString(raw)); state != "" {
 				if p.Stock != "" && p.Stock != state {
@@ -534,6 +595,10 @@ func (g *productGraph) apply(p *Page, items []listing) {
 			continue
 		}
 		for _, spec := range g.objects(l.offer["priceSpecification"]) {
+			if spec == nil {
+				p.PriceNote = "Не удалось найти цену по ссылке priceSpecification"
+				continue
+			}
 			if _, unit := spec["referenceQuantity"]; unit {
 				continue
 			}
