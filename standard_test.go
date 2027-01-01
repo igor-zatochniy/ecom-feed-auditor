@@ -135,7 +135,11 @@ func TestStandardPages(t *testing.T) {
 			if p.Source != tc.source || r.Variant != tc.variant || r.PriceState != tc.price || r.StockState != tc.stock {
 				t.Fatalf("unexpected result: %+v page: %+v", r, p)
 			}
-			if tc.finding == "" && len(r.Findings) != 0 || tc.finding != "" && (len(r.Findings) != 1 || r.Findings[0].Rule != tc.finding) {
+			if tc.name == "DifferentPrices" {
+				if len(r.Findings) != 2 || r.Checks[tc.finding] != "UNKNOWN" || r.Checks["SCHEMA_PRICE_CONFLICT"] != "FAIL" {
+					t.Fatalf("expected unknown price and a markup conflict, got %+v", r.Findings)
+				}
+			} else if tc.finding == "" && len(r.Findings) != 0 || tc.finding != "" && (len(r.Findings) != 1 || r.Findings[0].Rule != tc.finding) {
 				t.Fatalf("expected %q, got %+v", tc.finding, r.Findings)
 			}
 			if p.SchemaPrice != nil || r.Checks["SCHEMA_PRICE_DIFF"] != "" || r.Checks["MARKET_DIFF"] != "" || r.Checks["CONTEXT_UNKNOWN"] != "" {

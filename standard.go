@@ -702,8 +702,11 @@ func (g *productGraph) apply(p *Page, items []listing) {
 		}
 	}
 	p.SKU = sku
-	prices := make(map[int64]bool)
+	prices := markupPrices{values: make(map[int64]bool), perBlock: make(map[int]int)}
 	for _, l := range items {
+		if _, seen := prices.perBlock[l.block]; !seen {
+			prices.perBlock[l.block] = 0
+		}
 		for _, raw := range list(l.offer["availability"]) {
 			if state := stock(schemaString(raw)); state != "" {
 				if p.Stock != "" && p.Stock != state {
@@ -713,7 +716,7 @@ func (g *productGraph) apply(p *Page, items []listing) {
 			}
 		}
 		if l.offer["price"] != nil {
-			addPrices(p, prices, l.offer, l.currency)
+			prices.add(p, l.block, l.offer, l.currency)
 			continue
 		}
 		for _, spec := range g.objects(l.offer["priceSpecification"]) {
@@ -727,19 +730,23 @@ func (g *productGraph) apply(p *Page, items []listing) {
 			if kind := schemaString(spec["priceType"]); spec["priceType"] != nil && kind != "SalePrice" && !strings.HasSuffix(kind, "/SalePrice") {
 				continue
 			}
-			addPrices(p, prices, spec, l.currency)
+			prices.add(p, l.block, spec, l.currency)
 		}
 	}
 	if p.StockNote != "" {
 		p.Stock = ""
 	}
-	if len(prices) > 1 {
+	if p.PriceNote == "" && len(prices.values) > 1 {
 		var values []string
-		for price := range prices {
+		for price := range prices.values {
 			values = append(values, money(price, p.Currency))
 		}
 		slices.Sort(values)
-		p.PriceNote = "Разные действующие цены: " + strings.Join(values, " и ")
+		amounts := strings.Join(values, " и ")
+		p.PriceNote = "Разные действующие цены: " + amounts
+		if prices.independent() {
+			p.priceConflict = amounts
+		}
 	}
 	if p.PriceNote != "" {
 		p.Price = nil
@@ -761,7 +768,27 @@ func markupPrice(s string) (*int64, string, error) {
 	return priceText(s)
 }
 
-func addPrices(p *Page, prices map[int64]bool, o object, currency string) {
+// A tiered price within one block is inconclusive, not evidence that
+// independent descriptions of the chosen variant disagree.
+type markupPrices struct {
+	values          map[int64]bool
+	perBlock        map[int]int
+	missingCurrency bool
+}
+
+func (prices markupPrices) independent() bool {
+	if prices.missingCurrency || len(prices.perBlock) < 2 {
+		return false
+	}
+	for _, count := range prices.perBlock {
+		if count != 1 {
+			return false
+		}
+	}
+	return true
+}
+
+func (prices *markupPrices) add(p *Page, block int, o object, currency string) {
 	for _, raw := range list(o["price"]) {
 		if raw == nil {
 			continue
@@ -771,6 +798,7 @@ func addPrices(p *Page, prices map[int64]bool, o object, currency string) {
 			p.PriceNote = "Не удалось разобрать цену в разметке"
 			continue
 		}
+		hasCurrency := false
 		for _, cur := range []string{currency, schemaString(o["priceCurrency"]), code} {
 			if cur == "" {
 				continue
@@ -779,8 +807,13 @@ func addPrices(p *Page, prices map[int64]bool, o object, currency string) {
 				p.PriceNote = "Разные валюты у одного варианта"
 			}
 			p.Currency = strings.ToUpper(cur)
+			hasCurrency = true
 		}
-		prices[*value] = true
+		if !hasCurrency || !currencyRx.MatchString(p.Currency) {
+			prices.missingCurrency = true
+		}
+		prices.perBlock[block]++
+		prices.values[*value] = true
 		p.Price = value
 	}
 }

@@ -30,13 +30,22 @@ func listingAddress(base, raw string) (pageKey, bool) {
 func pointsElsewhere(p *Page, items []listing) bool {
 	final, okFinal := listingAddress(p.URL, p.URL)
 	canonical, okCanonical := listingAddress(p.URL, p.Canonical)
+	samePage := func(a, b pageKey) bool { return a.host == b.host && a.path == b.path }
+	finalQuery, _ := url.ParseQuery(final.query)
 	for _, l := range items {
 		raw := firstField("url", l.offer, l.product)
 		if raw == "" {
 			continue
 		}
 		addr, ok := listingAddress(p.URL, raw)
-		if !ok || !(okFinal && addr == final || okCanonical && addr == canonical) {
+		if !ok || !(okFinal && samePage(addr, final) || okCanonical && samePage(addr, canonical)) {
+			return true
+		}
+		// A single product may advertise its default variant only in the
+		// markup. A canonical URL must not mask two different explicit IDs.
+		cardQuery, _ := url.ParseQuery(addr.query)
+		a, b := cardQuery["variant"], finalQuery["variant"]
+		if len(a) > 0 && len(b) > 0 && (len(a) != 1 || len(b) != 1 || a[0] == "" || a[0] != b[0]) {
 			return true
 		}
 	}

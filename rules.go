@@ -70,6 +70,8 @@ var advice = map[string][4]string{
 	"IMAGE_GONE":        {"Изображение удалено", "Контент", "P2", "Обновите URL основного фото и проверьте повторно."},
 	"IMAGE_UNKNOWN":     {"Фото не проверено", "Контент", "P3", "Проверьте доступность хоста, формат файла и разрешения."},
 	"NOINDEX":           {"Страница закрыта от индексации", "SEO", "P3", "Сверьте noindex со стратегией индексации вариантов."},
+
+	"SCHEMA_PRICE_CONFLICT": {"Две цены одного варианта", "SEO", "P2", "Оставьте в разметке один источник цены или выводите в обоих блоках цену выбранного варианта"},
 }
 
 func (r *Result) add(code, state, a, b string) {
@@ -232,6 +234,11 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 			r.PriceState = "PASS"
 			r.pass("PRICE_DIFF")
 		}
+	}
+	if p.priceConflict != "" {
+		r.add("SCHEMA_PRICE_CONFLICT", "FAIL", "Одна цена варианта", p.priceConflict)
+	} else if p.standard() && p.Price != nil && p.PriceNote == "" && currencyRx.MatchString(p.Currency) {
+		r.pass("SCHEMA_PRICE_CONFLICT")
 	}
 	ss := stock(p.Stock)
 	if o.Stock == "" {

@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.5.1"
+const version = "1.6.0"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -99,6 +99,7 @@ type Page struct {
 	variantNamed   bool     // Explicit variant parameters or matched WooCommerce attributes.
 	configurable   bool     // A configurable Magento product with only one listing.
 	sharedOffers   int      // Feed rows with differing terms on the same product page.
+	priceConflict  string   // Amounts from independent markup blocks, never supplied by a snapshot.
 	Chain          []string `json:"chain,omitempty"`
 	URL            string   `json:"url,omitempty"`
 	Observed       string   `json:"observed_at,omitempty"`
