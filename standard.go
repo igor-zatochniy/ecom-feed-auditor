@@ -28,7 +28,10 @@ func decodeBlock(s string) (any, bool) {
 
 func unwrapJSONLD(s string) string {
 	s = strings.TrimSpace(s)
-	for _, pair := range [][2]string{{"<!--", "-->"}, {"<![CDATA[", "]]>"}} {
+	for _, pair := range [][2]string{
+		{"<!--", "-->"}, {"<![CDATA[", "]]>"},
+		{"//<![CDATA[", "//]]>"}, {"/*<![CDATA[*/", "/*]]>*/"},
+	} {
 		if strings.HasPrefix(s, pair[0]) && strings.HasSuffix(s, pair[1]) {
 			return strings.TrimSuffix(strings.TrimPrefix(s, pair[0]), pair[1])
 		}
@@ -172,14 +175,16 @@ func microValue(n *html.Node) string {
 
 type productNode struct {
 	item    object
+	block   int  // Siblings in a ProductGroup share the same block.
 	variant bool // Explicit hasVariant, including references defined elsewhere.
 }
 
 type productGraph struct {
-	refs      map[string][]object
-	products  []productNode
-	group     bool
-	remaining int
+	refs           map[string][]object
+	products       []productNode
+	group          bool
+	skippedProduct bool
+	remaining      int
 }
 
 func (g productGraph) found() bool { return g.group || len(g.products) > 0 }
@@ -194,14 +199,19 @@ func schemaRef(o object) bool {
 func readGraph(values []any) productGraph {
 	g := productGraph{refs: make(map[string][]object)}
 	excluded := make(map[string]bool)
-	variantRefs := make(map[string]bool)
+	// A repeated script can define the same @id again. Prefer its own
+	// ProductGroup, but still resolve definitions in a separate script.
+	variantRefs := make(map[string]int)
+	bareProducts := make(map[string]bool)
+	var localGroups map[string]int
+	var nextBlock int
 	var nodes []productNode
-	var visit func(any, bool, bool, string)
-	visit = func(v any, skip, variant bool, owner string) {
+	var visit func(any, bool, int, string)
+	visit = func(v any, skip bool, group int, owner string) {
 		switch x := v.(type) {
 		case []any:
 			for _, child := range x {
-				visit(child, skip, variant, owner)
+				visit(child, skip, group, owner)
 			}
 		case object:
 			// Bound expansion of shared offers and specifications by the
@@ -215,12 +225,20 @@ func readGraph(values []any) productGraph {
 					}
 				} else if !schemaRef(x) {
 					g.refs[id] = append(g.refs[id], x)
-				} else if variant {
-					variantRefs[id] = true
+				} else if group != 0 {
+					variantRefs[id] = group
+					localGroups[id] = group
+				} else if typed(x, "Product") {
+					bareProducts[id] = true
 				}
 			}
-			if !skip && !schemaRef(x) && (typed(x, "Product") || typed(x, "ProductGroup") || variant) {
-				nodes = append(nodes, productNode{x, variant})
+			block := group
+			if !skip && !schemaRef(x) && (typed(x, "Product") || typed(x, "ProductGroup") || group != 0) {
+				if block == 0 {
+					nextBlock++
+					block = nextBlock
+				}
+				nodes = append(nodes, productNode{item: x, block: block, variant: group != 0})
 				owner = id
 			}
 			for k, child := range x {
@@ -229,23 +247,35 @@ func readGraph(values []any) productGraph {
 					continue
 				case "isRelatedTo", "isSimilarTo", "isAccessoryOrSparePartFor", "isConsumableFor",
 					"itemListElement", "review", "itemReviewed":
-					visit(child, true, false, owner)
+					visit(child, true, 0, owner)
+				case "hasVariant":
+					visit(child, skip, block, owner)
 				default:
-					visit(child, skip, k == "hasVariant", owner)
+					visit(child, skip, 0, owner)
 				}
 			}
 		}
 	}
-	visit(values, false, false, "")
-	for id := range variantRefs {
+	for _, value := range values {
+		localGroups = make(map[string]int)
+		start := len(nodes)
+		visit(value, false, 0, "")
+		for j := start; j < len(nodes); j++ {
+			node := &nodes[j]
+			if block := localGroups[str(node.item["@id"])]; block != 0 && !node.variant {
+				node.block, node.variant = block, true
+			}
+		}
+	}
+	for id, block := range variantRefs {
 		if len(g.refs[id]) == 0 {
 			// A dangling variant is still an alternative. Do not select
 			// the only resolved product by default.
-			nodes = append(nodes, productNode{object{"@id": id}, true})
+			nodes = append(nodes, productNode{item: object{"@id": id}, block: block, variant: true})
 		}
 		for _, n := range g.refs[id] {
 			if !typed(n, "Product") {
-				nodes = append(nodes, productNode{n, true})
+				nodes = append(nodes, productNode{item: n, block: block, variant: true})
 			}
 		}
 	}
@@ -259,18 +289,30 @@ func readGraph(values []any) productGraph {
 		if typed(n, "ProductGroup") {
 			g.group = g.group || n["hasVariant"] != nil
 		} else {
-			node.variant = node.variant || variantRefs[id]
+			if block := variantRefs[id]; block != 0 && !node.variant {
+				node.block, node.variant = block, true
+			}
 			g.products = append(g.products, node)
 			hasOffers = hasOffers || n["offers"] != nil
 		}
 	}
 	if hasOffers {
+		before := len(g.products)
 		g.products = slices.DeleteFunc(g.products, func(n productNode) bool {
 			// A review widget can emit a Product with just a name or rating.
 			o := n.item
 			return !n.variant && o["offers"] == nil && firstField("sku", o) == "" &&
 				o["gtin"] == nil && o["gtin8"] == nil && o["gtin12"] == nil && o["gtin13"] == nil && o["gtin14"] == nil
 		})
+		g.skippedProduct = len(g.products) < before
+		// A bare typed @id without a definition was skipped by schemaRef
+		// before the widget filter. It could also be the unpriced main item.
+		for id := range bareProducts {
+			if len(g.refs[id]) == 0 && !excluded[id] && variantRefs[id] == 0 {
+				g.skippedProduct = true
+				break
+			}
+		}
 	}
 	return g
 }
@@ -339,7 +381,13 @@ func (p *Page) collectGTIN(o object) bool {
 type listing struct {
 	product, offer object
 	currency       string
-	separate       bool // A child variant or one of several offers on a product.
+	block          int
+	variant        bool
+	refSlot        int // One Offer reference can have several definitions.
+}
+
+func (l listing) alternative() bool {
+	return l.variant || l.product == nil || len(list(l.product["offers"])) > 1
 }
 
 // A repeated itemprop can carry either a duplicate or conflicting values.
@@ -373,16 +421,20 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 	var listings []listing
 	selectedWoo := false
 	var aggregateNote string
-	for _, node := range g.products {
+	for index, node := range g.products {
 		product := node.item
 		if schemaString(product["inProductGroupWithID"]) != "" {
 			selectedWoo = true
 		}
 		offers := g.objects(product["offers"])
 		// Different definitions of a single @id still describe the same offer.
-		separate := node.variant || len(list(product["offers"])) > 1
+		item := listing{product: product, block: node.block, variant: node.variant}
+		if len(offers) > 1 && len(list(product["offers"])) == 1 {
+			item.refSlot = index + 1
+		}
 		if len(offers) == 0 {
-			listings = append(listings, listing{product, nil, firstField("priceCurrency", product), separate})
+			item.currency = firstField("priceCurrency", product)
+			listings = append(listings, item)
 		}
 		for _, offer := range offers {
 			if offer == nil && len(offers) > 1 {
@@ -391,7 +443,8 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 			}
 			currency := firstField("priceCurrency", offer, product)
 			if !typed(offer, "AggregateOffer") {
-				listings = append(listings, listing{product, offer, currency, separate})
+				item.offer, item.currency = offer, currency
+				listings = append(listings, item)
 				continue
 			}
 			// A range belongs to the parent. Its identifiers and prices
@@ -401,7 +454,7 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 				if o == nil {
 					listings = append(listings, listing{})
 				} else if typed(o, "Offer") || o["@type"] == nil {
-					listings = append(listings, listing{nil, o, currency, true})
+					listings = append(listings, listing{offer: o, currency: currency, block: node.block, variant: node.variant})
 				}
 			}
 			if len(listings) == before {
@@ -432,6 +485,11 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 	}
 
 	variants := groupListings(p.URL, listings)
+	if g.skippedProduct && len(variants) == 1 && pointsElsewhere(p, variants[0]) {
+		p.Unready = true
+		p.Note = "Товар без предложения пропущен, а оставшаяся карточка ведёт на другую страницу"
+		return
+	}
 	var selected []listing
 	for _, v := range variants {
 		if len(variants) == 1 || slices.ContainsFunc(v, func(l listing) bool {
@@ -444,11 +502,13 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 			selected = v
 		}
 	}
-	if selected == nil && p.Source == "microdata" && firstIsMain(p, listings) {
+	if selected == nil && !g.skippedProduct && p.Source == "microdata" && firstIsMain(p, listings) {
 		selected = variants[0]
 	}
 	// A dangling link can rule out a default, but cannot identify a product.
-	if selected == nil || selected[0].offer == nil && (selected[0].separate || selected[0].product == nil || schemaRef(selected[0].product)) {
+	if !slices.ContainsFunc(selected, func(l listing) bool {
+		return l.offer != nil || !l.alternative() && !schemaRef(l.product)
+	}) {
 		p.unknownVariants(len(variants))
 		return
 	}
@@ -629,7 +689,11 @@ func (g *productGraph) apply(p *Page, items []listing) {
 		if value != "" {
 			sku = value
 		}
-		p.confirmOffer(schemaString(l.offer["url"]))
+		raw := schemaString(l.offer["url"])
+		if raw == "" && l.variant && l.offer != nil {
+			raw = schemaString(l.product["url"])
+		}
+		p.confirmOffer(raw)
 		if !p.collectGTIN(l.offer) || !p.collectGTIN(l.product) {
 			p.GTIN = ""
 			p.Unready = true

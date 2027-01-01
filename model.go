@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.5.0"
+const version = "1.5.1"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -95,8 +95,8 @@ type Page struct {
 	Status         int      `json:"status"`
 	Source         string   `json:"source,omitempty"`
 	urlMatched     bool     // Computed before URL redaction, never accepted from a snapshot.
-	offerVariant   string   // Shopify variant confirmed by the selected Offer and final URL.
-	variantNamed   bool     // Explicit Offer parameters or matched WooCommerce attributes.
+	offerVariant   string   // Shopify variant confirmed by the selected markup and final URL.
+	variantNamed   bool     // Explicit variant parameters or matched WooCommerce attributes.
 	configurable   bool     // A configurable Magento product with only one listing.
 	sharedOffers   int      // Feed rows with differing terms on the same product page.
 	Chain          []string `json:"chain,omitempty"`

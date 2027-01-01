@@ -92,8 +92,8 @@ func variantID(raw string) string {
 	return ""
 }
 
-// Product.url alone identifies a page. Only the selected Offer can provide
-// evidence of an option across rows or a localized Shopify redirect.
+// The caller supplies the selected Offer URL, falling back only to the URL
+// of an explicit hasVariant child. A standalone product names just a page.
 func (p *Page) confirmOffer(raw string) {
 	if raw == "" || !matchesOfferURL(p.URL, raw) {
 		return
