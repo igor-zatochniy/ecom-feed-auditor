@@ -153,6 +153,7 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 	var val strings.Builder
 	var key string
 	roots, recordDepth := 0, 0
+	var doctype string
 	for {
 		tok, e := d.Token()
 		if e == io.EOF {
@@ -163,7 +164,13 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 		}
 		switch x := tok.(type) {
 		case xml.Directive:
-			return fmt.Errorf("DTD и директивы XML запрещены")
+			// xml.Decoder never fetches the external DTD. Accept a single
+			// prolog declaration, never an internal subset or nested directive.
+			parts := strings.Fields(string(x))
+			if roots != 0 || doctype != "" || len(parts) < 2 || parts[0] != "DOCTYPE" || bytes.ContainsAny(x, "[<") {
+				return fmt.Errorf("недопустимая директива XML")
+			}
+			doctype = parts[1]
 		case xml.StartElement:
 			path = append(path, x.Name.Local)
 			if len(path) > 40 || len(x.Attr) > 128 {
@@ -171,6 +178,9 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 			}
 			if len(path) == 1 {
 				roots++
+				if doctype != "" && doctype != x.Name.Local {
+					return fmt.Errorf("DOCTYPE не совпадает с корневым элементом XML")
+				}
 				format := map[string]string{"rss": "rss", "yml_catalog": "yml"}[x.Name.Local]
 				if roots != 1 || format == "" || s.Config.Format != "xml" && format != s.Config.Format {
 					return fmt.Errorf("ожидается RSS или yml_catalog")

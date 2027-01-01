@@ -10,6 +10,50 @@ import (
 
 const wooBlocksSource = "woocommerce-blocks"
 
+// Cart forms in related products can carry a complete but unrelated set
+// of variations. Match the article ID or a known product path first.
+func productForms(nodes []*html.Node, classes []string, p *Page, products []productNode) []string {
+	if len(nodes) == 0 {
+		return nil
+	}
+	ids := make(map[string]bool)
+	for _, class := range classes {
+		if id, ok := strings.CutPrefix(class, "postid-"); ok {
+			if _, err := strconv.ParseUint(id, 10, 64); err == nil {
+				ids[id] = true
+			}
+		}
+	}
+	paths := make(map[string]bool)
+	for _, raw := range []string{p.URL, p.Canonical} {
+		if path, ok := resolvedPath(p.URL, raw); ok {
+			paths[path] = true
+		}
+	}
+	if p.Source == "json-ld" {
+		for _, product := range products {
+			if path, ok := resolvedPath(p.URL, schemaString(product.item["url"])); ok {
+				paths[path] = true
+			}
+		}
+	}
+	var forms []string
+	seen := make(map[string]bool)
+	for _, n := range nodes {
+		id, action := attr(n, "data-product_id"), attr(n, "action")
+		path, ok := resolvedPath(p.URL, action)
+		if (id != "" || action != "") && !ids[id] && !(ok && paths[path]) {
+			continue
+		}
+		rows := attr(n, "data-product_variations")
+		if !seen[rows] {
+			forms = append(forms, rows)
+			seen[rows] = true
+		}
+	}
+	return forms
+}
+
 type wooBlocks struct {
 	forms   int
 	scripts []string
@@ -50,7 +94,7 @@ func wooOptionKey(raw string) string {
 	if !found {
 		return ""
 	}
-	return u.EscapedPath() + "?" + q.Encode()
+	return productPath(u) + "?" + q.Encode()
 }
 
 func (w wooBlocks) selectVariant(p *Page) {
@@ -63,6 +107,7 @@ func (w wooBlocks) selectVariant(p *Page) {
 		}
 		return
 	}
+	p.variantNamed = true
 	p.SKU = strings.TrimSpace(str(child["sku"]))
 	prices, _ := child["prices"].(object)
 	p.Currency = strings.ToUpper(str(prices["currency_code"]))

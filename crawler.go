@@ -220,7 +220,8 @@ func (w *crawler) observe(o Offer) Page {
 		} else {
 			extractHTML(r.data, &p)
 			if p.standard() && !p.Unready {
-				p.urlMatched = sameDestination(o.Link, r.final)
+				p.urlMatched = sameDestination(o.Link, r.final) ||
+					p.offerVariant != "" && variantID(o.Link) == p.offerVariant
 			}
 			for _, value := range r.headers.Values("X-Robots-Tag") {
 				p.NoIndex = p.NoIndex || noIndexDirective(value)

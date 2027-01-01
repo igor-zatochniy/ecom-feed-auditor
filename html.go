@@ -79,6 +79,10 @@ func priceText(s string) (*int64, string, error) {
 	}
 	return amount(strings.ReplaceAll(v, ",", "."), ".")
 }
+func templateProduct(n *html.Node) bool {
+	return has(n, "data-product") && (has(n, "data-market") || has(n, "data-variant-ready"))
+}
+
 func extractHTML(b []byte, p *Page) {
 	root, e := html.Parse(bytes.NewReader(b))
 	if e != nil {
@@ -109,7 +113,7 @@ func extractHTML(b []byte, p *Page) {
 				blocks = append(blocks, n.FirstChild.Data)
 			}
 		}
-		if has(n, "data-product") {
+		if templateProduct(n) {
 			for a := n.Parent; a != nil; a = a.Parent {
 				if a.Data == "main" {
 					roots = append(roots, n)

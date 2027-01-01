@@ -8,10 +8,23 @@ import (
 	"time"
 )
 
+// Google feeds allow minute precision and compact UTC offsets. Normalize
+// only these two forms, then use the same strict date and offset checks.
+func saleTime(v string) (time.Time, error) {
+	v = strings.TrimSpace(v)
+	if len(v) > 16 && (v[16] == '+' || v[16] == '-' || v[16] == 'Z') {
+		v = v[:16] + ":00" + v[16:]
+	}
+	if n := len(v); n >= 24 && (v[n-5] == '+' || v[n-5] == '-') {
+		v = v[:n-2] + ":" + v[n-2:]
+	}
+	return timestamp(v)
+}
+
 func interval(v string) (time.Time, time.Time, bool) {
 	a, b, found := strings.Cut(v, "/")
-	start, x := timestamp(a)
-	end, y := timestamp(b)
+	start, x := saleTime(a)
+	end, y := saleTime(b)
 	return start, end, found && x == nil && y == nil && end.After(start)
 }
 func effective(o Offer, t time.Time) *int64 {
@@ -143,11 +156,24 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 		r.Page = &p
 	}
 	expected, selected := o.SKU, p.SKU
-	conflict := gtinOK(o.GTIN) && gtinOK(p.GTIN) && expected != "" && selected != "" && ((gtinKey(p.GTIN) == gtinKey(o.GTIN)) != (expected == selected))
 	missingSKU := expected == "" || selected == ""
+	bothGTIN := gtinOK(o.GTIN) && gtinOK(p.GTIN)
+	sameGTIN := bothGTIN && gtinKey(o.GTIN) == gtinKey(p.GTIN)
+	conflict := bothGTIN && !missingSKU && sameGTIN != (expected == selected)
 	matchByURL := missingSKU && p.standard() && p.urlMatched
-	if missingSKU && gtinOK(o.GTIN) && gtinOK(p.GTIN) {
-		sameGTIN := gtinKey(o.GTIN) == gtinKey(p.GTIN)
+	if p.configurable && !(missingSKU && uniqueGTIN && sameGTIN || !missingSKU && expected == selected) {
+		p.Note = "В разметке только общая цена товара с вариантами"
+		r.Variant = "unknown"
+		r.add("VARIANT_UNKNOWN", "UNKNOWN", expected, p.Note)
+		return
+	}
+	if missingSKU && p.standard() && p.sharedOffers > 1 && !p.variantNamed && !(uniqueGTIN && bothGTIN) {
+		p.Note = fmt.Sprintf("Эту страницу используют предложения фида с разными ценами или наличием: %d. Разметка не называет выбранный вариант. Укажите в профиле поле с артикулом", p.sharedOffers)
+		r.Variant = "unknown"
+		r.add("VARIANT_UNKNOWN", "UNKNOWN", expected, p.Note)
+		return
+	}
+	if missingSKU && bothGTIN {
 		if !uniqueGTIN && !(matchByURL && sameGTIN) {
 			r.Variant = "ambiguous"
 			r.add("VARIANT_UNKNOWN", "UNKNOWN", "Уникальный GTIN упаковки", "Уникальность GTIN не подтверждена в полном фиде")
@@ -258,6 +284,11 @@ func begin(s *Snapshot) Head {
 	return Head{ID: uid(), Snapshot: s.ID, Created: now(), Started: now(), Status: "queued", Config: s.Config, Version: version, Demo: s.Demo, Summary: Summary{Total: len(s.Offers)}}
 }
 func audit(ctx context.Context, h Head, s *Snapshot, prev *Report, progress func(int)) *Report {
+	return newCrawler(ctx, h.Config).audit(h, s, prev, progress)
+}
+
+func (w *crawler) audit(h Head, s *Snapshot, prev *Report, progress func(int)) *Report {
+	ctx := w.ctx
 	out := &Report{Head: h}
 	out.Status = "completed"
 	c := h.Config
@@ -272,6 +303,10 @@ func audit(ctx context.Context, h Head, s *Snapshot, prev *Report, progress func
 	ids := map[string]int{}
 	gtins := map[string]int{}
 	skus := map[string]map[string]bool{}
+	var pages []*feedPage
+	if c.Mode == "web" {
+		pages = groupFeedPages(s.Offers, at)
+	}
 	for _, o := range s.Offers {
 		ids[o.ID]++
 		if k := gtinKey(o.GTIN); k != "" {
@@ -282,7 +317,6 @@ func audit(ctx context.Context, h Head, s *Snapshot, prev *Report, progress func
 		}
 		skus[o.SKU][o.ID] = true
 	}
-	crawler := newCrawler(ctx, c)
 	used := 0
 	failedIDs := map[string]bool{}
 	for i, src := range s.Offers {
@@ -353,7 +387,10 @@ func audit(ctx context.Context, h Head, s *Snapshot, prev *Report, progress func
 					out.Reason = "Достигнут лимит обхода. Оставшиеся страницы пропущены."
 				} else {
 					used++
-					p := crawler.observe(src)
+					p := w.observe(src)
+					if group := pages[i]; group != nil && group.different {
+						p.sharedOffers = group.count
+					}
 					if ctx.Err() != nil {
 						out.Status = "cancelled"
 						out.Reason = "Проверка остановлена"

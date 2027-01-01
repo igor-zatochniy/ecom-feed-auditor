@@ -26,13 +26,24 @@ func decodeBlock(s string) (any, bool) {
 	return v, err == io.EOF
 }
 
+func unwrapJSONLD(s string) string {
+	s = strings.TrimSpace(s)
+	for _, pair := range [][2]string{{"<!--", "-->"}, {"<![CDATA[", "]]>"}} {
+		if strings.HasPrefix(s, pair[0]) && strings.HasSuffix(s, pair[1]) {
+			return strings.TrimSuffix(strings.TrimPrefix(s, pair[0]), pair[1])
+		}
+	}
+	return s
+}
+
 func extractStandard(root *html.Node, p *Page) {
 	var blocks []any
-	var forms []string
+	var forms []*html.Node
+	var bodyClasses []string
 	var woo wooBlocks
 	walk(root, func(n *html.Node) bool {
 		// A hidden template still has precedence, but cannot provide a public price.
-		if has(n, "data-product") {
+		if templateProduct(n) {
 			for a := n.Parent; a != nil; a = a.Parent {
 				if a.Data == "main" {
 					p.Unready = true
@@ -42,13 +53,16 @@ func extractStandard(root *html.Node, p *Page) {
 			}
 		}
 		switch n.Data {
+		case "body":
+			bodyClasses = strings.Fields(attr(n, "class"))
+			p.configurable = slices.Contains(bodyClasses, "page-product-configurable")
 		case "script":
 			mime, _, _ := strings.Cut(attr(n, "type"), ";")
 			if strings.EqualFold(strings.TrimSpace(mime), "application/json") && attr(n, "id") == "wp-script-module-data-@wordpress/interactivity" && n.FirstChild != nil {
 				woo.scripts = append(woo.scripts, n.FirstChild.Data)
 			}
 			if strings.EqualFold(strings.TrimSpace(mime), "application/ld+json") && n.FirstChild != nil {
-				if v, ok := decodeBlock(n.FirstChild.Data); ok {
+				if v, ok := decodeBlock(unwrapJSONLD(n.FirstChild.Data)); ok {
 					blocks = append(blocks, v)
 				} else {
 					p.SchemaNote = "Пропущен некорректный блок JSON-LD или блок с повторяющимися полями"
@@ -56,7 +70,7 @@ func extractStandard(root *html.Node, p *Page) {
 			}
 		case "form":
 			if slices.Contains(strings.Fields(attr(n, "class")), "variations_form") && has(n, "data-product_variations") {
-				forms = append(forms, attr(n, "data-product_variations"))
+				forms = append(forms, n)
 			}
 			if wooVariationForm(n) {
 				woo.forms++
@@ -75,11 +89,14 @@ func extractStandard(root *html.Node, p *Page) {
 		if !g.found() && woo.forms == 0 {
 			p.Unready = true
 			p.Note = "Товар не найден: на странице нет Product в JSON-LD, microdata и шаблоне main [data-product]"
+			if p.SchemaNote != "" {
+				p.Note += ". " + p.SchemaNote
+			}
 			return
 		}
 		p.Source = "microdata"
 	}
-	g.selectVariant(p, forms, woo)
+	g.selectVariant(p, productForms(forms, bodyClasses, p, g.products), woo)
 	if g.remaining < 0 {
 		p.Unready = true
 		p.Note = "Слишком много повторных ссылок в разметке товара"
@@ -153,9 +170,14 @@ func microValue(n *html.Node) string {
 	return strings.TrimSpace(text.String())
 }
 
+type productNode struct {
+	item    object
+	variant bool // Explicit hasVariant, including references defined elsewhere.
+}
+
 type productGraph struct {
 	refs      map[string][]object
-	products  []object
+	products  []productNode
 	group     bool
 	remaining int
 }
@@ -173,7 +195,7 @@ func readGraph(values []any) productGraph {
 	g := productGraph{refs: make(map[string][]object)}
 	excluded := make(map[string]bool)
 	variantRefs := make(map[string]bool)
-	var nodes []object
+	var nodes []productNode
 	var visit func(any, bool, bool, string)
 	visit = func(v any, skip, variant bool, owner string) {
 		switch x := v.(type) {
@@ -193,12 +215,12 @@ func readGraph(values []any) productGraph {
 					}
 				} else if !schemaRef(x) {
 					g.refs[id] = append(g.refs[id], x)
-				} else if variant || typed(x, "Product") {
+				} else if variant {
 					variantRefs[id] = true
 				}
 			}
-			if !skip && !schemaRef(x) && (typed(x, "Product") || typed(x, "ProductGroup") || variant && len(x) > 1) {
-				nodes = append(nodes, x)
+			if !skip && !schemaRef(x) && (typed(x, "Product") || typed(x, "ProductGroup") || variant) {
+				nodes = append(nodes, productNode{x, variant})
 				owner = id
 			}
 			for k, child := range x {
@@ -219,23 +241,36 @@ func readGraph(values []any) productGraph {
 		if len(g.refs[id]) == 0 {
 			// A dangling variant is still an alternative. Do not select
 			// the only resolved product by default.
-			nodes = append(nodes, object{"@id": id})
+			nodes = append(nodes, productNode{object{"@id": id}, true})
 		}
 		for _, n := range g.refs[id] {
 			if !typed(n, "Product") {
-				nodes = append(nodes, n)
+				nodes = append(nodes, productNode{n, true})
 			}
 		}
 	}
-	for _, n := range nodes {
-		if excluded[str(n["@id"])] {
+	hasOffers := false
+	for _, node := range nodes {
+		n := node.item
+		id := str(n["@id"])
+		if excluded[id] {
 			continue
 		}
 		if typed(n, "ProductGroup") {
 			g.group = g.group || n["hasVariant"] != nil
 		} else {
-			g.products = append(g.products, n)
+			node.variant = node.variant || variantRefs[id]
+			g.products = append(g.products, node)
+			hasOffers = hasOffers || n["offers"] != nil
 		}
+	}
+	if hasOffers {
+		g.products = slices.DeleteFunc(g.products, func(n productNode) bool {
+			// A review widget can emit a Product with just a name or rating.
+			o := n.item
+			return !n.variant && o["offers"] == nil && firstField("sku", o) == "" &&
+				o["gtin"] == nil && o["gtin8"] == nil && o["gtin12"] == nil && o["gtin13"] == nil && o["gtin14"] == nil
+		})
 	}
 	return g
 }
@@ -304,6 +339,7 @@ func (p *Page) collectGTIN(o object) bool {
 type listing struct {
 	product, offer object
 	currency       string
+	separate       bool // A child variant or one of several offers on a product.
 }
 
 // A repeated itemprop can carry either a duplicate or conflicting values.
@@ -336,14 +372,17 @@ func (p *Page) unknownVariants(count int) {
 func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 	var listings []listing
 	selectedWoo := false
-	aggregateOnly := false
-	for _, product := range g.products {
+	var aggregateNote string
+	for _, node := range g.products {
+		product := node.item
 		if schemaString(product["inProductGroupWithID"]) != "" {
 			selectedWoo = true
 		}
 		offers := g.objects(product["offers"])
+		// Different definitions of a single @id still describe the same offer.
+		separate := node.variant || len(list(product["offers"])) > 1
 		if len(offers) == 0 {
-			listings = append(listings, listing{product, nil, firstField("priceCurrency", product)})
+			listings = append(listings, listing{product, nil, firstField("priceCurrency", product), separate})
 		}
 		for _, offer := range offers {
 			if offer == nil && len(offers) > 1 {
@@ -352,7 +391,7 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 			}
 			currency := firstField("priceCurrency", offer, product)
 			if !typed(offer, "AggregateOffer") {
-				listings = append(listings, listing{product, offer, currency})
+				listings = append(listings, listing{product, offer, currency, separate})
 				continue
 			}
 			// A range belongs to the parent. Its identifiers and prices
@@ -362,12 +401,16 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 				if o == nil {
 					listings = append(listings, listing{})
 				} else if typed(o, "Offer") || o["@type"] == nil {
-					listings = append(listings, listing{nil, o, currency})
+					listings = append(listings, listing{nil, o, currency, true})
 				}
 			}
 			if len(listings) == before {
-				aggregateOnly = true
-				listings = append(listings, listing{nil, nil, currency})
+				aggregateNote = "В разметке только общая цена товара"
+				low, high := schemaString(offer["lowPrice"]), schemaString(offer["highPrice"])
+				if low != "" && high != "" {
+					aggregateNote += ": " + strings.TrimSpace(low+"–"+high+" "+currency)
+				}
+				listings = append(listings, listing{currency: currency})
 			}
 		}
 	}
@@ -382,25 +425,13 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 			return
 		}
 	}
-	if aggregateOnly {
-		p.unknownVariants(0)
+	if aggregateNote != "" {
+		p.Unready = true
+		p.Note = aggregateNote
 		return
 	}
 
-	// Only a nonempty SKU is a safe key for merging theme and plugin records.
-	var variants [][]listing
-	bySKU := make(map[string]int)
-	for _, l := range listings {
-		sku, _ := l.sku()
-		if i, ok := bySKU[sku]; ok {
-			variants[i] = append(variants[i], l)
-			continue
-		}
-		if sku != "" {
-			bySKU[sku] = len(variants)
-		}
-		variants = append(variants, []listing{l})
-	}
+	variants := groupListings(p.URL, listings)
 	var selected []listing
 	for _, v := range variants {
 		if len(variants) == 1 || slices.ContainsFunc(v, func(l listing) bool {
@@ -413,16 +444,19 @@ func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 			selected = v
 		}
 	}
+	if selected == nil && p.Source == "microdata" && firstIsMain(p, listings) {
+		selected = variants[0]
+	}
 	// A dangling link can rule out a default, but cannot identify a product.
-	if selected == nil || selected[0].offer == nil && (selected[0].product == nil || schemaRef(selected[0].product)) {
+	if selected == nil || selected[0].offer == nil && (selected[0].separate || selected[0].product == nil || schemaRef(selected[0].product)) {
 		p.unknownVariants(len(variants))
 		return
 	}
+	p.configurable = p.configurable && len(variants) == 1
 	g.apply(p, selected)
 }
 
-// Only the offer URL can use variant alone. Feed redirects have to preserve
-// the entire path and non-tracking query, including keys hidden in reports.
+// Only an offer URL with a matching variant can confirm a localized redirect.
 func matchesOfferURL(final, offer string) bool {
 	if final == "" || offer == "" {
 		return false
@@ -449,7 +483,7 @@ func matchesOfferURL(final, offer string) bool {
 func sameDestination(a, b string) bool {
 	x, e1 := url.Parse(a)
 	y, e2 := url.Parse(b)
-	if a == "" || b == "" || e1 != nil || e2 != nil || x.EscapedPath() != y.EscapedPath() {
+	if a == "" || b == "" || e1 != nil || e2 != nil || productPath(x) != productPath(y) {
 		return false
 	}
 	q1, q2 := productQuery(x), productQuery(y)
@@ -510,6 +544,11 @@ func matchesAttributes(q url.Values, attrs object) bool {
 func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
 	var rows []any
 	for _, form := range forms {
+		if strings.TrimSpace(form) == "false" {
+			p.Unready = true
+			p.Note = "Магазин загружает варианты скриптом, в HTML их нет"
+			return
+		}
 		v, ok := decodeBlock(form)
 		items, array := v.([]any)
 		if !ok || !array || len(items) == 0 {
@@ -552,6 +591,7 @@ func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
 		p.unknownVariants(len(rows))
 		return
 	}
+	p.variantNamed = len(q) > 0
 	var currency string
 	for _, parent := range parents {
 		code := parent.currency
@@ -578,13 +618,18 @@ func (g *productGraph) selectWoo(p *Page, forms []string, parents []listing) {
 }
 
 func (g *productGraph) apply(p *Page, items []listing) {
-	sku, ok := items[0].sku()
-	if !ok {
-		p.Unready = true
-		p.Note = "У варианта несколько разных SKU"
-		return
-	}
+	var sku string
 	for _, l := range items {
+		value, ok := l.sku()
+		if !ok || value != "" && sku != "" && value != sku {
+			p.Unready = true
+			p.Note = "У варианта несколько разных SKU"
+			return
+		}
+		if value != "" {
+			sku = value
+		}
+		p.confirmOffer(schemaString(l.offer["url"]))
 		if !p.collectGTIN(l.offer) || !p.collectGTIN(l.product) {
 			p.GTIN = ""
 			p.Unready = true
@@ -637,12 +682,27 @@ func (g *productGraph) apply(p *Page, items []listing) {
 	}
 }
 
+// Some exporters pad prices with four or more decimal places. Exactly
+// three digits may be a thousands group, so never shorten that form.
+func markupPrice(s string) (*int64, string, error) {
+	if i := strings.IndexAny(s, ".,"); i >= 0 {
+		end := i + 1
+		for end < len(s) && s[end] >= '0' && s[end] <= '9' {
+			end++
+		}
+		if end-i-1 >= 4 && strings.Trim(s[i+3:end], "0") == "" {
+			s = s[:i+3] + s[end:]
+		}
+	}
+	return priceText(s)
+}
+
 func addPrices(p *Page, prices map[int64]bool, o object, currency string) {
 	for _, raw := range list(o["price"]) {
 		if raw == nil {
 			continue
 		}
-		value, code, err := amount(schemaString(raw), ".")
+		value, code, err := markupPrice(schemaString(raw))
 		if err != nil {
 			p.PriceNote = "Не удалось разобрать цену в разметке"
 			continue
