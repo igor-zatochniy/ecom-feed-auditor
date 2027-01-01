@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.3.0"
+const version = "1.4.0"
 const maxFile = 32 << 20
 const maxRows = 100000
 

@@ -12,7 +12,7 @@ import (
 )
 
 func (p Page) standard() bool {
-	return p.Source == "json-ld" || p.Source == "microdata"
+	return p.Source == "json-ld" || p.Source == "microdata" || p.Source == wooBlocksSource
 }
 
 func decodeBlock(s string) (any, bool) {
@@ -29,6 +29,7 @@ func decodeBlock(s string) (any, bool) {
 func extractStandard(root *html.Node, p *Page) {
 	var blocks []any
 	var forms []string
+	var woo wooBlocks
 	walk(root, func(n *html.Node) bool {
 		// A hidden template still has precedence, but cannot provide a public price.
 		if has(n, "data-product") {
@@ -43,6 +44,9 @@ func extractStandard(root *html.Node, p *Page) {
 		switch n.Data {
 		case "script":
 			mime, _, _ := strings.Cut(attr(n, "type"), ";")
+			if strings.EqualFold(strings.TrimSpace(mime), "application/json") && attr(n, "id") == "wp-script-module-data-@wordpress/interactivity" && n.FirstChild != nil {
+				woo.scripts = append(woo.scripts, n.FirstChild.Data)
+			}
 			if strings.EqualFold(strings.TrimSpace(mime), "application/ld+json") && n.FirstChild != nil {
 				if v, ok := decodeBlock(n.FirstChild.Data); ok {
 					blocks = append(blocks, v)
@@ -53,6 +57,9 @@ func extractStandard(root *html.Node, p *Page) {
 		case "form":
 			if slices.Contains(strings.Fields(attr(n, "class")), "variations_form") && has(n, "data-product_variations") {
 				forms = append(forms, attr(n, "data-product_variations"))
+			}
+			if wooVariationForm(n) {
+				woo.forms++
 			}
 		}
 		return true
@@ -65,14 +72,14 @@ func extractStandard(root *html.Node, p *Page) {
 		p.Source = "json-ld"
 	} else {
 		g = readGraph(microdata(root))
-		if !g.found() {
+		if !g.found() && woo.forms == 0 {
 			p.Unready = true
 			p.Note = "Товар не найден: на странице нет Product в JSON-LD, microdata и шаблоне main [data-product]"
 			return
 		}
 		p.Source = "microdata"
 	}
-	g.selectVariant(p, forms)
+	g.selectVariant(p, forms, woo)
 	if g.remaining < 0 {
 		p.Unready = true
 		p.Note = "Слишком много повторных ссылок в разметке товара"
@@ -326,7 +333,7 @@ func (p *Page) unknownVariants(count int) {
 	p.Note = fmt.Sprintf("Не удалось выбрать один вариант. Вариантов на странице: %d", count)
 }
 
-func (g *productGraph) selectVariant(p *Page, forms []string) {
+func (g *productGraph) selectVariant(p *Page, forms []string, woo wooBlocks) {
 	var listings []listing
 	selectedWoo := false
 	aggregateOnly := false
@@ -365,9 +372,15 @@ func (g *productGraph) selectVariant(p *Page, forms []string) {
 		}
 	}
 
-	if len(forms) > 0 && !selectedWoo {
-		g.selectWoo(p, forms, listings)
-		return
+	if !selectedWoo {
+		if len(forms) > 0 && g.found() {
+			g.selectWoo(p, forms, listings)
+			return
+		}
+		if woo.forms > 0 {
+			woo.selectVariant(p)
+			return
+		}
 	}
 	if aggregateOnly {
 		p.unknownVariants(0)
