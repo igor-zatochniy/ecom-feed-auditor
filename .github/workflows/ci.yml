@@ -26,8 +26,6 @@ jobs:
           go mod verify
           go vet ./...
           go test -race -count=1 ./...
-      - name: Build for Windows
-        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/Feed-Auditor.exe" .
       - name: Compare the published demo with the program
         run: |
           go run . showcase -out "$RUNNER_TEMP/demo.html"
@@ -42,3 +40,28 @@ jobs:
           node tests/dashboard.cjs
           node tests/language.cjs
           node tests/run-states.cjs
+
+  windows:
+    name: Run on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The pages are built into the program, so their line endings must stay as they are.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: stable
+          cache: false
+      - name: Build
+        run: |
+          go version
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" -o "$RUNNER_TEMP/Feed-Auditor.exe" .
+          sha256sum "$RUNNER_TEMP/Feed-Auditor.exe"
+      - name: Start it like a double click
+        run: node tests/program.cjs "$RUNNER_TEMP/Feed-Auditor.exe"
