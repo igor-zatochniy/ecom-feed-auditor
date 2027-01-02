@@ -6,7 +6,7 @@
   "channel": "Google",
   "kind": "full",
   "format": "auto",
-  "encoding": "utf-8",
+  "encoding": "auto",
   "decimal": ".",
   "id_as_sku": false,
   "mode": "file"

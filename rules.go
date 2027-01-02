@@ -227,6 +227,10 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 		r.add("PRICE_UNKNOWN", "UNKNOWN", "Цена и валюта", "Нет публичной цены или валюты")
 	} else {
 		r.pass("PRICE_UNKNOWN", "CURRENCY_DIFF")
+		// A promotion on a marketplace does not oblige the shop to lower its own price.
+		if o.Promo && o.Base != nil && *o.Base == *p.Price {
+			r.Price = o.Base
+		}
 		if *r.Price != *p.Price {
 			r.PriceState = "FAIL"
 			r.add("PRICE_DIFF", "FAIL", money(*r.Price, o.Currency), money(*p.Price, p.Currency))
@@ -252,7 +256,7 @@ func (r *Result) compare(p Page, c Config, uniqueGTIN bool) {
 		r.add("STOCK_UNKNOWN", "UNKNOWN", o.Stock, msg)
 	} else {
 		r.pass("STOCK_UNKNOWN")
-		if ss != o.Stock {
+		if ss != o.Stock && !(c.Format == "hotline" && o.Stock == "backorder" && ss == "preorder") {
 			r.StockState = "FAIL"
 			r.add("STOCK_DIFF", "FAIL", o.Stock, ss)
 		} else {
@@ -366,7 +370,7 @@ func (w *crawler) audit(h Head, s *Snapshot, prev *Report, progress func(int)) *
 				switch field {
 				case "image_link", "title":
 					// Missing descriptive fields do not invalidate a stable variant.
-				case "price", "currency", "sale_price", "sale_interval", "price#2", "price_minor#2", "sale_price#2", "sale_minor#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
+				case "price", "currency", "sale_price", "sale_interval", "price#2", "price_minor#2", "priceruah#2", "price_promo#2", "promo_price#2", "sale_price#2", "sale_minor#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
 					r.Price = nil
 				case "gtin#2", "barcode#2":
 					uniqueGTIN = false

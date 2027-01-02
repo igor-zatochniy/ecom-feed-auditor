@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,11 +16,10 @@ import (
 	"golang.org/x/text/encoding/charmap"
 )
 
+var commaRx = regexp.MustCompile(`^(\d+),(\d{1,2})$`)
+
 func readFeed(b []byte, c Config) (*Snapshot, error) {
 	c.Encoding = strings.ToLower(strings.TrimSpace(c.Encoding))
-	if c.Encoding == "" {
-		c.Encoding = "utf-8"
-	}
 	c.At = strings.TrimSpace(c.At)
 	if err := c.validate(); err != nil {
 		return nil, err
@@ -27,11 +27,14 @@ func readFeed(b []byte, c Config) (*Snapshot, error) {
 	if len(b) > maxFile {
 		return nil, fmt.Errorf("размер файла превышает 32 МиБ")
 	}
+	if c.Encoding == "" || c.Encoding == "auto" {
+		c.Encoding = detectEncoding(b)
+	}
 	s := &Snapshot{ID: uid(), Created: now(), Size: len(b)}
 	if c.Encoding == "windows-1251" {
 		b, _ = charmap.Windows1251.NewDecoder().Bytes(b)
 	}
-	b = bytes.TrimPrefix(b, []byte{239, 187, 191})
+	b = bytes.TrimPrefix(b, utf8BOM)
 	if !utf8.Valid(b) || bytes.ContainsRune(b, 0) {
 		return nil, fmt.Errorf("проверьте кодировку (UTF-8 или Windows-1251)")
 	}
@@ -69,7 +72,7 @@ func readFeed(b []byte, c Config) (*Snapshot, error) {
 	switch c.Format {
 	case "csv", "tsv":
 		err = s.table(b)
-	case "xml", "rss", "yml":
+	case "xml", "rss", "yml", "hotline":
 		err = s.xmlFeed(b)
 	default:
 		err = fmt.Errorf("формат не поддерживается")
@@ -114,7 +117,7 @@ func (s *Snapshot) table(b []byte) error {
 	}
 	seen := map[string]bool{}
 	for i, v := range h {
-		k := strings.ToLower(strings.TrimSpace(v))
+		k := attributeName(v)
 		if seen[k] || k == "" || len(k) > 256 {
 			return fmt.Errorf("пустое, длинное или повторное имя колонки %d", i+1)
 		}
@@ -140,13 +143,26 @@ func (s *Snapshot) table(b []byte) error {
 	}
 	return nil
 }
+
+// Google's tab-delimited feeds spell attributes with spaces: "sale price".
+// Columns that the auditor does not read keep their own names.
+func attributeName(v string) string {
+	v = strings.ToLower(strings.TrimSpace(v))
+	switch name := strings.Join(strings.Fields(v), "_"); name {
+	case "image_link", "item_group_id", "sale_price", "sale_price_effective_date", "product_type",
+		"offer_id", "group_id", "price_minor", "sale_minor", "sale_interval":
+		return name
+	}
+	return v
+}
+
 func (s *Snapshot) xmlFeed(b []byte) error {
 	d := xml.NewDecoder(bytes.NewReader(b))
 	d.CharsetReader = func(charset string, r io.Reader) (io.Reader, error) {
-		if strings.EqualFold(charset, s.Config.Encoding) {
+		if strings.EqualFold(charset, s.Config.Encoding) || isWindows1251(charset) && s.Config.Encoding == "windows-1251" {
 			return r, nil
 		}
-		return nil, fmt.Errorf("проверьте кодировку XML")
+		return nil, fmt.Errorf("в заголовке XML указана кодировка %s, а файл прочитан как %s", charset, s.Config.Encoding)
 	}
 	var path []string
 	var fields map[string]string
@@ -181,14 +197,14 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 				if doctype != "" && doctype != x.Name.Local {
 					return fmt.Errorf("DOCTYPE не совпадает с корневым элементом XML")
 				}
-				format := map[string]string{"rss": "rss", "yml_catalog": "yml"}[x.Name.Local]
+				format := map[string]string{"rss": "rss", "yml_catalog": "yml", "price": "hotline"}[x.Name.Local]
 				if roots != 1 || format == "" || s.Config.Format != "xml" && format != s.Config.Format {
-					return fmt.Errorf("ожидается RSS или yml_catalog")
+					return fmt.Errorf("ожидается RSS, yml_catalog или XML для Hotline")
 				}
 				s.Config.Format = format
 			}
 			p := strings.Join(path, "/")
-			if p == "rss/channel/item" || p == "yml_catalog/shop/offers/offer" {
+			if p == "rss/channel/item" || p == "yml_catalog/shop/offers/offer" || p == "price/items/item" {
 				recordDepth = len(path)
 				fields = map[string]string{}
 				for _, a := range x.Attr {
@@ -204,7 +220,7 @@ func (s *Snapshot) xmlFeed(b []byte) error {
 				if s.Config.Format == "rss" && x.Name.Space != "" && strings.TrimRight(x.Name.Space, "/") != "http://base.google.com/ns/1.0" {
 					key = "other:" + key
 				}
-				if s.Config.Format == "yml" && key == "param" {
+				if (s.Config.Format == "yml" || s.Config.Format == "hotline") && key == "param" {
 					for _, a := range x.Attr {
 						if a.Name.Local == "name" {
 							key = "param:" + a.Value
@@ -260,6 +276,12 @@ func (s *Snapshot) add(raw map[string]string) error {
 		}
 		m[key] = strings.TrimSpace(v)
 	}
+	if s.Config.Format == "csv" || s.Config.Format == "tsv" {
+		for k, v := range m {
+			m[attributeName(k)] = v
+		}
+	}
+	hotline, yml := s.Config.Format == "hotline", s.Config.Format == "yml"
 	get := func(k string, alt ...string) string {
 		if name := s.Config.Fields[k]; name != "" {
 			if name == "-" {
@@ -275,7 +297,7 @@ func (s *Snapshot) add(raw map[string]string) error {
 		return ""
 	}
 	o := Offer{Row: len(s.Offers) + 1, ID: get("id", "offer_id", "@id"), SKU: get("sku"), Title: get("title", "name", "название"), Group: get("item_group_id", "group_id", "@group_id"), Image: get("image_link", "picture", "image"), Link: get("link", "url"), Brand: get("brand", "vendor"), GTIN: get("gtin", "barcode"), MPN: get("mpn", "vendorcode"), Category: get("product_type", "category", "categoryid"), Raw: raw}
-	if s.Config.Format == "yml" && s.Config.Fields["id"] == "" {
+	if yml && s.Config.Fields["id"] == "" {
 		if id, ok := m["@id"]; ok {
 			o.ID = id
 		}
@@ -283,10 +305,39 @@ func (s *Snapshot) add(raw map[string]string) error {
 	if s.Config.IDasSKU && o.SKU == "" {
 		o.SKU = o.ID
 	}
-	o.Stock = stock(get("availability", "@available", "stock"))
+	availability := get("availability", "@available", "stock")
+	if yml && availability == "" && s.Config.Fields["availability"] == "" {
+		// Rozetka requires a quantity, the available attribute is optional there.
+		if n, err := strconv.Atoi(get("stock_quantity", "quantity_in_stock")); err == nil {
+			availability = strconv.FormatBool(n > 0)
+		}
+	}
+	o.Stock = stock(availability)
 	o.Currency = strings.ToUpper(get("currency", "currencyid"))
-	if o.Currency == "RUR" && s.Config.Format == "yml" {
+	if o.Currency == "RUR" && yml {
 		o.Currency = "RUB"
+	}
+	price, sale := get("price"), get("sale_price")
+	if hotline {
+		if o.MPN == "" && s.Config.Fields["mpn"] == "" {
+			o.MPN = m["code"]
+		}
+		// The dollar price is optional and never replaces the one in hryvnias.
+		for _, name := range []string{"priceruah", "pricerusd"} {
+			if price == "" && s.Config.Fields["price"] == "" && m[name] != "" {
+				price = m[name]
+				o.Currency = map[string]string{"priceruah": "UAH", "pricerusd": "USD"}[name]
+			}
+		}
+	}
+	if yml && sale == "" && s.Config.Fields["sale_price"] == "" {
+		// Rozetka: the price during a promotion of the marketplace.
+		sale = get("price_promo", "promo_price")
+		o.Promo = sale != ""
+	}
+	if yml && s.Config.Decimal == "." {
+		// Rozetka accepts both separators. Three digits may be a thousands group and stay an error.
+		price, sale = commaRx.ReplaceAllString(price, "$1.$2"), commaRx.ReplaceAllString(sale, "$1.$2")
 	}
 	parse := func(value, minor string) (*int64, bool) {
 		if minor != "" {
@@ -309,18 +360,18 @@ func (s *Snapshot) add(raw map[string]string) error {
 		return p, e == nil
 	}
 	var ok bool
-	o.Base, ok = parse(get("price"), get("price_minor"))
+	o.Base, ok = parse(price, get("price_minor"))
 	if !ok || o.Base == nil || *o.Base <= 0 {
 		o.Invalid = append(o.Invalid, "price")
 	}
-	if o.Currency == "" && (s.Config.Format == "csv" || s.Config.Format == "tsv") {
+	if o.Currency == "" && (s.Config.Format == "csv" || s.Config.Format == "tsv" || hotline) {
 		o.Currency = s.Config.Currency
 	}
 	if !currencyRx.MatchString(o.Currency) {
 		o.Invalid = append(o.Invalid, "currency")
 	}
-	if get("sale_price") != "" || get("sale_minor") != "" {
-		o.Sale, ok = parse(get("sale_price"), get("sale_minor"))
+	if sale != "" || get("sale_minor") != "" {
+		o.Sale, ok = parse(sale, get("sale_minor"))
 		if !ok || o.Sale == nil || *o.Sale <= 0 || o.Base == nil || *o.Sale >= *o.Base {
 			o.Invalid = append(o.Invalid, "sale_price")
 		}
@@ -332,7 +383,8 @@ func (s *Snapshot) add(raw map[string]string) error {
 			o.Invalid = append(o.Invalid, "sale_interval")
 		}
 	}
-	if o.Stock == "" {
+	// Hotline does not require the stock element.
+	if o.Stock == "" && (!hotline || availability != "") {
 		o.Invalid = append(o.Invalid, "availability")
 	}
 	if o.ID == "" {
@@ -344,16 +396,16 @@ func (s *Snapshot) add(raw map[string]string) error {
 	if o.Image != "" && !validLink(o.Image) {
 		o.Invalid = append(o.Invalid, "image_link")
 	}
-	if o.Image == "" && s.Config.Channel == "Google" {
+	if o.Image == "" && s.Config.Channel == "Google" && !hotline {
 		o.Invalid = append(o.Invalid, "image_link")
 	}
-	if o.Title == "" && s.Config.Channel == "Google" {
+	if o.Title == "" && (s.Config.Channel == "Google" || hotline) {
 		o.Invalid = append(o.Invalid, "title")
 	}
-	if s.Config.Format == "rss" || s.Config.Format == "yml" {
+	if s.Config.Format == "rss" || yml || hotline {
 		for k := range m {
 			switch k {
-			case "id#2", "offer_id#2", "price#2", "price_minor#2", "sale_price#2", "sale_minor#2", "link#2", "url#2", "availability#2", "stock#2", "sku#2", "gtin#2", "barcode#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
+			case "id#2", "offer_id#2", "price#2", "price_minor#2", "priceruah#2", "price_promo#2", "promo_price#2", "sale_price#2", "sale_minor#2", "link#2", "url#2", "availability#2", "stock#2", "sku#2", "gtin#2", "barcode#2", "currencyid#2", "currency#2", "sale_price_effective_date#2", "sale_interval#2":
 				o.Invalid = append(o.Invalid, k)
 			}
 		}

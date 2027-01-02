@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.6.0"
+const version = "1.7.0"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -39,7 +39,7 @@ type Config struct {
 }
 
 func defaults() Config {
-	return Config{Source: "Магазин", Market: "UA", Locale: "uk-UA", Currency: "UAH", Channel: "Google", Kind: "full", Mode: "file", Format: "auto", Encoding: "utf-8", Decimal: ".", Limit: 50}
+	return Config{Source: "Магазин", Market: "UA", Locale: "uk-UA", Currency: "UAH", Channel: "Google", Kind: "full", Mode: "file", Format: "auto", Encoding: "auto", Decimal: ".", Limit: 50}
 }
 func (c Config) scope() string {
 	b, _ := json.Marshal([]any{c.Source, c.Market, c.Locale, c.Currency, c.Channel, c.Mode, c.IDasSKU, c.Fields, c.Format, c.Decimal})
@@ -51,7 +51,7 @@ var localeRx = regexp.MustCompile("^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$")
 var currencyRx = regexp.MustCompile("^[A-Z]{3}$")
 
 func (c Config) validate() error {
-	if c.Encoding != "" && c.Encoding != "utf-8" && c.Encoding != "windows-1251" {
+	if c.Encoding != "" && c.Encoding != "auto" && c.Encoding != "utf-8" && c.Encoding != "windows-1251" {
 		return fmt.Errorf("выберите кодировку UTF-8 или Windows-1251")
 	}
 	if len(strings.TrimSpace(c.Source)) == 0 || len(c.Source) > 200 || !marketRx.MatchString(c.Market) || !localeRx.MatchString(c.Locale) || !currencyRx.MatchString(c.Currency) || c.Channel == "" {
@@ -85,6 +85,7 @@ type Offer struct {
 	MPN      string            `json:"mpn"`
 	Base     *int64            `json:"price_minor"`
 	Sale     *int64            `json:"sale_minor,omitempty"`
+	Promo    bool              `json:"promo,omitempty"` // The sale is for a marketplace campaign, the shop may keep the base price.
 	Interval string            `json:"sale_interval,omitempty"`
 	Currency string            `json:"currency"`
 	Stock    string            `json:"availability"`
@@ -200,10 +201,11 @@ type Head struct {
 }
 type Report struct {
 	Head
-	Results []Result `json:"results"`
-	Events  []Event  `json:"events"`
-	Open    []Event  `json:"open,omitempty"`
-	Closed  []Event  `json:"closed,omitempty"`
+	Language string   `json:"-"` // of an HTML copy, chosen by its author
+	Results  []Result `json:"results"`
+	Events   []Event  `json:"events"`
+	Open     []Event  `json:"open,omitempty"`
+	Closed   []Event  `json:"closed,omitempty"`
 }
 
 func uid() string {
@@ -267,11 +269,11 @@ func stock(v string) string {
 	switch strings.NewReplacer("_", "", " ", "", "-", "").Replace(v) {
 	case "true", "instock", "limitedavailability", "onlineonly", "вналичии", "внаявності", "1":
 		return "in_stock"
-	case "false", "outofstock", "soldout", "discontinued", "instoreonly", "нетвналичии", "немаєвнаявності", "0":
+	case "false", "outofstock", "soldout", "discontinued", "instoreonly", "нетвналичии", "немаєвнаявності", "нет", "немає", "0":
 		return "out_of_stock"
 	case "presale", "preorder", "предзаказ":
 		return "preorder"
-	case "backorder":
+	case "backorder", "подзаказ", "підзамовлення":
 		return "backorder"
 	}
 	return ""
