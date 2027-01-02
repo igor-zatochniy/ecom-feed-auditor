@@ -20,8 +20,8 @@ The demo uses a made-up tea store. Open the first two rows of "Top issues" in th
 
 | Offer | In the feed | On the page | What the auditor says |
 | --- | --- | --- | --- |
-| **T250** | Oolong, 250 g, 329 UAH | T100 opened, 100 g, 149 UAH | `VARIANT_WRONG`. The link lost its SKU parameter. Price and availability are skipped. |
 | **T250C** | Milk oolong, 250 g, 329 UAH | The same SKU, 349 UAH | `PRICE_DIFF`. The page is 20 UAH, or 6.08%, more expensive. |
+| **T250** | Oolong, 250 g, 329 UAH | T100 opened, 100 g, 149 UAH | `VARIANT_WRONG`. The link lost its SKU parameter. Price and availability are skipped. |
 
 Each issue shows the original feed fields, the selected variant, the page data, the Offer markup and a task for the person who should fix it.
 
@@ -52,6 +52,12 @@ With `price_promo`, the store page may show either the promo price or the regula
 - **Site.** Redirects, HTTP status, product variant, price and availability from the page template, JSON-LD or microdata, the main image and noindex.
 - **Repeated runs.** New, persisting, unconfirmed, fixed and returned issues. Without enough data an issue stays open.
 
+The same issue on many products is one row, so ten wrong prices stay in sight in a catalogue of thousands. Missing GTIN and MPN codes are notes: they are listed apart and the product stays among those without issues.
+
+## The client report
+
+**Export → Client report (PDF)** makes a file to send to the store owner. Page one has the store name, the main numbers and what to fix, in the order a buyer would notice it. The next pages list the products with the amounts from the feed and from the page. Your name and contacts are on every page. See a [sample for a made-up store of 240 products](https://igor-zatochniy.github.io/ecom-feed-auditor/sample-report-en.pdf).
+
 The interface and the reports work in English, Ukrainian and Russian. An HTML report is one file that opens without a server. CSV and JSON exports are there for further work.
 
 ## How it finds the product
@@ -80,13 +86,14 @@ Reports from the command line, without the panel:
 ```sh
 go run . demo -format html -lang en -out report.html
 go run . audit -feed fixtures/feed.csv -pages fixtures/pages.json -at 2026-12-10T10:00:00Z -format html -lang en -out report.html
+go run . audit -feed fixtures/feed.csv -pages fixtures/pages.json -at 2026-12-10T10:00:00Z -format pdf -lang en -store "Tea Atelier" -author "Your name" -contact "t.me/name, name@example.com" -out report.pdf
 ```
 
-`-lang` sets the language of an HTML report. Command line messages and its CSV and JSON exports are in Russian. To get them in English, export from the panel.
+`-lang` sets the language of an HTML or PDF report. Command line messages and its CSV and JSON exports are in Russian. To get them in English, export from the panel.
 
 ## Check the result yourself
 
-The example has **18 rows, 16 findings and 2 rows without issues**. Prices were compared for 10 rows and availability for 11.
+The example has **18 rows, 15 findings, 1 note and 3 rows without issues**. Prices were compared for 10 rows and availability for 11.
 
 1. Copy `fixtures/pages.json` and change only `price_minor` of T250C from 34900 to 32900.
 2. Run the `audit` command again with your copy and the same time.
@@ -101,6 +108,7 @@ The [tests](scale_test.go) also import 48,250 made-up rows without the network. 
 | Import and clean-up | [feed.go](feed.go), [encoding.go](encoding.go), [model.go](model.go) |
 | Page loading, template, JSON-LD and microdata | [crawler.go](crawler.go), [html.go](html.go), [standard.go](standard.go) |
 | Rules and history of changes | [rules.go](rules.go) |
+| Client report in PDF | [report_pdf.go](report_pdf.go), [pdf.go](pdf.go), [pdf_font.go](pdf_font.go), [phrases.go](phrases.go) |
 | HTTP API, command line and storage | [api.go](api.go), [main.go](main.go), [store.go](store.go) |
 | Panel in HTML, CSS and JavaScript, translations | [web/](web/), [web/lang.js](web/lang.js) |
 | PostgreSQL | [migrations/001.sql](migrations/001.sql) |
