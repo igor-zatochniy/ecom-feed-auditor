@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check the code
+        run: |
+          test -z "$(gofmt -l .)"
+          go mod verify
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Build for Windows
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/Feed-Auditor.exe" .
+      - name: Compare the published demo with the program
+        run: |
+          go run . showcase -out "$RUNNER_TEMP/demo.html"
+          cmp "$RUNNER_TEMP/demo.html" docs/index.html
+      - name: Install a browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright@1.63.0
+          npx --prefix "$RUNNER_TEMP/browser" playwright install --with-deps chromium
+      - name: Check the panel and its languages
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node tests/dashboard.cjs
+          node tests/language.cjs
+          node tests/run-states.cjs
