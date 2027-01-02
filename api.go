@@ -188,7 +188,7 @@ func (a *app) importFeed(w http.ResponseWriter, r *http.Request) {
 		for i, o := range s.Offers {
 			s.Offers[i] = cleanOffer(o)
 		}
-		reply(w, 200, map[string]any{"preview": s.Offers, "headers": s.Headers, "format": s.Config.Format, "warning": warning})
+		reply(w, 200, map[string]any{"preview": s.Offers, "headers": s.Headers, "format": s.Config.Format, "encoding": s.Config.Encoding, "warning": warning})
 		return
 	}
 	if e != nil {
@@ -339,6 +339,9 @@ func (a *app) report(w http.ResponseWriter, r *http.Request) {
 		if mime == "" {
 			problem(w, 400, "Недопустимый формат")
 			return
+		}
+		if lang := q.Get("lang"); lang == "uk" || lang == "en" || lang == "ru" {
+			rep.Language = lang
 		}
 		w.Header().Set("Content-Disposition", "attachment; filename=feed-"+rep.ID+"."+format)
 		w.Header().Set("Content-Type", mime+"; charset=utf-8")

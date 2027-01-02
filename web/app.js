@@ -9,6 +9,95 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
+// The code holds Russian texts, lang.js has the Ukrainian and the English ones. Messages of the checks also
+// arrive in Russian, so one saved report opens in any language.
+const TEXTS = window.TEXTS,
+  LANGUAGES = {
+    uk: ["UA", "Українська", "uk-UA"],
+    en: ["EN", "English", "en-GB"],
+    ru: ["RU", "Русский", "ru-RU"],
+  },
+  LANGUAGE_KEY = "feed-auditor-language";
+const isDemo = offline && window.REPORT.demo,
+  languages = isDemo ? ["uk", "en"] : ["uk", "en", "ru"];
+let lang = firstLanguage();
+function firstLanguage() {
+  const known = (v) => (languages.includes(v) ? v : "");
+  const asked = known(new URLSearchParams(location.search).get("lang"));
+  // A report from somebody opens in the language that its author chose.
+  if (offline && !isDemo) return asked || known(document.documentElement.lang) || "uk";
+  let saved = "";
+  try {
+    saved = known(localStorage.getItem(LANGUAGE_KEY));
+  } catch {}
+  const wanted = navigator.languages.map((v) => v.slice(0, 2)).map((v) => (isDemo && v === "ru" ? "uk" : v));
+  return asked || saved || wanted.find(known) || "en";
+}
+function speak(code) {
+  lang = code;
+  try {
+    localStorage.setItem(LANGUAGE_KEY, code);
+  } catch {}
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", code);
+    history.replaceState(null, "", url);
+  } catch {}
+  if (!r) return;
+  render();
+  $('[data-act="speak-' + code + '"]').focus();
+}
+const own = (row) => row?.[lang === "en" ? 1 : 0];
+const fill = (text, values) => text.replace(/\{\}/g, () => values.shift());
+// A text of the interface.
+const t = (text, ...values) => fill((lang !== "ru" && own(TEXTS.interface[text])) || text, values);
+const messages = new Map(Object.entries(TEXTS.messages));
+const patterns = [...messages]
+  .filter(([text]) => text.includes("{}"))
+  .sort(([a], [b]) => b.length - a.length)
+  .map(([text, row]) => [
+    new RegExp(
+      "^" +
+        text
+          .split("{}")
+          .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("(.+)") +
+        "$",
+      "s",
+    ),
+    row,
+  ]);
+// A message of a check, an amount of money or plain data, which stays as it is.
+function said(text) {
+  if (!text || lang === "ru") return text;
+  if (/^\d+,\d\d [A-Z]{3}( и \d+,\d\d [A-Z]{3})*$/.test(text))
+    return text
+      .split(" и ")
+      .map((v) => (lang === "en" ? v.replace(",", ".") : v))
+      .join(lang === "en" ? " and " : " і ");
+  if (!/[а-яё]/i.test(text)) return text;
+  if (messages.has(text)) return own(messages.get(text));
+  for (const [pattern, row] of patterns) {
+    const found = pattern.exec(text);
+    if (found) return fill(own(row), found.slice(1).map(said));
+  }
+  return text;
+}
+// The demo shop has names in every language.
+const named = (text) =>
+  (r?.demo && lang !== "ru" && Object.hasOwn(TEXTS.demo, text) && own(TEXTS.demo[text])) || text;
+const noted = (text) => (named(text) === text ? said(text) : named(text));
+const languagePicker = () =>
+  '<div class="languages" role="group" aria-label="' +
+  t("Язык интерфейса") +
+  '">' +
+  languages
+    .map(
+      (code) =>
+        `<button data-act="speak-${code}" lang="${code}" title="${LANGUAGES[code][1]}" aria-pressed="${code === lang}">${LANGUAGES[code][0]}</button>`,
+    )
+    .join("") +
+  "</div>";
 const paths = {
   overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   issues: "M12 3 2 20h20L12 3Z M12 9v4m0 3v.3",
@@ -78,23 +167,24 @@ const labels = {
   preorder: "Предзаказ",
   backorder: "Под заказ",
 };
-const label = (x) => (Object.hasOwn(labels, x) ? labels[x] : x);
+const label = (x) => (Object.hasOwn(labels, x) ? t(labels[x]) : x);
 const badge = (x, v) => '<span class="badge ' + esc(x) + '">' + esc(v || label(x)) + "</span>";
 const act = (a, text, i, cl = "") =>
   '<button type="button" data-act="' + a + '" class="' + cl + '">' + (i ? icon(i) : "") + text + "</button>";
-const fmt = (n) => Number(n).toLocaleString("ru-RU"),
+const locale = () => LANGUAGES[lang][2];
+const fmt = (n) => Number(n).toLocaleString(locale()),
   pct = (n, d) =>
-    d ? ((n / d) * 100).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%" : "нет данных";
+    d ? ((n / d) * 100).toLocaleString(locale(), { maximumFractionDigits: 1 }) + "%" : t("нет данных");
 const money = (v, c) =>
   v == null
     ? "—"
-    : (v / 100).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+    : (v / 100).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
       " " +
       (c || "");
 const date = (v) =>
   v
     ? new Date(v)
-        .toLocaleString("ru-RU", {
+        .toLocaleString(locale(), {
           timeZone: "UTC",
           year: "numeric",
           month: "short",
@@ -102,7 +192,7 @@ const date = (v) =>
           hour: "2-digit",
           minute: "2-digit",
         })
-        .replace(" г.", "") + " UTC"
+        .replace(/ [гр]\./, "") + " UTC"
     : "—";
 const kv = (obj) =>
   "<dl>" +
@@ -155,7 +245,7 @@ async function call(path, body) {
         },
   );
   let v = await res.json();
-  if (!res.ok) throw Error(v.error || "Ошибка запроса");
+  if (!res.ok) throw Error(said(v.error) || t("Ошибка запроса"));
   return v;
 }
 function dialog(title, body, drawer = false) {
@@ -163,7 +253,9 @@ function dialog(title, body, drawer = false) {
   modal.innerHTML =
     '<div class="cardhead"><h2>' +
     esc(title) +
-    '</h2><button data-act="close" aria-label="Закрыть">' +
+    '</h2><button data-act="close" aria-label="' +
+    t("Закрыть") +
+    '">' +
     icon("close") +
     '</button></div><div class="inside">' +
     body +
@@ -205,15 +297,15 @@ function navLinks() {
     .map(
       ([k, v]) =>
         (k === "overview"
-          ? '<div class="navlabel">Аудит</div>'
+          ? '<div class="navlabel">' + t("Аудит") + "</div>"
           : k === "coverage"
-            ? '<div class="navlabel">Аналитика</div>'
+            ? '<div class="navlabel">' + t("Аналитика") + "</div>"
             : k === "settings"
               ? '<div class="navline"></div>'
               : "") +
         act(
           "tab-" + k,
-          v + (k === "issues" ? "<b>" + fmt(r.summary.issues) + "</b>" : ""),
+          t(v) + (k === "issues" ? "<b>" + fmt(r.summary.issues) + "</b>" : ""),
           k,
           k === tab ? "active" : "",
         ),
@@ -221,39 +313,41 @@ function navLinks() {
     .join("");
 }
 function navFooter() {
-  return `<footer>${act("help", "Как читать отчёт", "help", "sidebutton")}
+  return `<footer>${act("help", t("Как читать отчёт"), "help", "sidebutton")}
     <a class="byline" href="${repo}" target="_blank" rel="noreferrer">
     <span class="avatar">IZ</span><span><strong>Igor Zatochniy</strong><small>GitHub · v${esc(r.version)}</small></span>${icon("launch")}</a></footer>`;
 }
 function render() {
   const c = r.config,
     z = r.summary;
-  const title = tab === "overview" ? "Сводка аудита" : tabs[tab];
+  document.documentElement.lang = lang;
+  document.title = t("Feed Auditor · Аудит товарных фидов");
+  const title = t(tab === "overview" ? "Сводка аудита" : tabs[tab]);
   const brand = `<button class="logo" data-act="tab-overview">${logo}Feed Auditor</button>`;
   const project = `<button class="workspace" data-act="tab-settings"><span class="avatar">${icon(r.demo ? "leaf" : "shop")}</span>
  <span class="source"><strong>${esc(c.source)}</strong><small>${esc([c.market, c.locale, c.currency].join(" · "))}</small></span>${icon("right")}</button>`;
-  root.innerHTML = `<aside>${brand}${project}<nav aria-label="Основное меню">${navLinks()}</nav>${navFooter()}</aside>
+  root.innerHTML = `<aside>${brand}${project}<nav aria-label="${t("Основное меню")}">${navLinks()}</nav>${navFooter()}</aside>
  <main>
   <header class="top">
-   <div class="mobilebar">${toolButton("menu", "menu", "Меню")}${brand}</div>
-   <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">Аудиты</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
-   ${r.demo ? badge("demo", "Демо") : ""}
-   <div class="push actions">${r.unavailable ? "" : `<button data-act="search" class="quick" aria-label="Поиск">${icon("search")}<span>Поиск по отчёту</span><kbd>Ctrl K</kbd></button>`}
-   ${toolButton("help", "help", "Справка")}</div>
+   <div class="mobilebar">${toolButton("menu", "menu", t("Меню"))}${brand}</div>
+   <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">${t("Аудиты")}</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
+   ${r.demo ? badge("demo", t("Демо")) : ""}
+   <div class="push actions">${r.unavailable ? "" : `<button data-act="search" class="quick" aria-label="${t("Поиск")}">${icon("search")}<span>${t("Поиск по отчёту")}</span><kbd>Ctrl K</kbd></button>`}
+   ${toolButton("help", "help", t("Справка"))}${languagePicker()}</div>
   </header>
   <div class="container"><div class="heading">
    <div class="titleblock"><div class="row wrap"><h1>${title}</h1>${badge(r.status)}</div>
-    <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${c.kind === "delta" ? "Изменения" : "Полный фид"}</span><i></i><span>${esc(label(c.mode))}</span></div>
+    <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${t(c.kind === "delta" ? "Изменения" : "Полный фид")}</span><i></i><span>${esc(label(c.mode))}</span></div>
    </div>
-   <div class="actions">${offline ? "" : toolButton("recheck", "refresh", "Перепроверить этот аудит")}
-    ${r.unavailable ? "" : act("export", "Экспорт", "download", offline && !r.demo ? "primary" : "")}
-    ${offline ? (r.demo ? act("about", "О проекте " + icon("launch"), "", "primary") : "") : act("new", "Новый аудит", "plus", "primary")}
+   <div class="actions">${offline ? "" : toolButton("recheck", "refresh", t("Перепроверить этот аудит"))}
+    ${r.unavailable ? "" : act("export", t("Экспорт"), "download", offline && !r.demo ? "primary" : "")}
+    ${offline ? (r.demo ? act("about", t("О проекте") + " " + icon("launch"), "", "primary") : "") : act("new", t("Новый аудит"), "plus", "primary")}
    </div>
   </div>
-  ${r.reason ? '<div class="notice warn">' + esc(r.reason) + "</div>" : ""}
-  ${r.history_warning ? '<div class="notice warn">' + esc(r.history_warning) + "</div>" : ""}
+  ${r.reason ? '<div class="notice warn">' + esc(said(r.reason)) + "</div>" : ""}
+  ${r.history_warning ? '<div class="notice warn">' + esc(said(r.history_warning)) + "</div>" : ""}
   <div id="content"></div>
-  <p class="fine">${r.demo ? "В демо использованы вымышленные товары. " : ""}Статусы Merchant Center не запрашивались.</p></div>
+  <p class="fine">${r.demo ? t("В демо использованы вымышленные товары.") + " " : ""}${t("Статусы Merchant Center не запрашивались.")}</p></div>
  </main>`;
   r.results = r.results || [];
   all = r.results
@@ -262,8 +356,12 @@ function render() {
   const el = $("#content");
   if (tab === "overview")
     el.innerHTML = r.unavailable
-      ? '<section class="card panel"><h2>Отчёт недоступен</h2><p class="sub">Откройте предыдущий аудит или запустите проверку заново.</p>' +
-        act("tab-history", "История запусков", "history") +
+      ? '<section class="card panel"><h2>' +
+        t("Отчёт недоступен") +
+        '</h2><p class="sub">' +
+        t("Откройте предыдущий аудит или запустите проверку заново.") +
+        "</p>" +
+        act("tab-history", t("История запусков"), "history") +
         "</section>"
       : overview();
   if (["issues", "offers", "variants"].includes(tab)) {
@@ -311,12 +409,12 @@ function filaments() {
 const segmentData = () => {
   const z = r.summary;
   let parts = [
-    ["С ошибками", z.failed, "#F27965", "FAIL"],
-    ["Проверить", z.review, "#F3BA58", "REVIEW"],
-    ["Нет данных", z.unknown, "#94A6C2", "UNKNOWN"],
-    ["Без замечаний", z.clean, "#14AA83", "CLEAN"],
+    [t("С ошибками"), z.failed, "#F27965", "FAIL"],
+    [t("Проверить"), z.review, "#F3BA58", "REVIEW"],
+    [t("Нет данных"), z.unknown, "#94A6C2", "UNKNOWN"],
+    [t("Без замечаний"), z.clean, "#14AA83", "CLEAN"],
   ];
-  if (z.total > r.done) parts.push(["Пропущено", z.total - r.done, "#dae2e7", "NOT_RUN"]);
+  if (z.total > r.done) parts.push([t("Пропущено"), z.total - r.done, "#dae2e7", "NOT_RUN"]);
   return parts;
 };
 function donut() {
@@ -333,10 +431,10 @@ function donut() {
       return arc;
     })
     .join("");
-  return `<div class="card panel statuses"><div class="row between"><h2>Статус предложений</h2>${toolButton("help", "info", "Как считаются статусы")}</div>
+  return `<div class="card panel statuses"><div class="row between"><h2>${t("Статус предложений")}</h2>${toolButton("help", "info", t("Как считаются статусы"))}</div>
  <div class="chart"><div class="ring">
  <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">${arcs}</svg>
- <div class="ringtext"><strong>${pct(r.summary.failed, total)}</strong><small>с ошибками</small></div>
+ <div class="ringtext"><strong>${pct(r.summary.failed, total)}</strong><small>${t("С ошибками").toLowerCase()}</small></div>
  </div>
  <div class="legend">${parts
    .map(
@@ -354,28 +452,28 @@ function overview() {
   const z = r.summary,
     total = z.total;
   const kpis = [
-    ["Цены сверены", z.compared, "metric-compared", "check"],
-    ["С ошибками", z.failed, "status-FAIL", "issues"],
-    ["Цена отличается", z.price_diff, "metric-prices", "tag"],
+    [t("Цены сверены"), z.compared, "metric-compared", "check"],
+    [t("С ошибками"), z.failed, "status-FAIL", "issues"],
+    [t("Цена отличается"), z.price_diff, "metric-prices", "tag"],
   ];
   const bars = [
-    ["Статус страницы", z.pages],
-    ["Вариант товара", z.matched],
-    ["Цена", z.compared],
-    ["Наличие", z.stock],
+    [t("Статус страницы"), z.pages],
+    [t("Вариант товара"), z.matched],
+    [t("Цена"), z.compared],
+    [t("Наличие"), z.stock],
   ];
   return `<div class="overview-grid">
  <section class="card hero kpis">
   ${filaments()}
-  <button data-act="tab-offers" class="kpi intro"><span class="lead">${icon("offers")} Предложений в фиде</span><span class="big">${fmt(total)}</span></button>
+  <button data-act="tab-offers" class="kpi intro"><span class="lead">${icon("offers")} ${t("Предложений в фиде")}</span><span class="big">${fmt(total)}</span></button>
   <div class="stats">${kpis.map(([name, num, key, i]) => `<button class="kpi" data-act="${key}"><span>${icon(i)}${name}</span><b class="big${num >= 10000 ? " large" : ""}">${fmt(num)}</b></button>`).join("")}</div>
  </section>
  ${donut()}
  </div>
  <div class="lower-grid">
- <section class="card priorities"><div class="cardhead"><h2>Приоритетные проблемы</h2>${act("tab-issues", "Все " + fmt(z.issues) + " " + icon("arrow"), "", "plain")}</div>
+ <section class="card priorities"><div class="cardhead"><h2>${t("Приоритетные проблемы")}</h2>${act("tab-issues", t("Все {}", fmt(z.issues)) + " " + icon("arrow"), "", "plain")}</div>
  ${issueTable(all.slice(0, 5), true)}</section>
- <section class="card panel coverage"><div class="row between"><h2>Охват проверок</h2>${toolButton("tab-coverage", "launch", "Подробное покрытие")}</div>
+ <section class="card panel coverage"><div class="row between"><h2>${t("Охват проверок")}</h2>${toolButton("tab-coverage", "launch", t("Подробное покрытие"))}</div>
  <div class="bars">${bars
    .map(
      ([
@@ -385,7 +483,7 @@ function overview() {
  <div class="track"><div style="width:${total ? (n / total) * 100 : 0}%"></div></div></div>`,
    )
    .join("")}</div>
- ${act("tab-coverage", "Подробный отчёт " + icon("arrow"), "", "wide")}
+ ${act("tab-coverage", t("Подробный отчёт") + " " + icon("arrow"), "", "wide")}
  </section></div>`;
 }
 function problemIcon(rule) {
@@ -398,16 +496,24 @@ function problemIcon(rule) {
 }
 function issueTable(list, compact = false) {
   if (!list.length)
-    return '<div class="empty">' + icon("check") + "<p>По выбранным условиям замечаний нет.</p></div>";
+    return (
+      '<div class="empty">' + icon("check") + "<p>" + t("По выбранным условиям замечаний нет.") + "</p></div>"
+    );
   return table(
-    ["Проблема", "Предложение", "Приоритет", ...(compact ? [] : ["Ответственный", "Статус"]), ""],
+    [
+      t("Проблема"),
+      t("Предложение"),
+      t("Приоритет"),
+      ...(compact ? [] : [t("Ответственный"), t("Статус")]),
+      "",
+    ],
     list.map(
       ({ x, f }) => `<tr data-row="${x.offer.row}">
  <td><button class="problem" data-row="${x.offer.row}"><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
- <span class="problemText"><b>${esc(f.title)}</b><code>${esc(f.rule)}</code></span></button></td>
- <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(x.offer.title)}</small></td>
+ <span class="problemText"><b>${esc(said(f.title))}</b><code>${esc(f.rule)}</code></span></button></td>
+ <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(named(x.offer.title))}</small></td>
  <td class="prio">${badge(f.priority)}</td>
- ${compact ? "" : `<td>${esc(f.owner)}</td><td>${badge(f.outcome)}</td>`}
+ ${compact ? "" : `<td>${esc(said(f.owner))}</td><td>${badge(f.outcome)}</td>`}
  <td class="to">${icon("right", "chev")}</td></tr>`,
     ),
   );
@@ -429,8 +535,8 @@ function openList(next, selection) {
 }
 function searchDialog() {
   dialog(
-    "Поиск по отчёту",
-    `<div class="searchfield">${icon("search")}<input id="find" placeholder="Товар, SKU или правило" aria-label="Поиск по товарам и правилам" autocomplete="off"></div><div id="matches"></div>`,
+    t("Поиск по отчёту"),
+    `<div class="searchfield">${icon("search")}<input id="find" placeholder="${t("Товар, SKU или правило")}" aria-label="${t("Поиск по товарам и правилам")}" autocomplete="off"></div><div id="matches"></div>`,
   );
   const input = $("#find");
   const results = () => {
@@ -444,22 +550,22 @@ function searchDialog() {
       const o = x.offer;
       const group = q && o.id.toLowerCase() === q ? ids : q && o.sku.toLowerCase() === q ? skus : other;
       if (group.length >= limit) continue;
-      const f = x.findings.find((f) => (f.title + " " + f.rule).toLowerCase().includes(q));
+      const f = x.findings.find((f) => (said(f.title) + " " + f.rule).toLowerCase().includes(q));
       if (
         group === other &&
         !f &&
-        ![o.title, o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)
+        ![named(o.title), o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)
       )
         continue;
       group.push(
-        `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(o.title)}</b><small>${esc(f?.title || o.sku || "Строка " + o.row)}</small></span>${icon("right")}</button>`,
+        `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(named(o.title))}</b><small>${esc(said(f?.title) || o.sku || t("Строка {}", o.row))}</small></span>${icon("right")}</button>`,
       );
       if (ids.length === limit || (!q && other.length === limit)) break;
     }
     const matches = [...ids, ...skus, ...other].slice(0, limit);
     $("#matches").innerHTML = matches.length
-      ? '<div class="navlabel">' + (q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
-      : '<div class="empty">Совпадений нет</div>';
+      ? '<div class="navlabel">' + t(q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
+      : '<div class="empty">' + t("Совпадений нет") + "</div>";
   };
   input.oninput = results;
   input.onkeydown = (e) => {
@@ -504,8 +610,8 @@ function pageSource(p) {
   if (p.source === "microdata") return "microdata";
   if (p.source === "woocommerce-blocks") return "WooCommerce Blocks";
   if (p.status !== 200) return "—";
-  if (r.config.mode === "pages") return "Снимок JSON";
-  return p.unready && !p.market ? "—" : "Шаблон";
+  if (r.config.mode === "pages") return t("Снимок JSON");
+  return p.unready && !p.market ? "—" : t("Шаблон");
 }
 function priceSummary(x) {
   const o = x.offer,
@@ -513,8 +619,8 @@ function priceSummary(x) {
   if (!p || x.variant !== "exact" || p.price_note || x.effective_minor == null || p.price_minor == null)
     return "";
   const rows = [
-    ["Фид", x.effective_minor, o.currency],
-    [p.source ? pageSource(p) : "На сайте", p.price_minor, p.currency],
+    [t("Фид"), x.effective_minor, o.currency],
+    [p.source ? pageSource(p) : t("На сайте"), p.price_minor, p.currency],
   ];
   if (p.schema_price_minor != null && !p.schema_note)
     rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
@@ -523,35 +629,39 @@ function priceSummary(x) {
 
 function listing() {
   let available = [
-    ["brand", "Все бренды", r.results.map((x) => x.offer.brand)],
-    ["category", "Все категории", r.results.map((x) => x.offer.category)],
+    ["brand", t("Все бренды"), r.results.map((x) => x.offer.brand)],
+    ["category", t("Все категории"), r.results.map((x) => x.offer.category)],
   ];
   if (tab === "issues")
     available.unshift(
-      ["rule", "Все правила", all.map((x) => x.f.rule)],
-      ["outcome", "Все статусы", all.map((x) => x.f.outcome)],
-      ["owner", "Все владельцы", all.map((x) => x.f.owner)],
-      ["priority", "Приоритет", all.map((x) => x.f.priority)],
+      ["rule", t("Все правила"), all.map((x) => x.f.rule)],
+      ["outcome", t("Все статусы"), all.map((x) => x.f.outcome)],
+      ["owner", t("Все владельцы"), all.map((x) => x.f.owner)],
+      ["priority", t("Приоритет"), all.map((x) => x.f.priority)],
     );
   else {
-    available.unshift(["variant", "Все варианты", r.results.map((x) => x.variant)]);
-    available.unshift(["rowState", "Все статусы", ["FAIL", "REVIEW", "UNKNOWN", "CLEAN"]]);
-    available.unshift(["price_state", "Проверка цен", ["COMPARED", "PASS", "FAIL", "UNKNOWN", "SKIPPED"]]);
+    available.unshift(["variant", t("Все варианты"), r.results.map((x) => x.variant)]);
+    available.unshift(["rowState", t("Все статусы"), ["FAIL", "REVIEW", "UNKNOWN", "CLEAN"]]);
+    available.unshift(["price_state", t("Проверка цен"), ["COMPARED", "PASS", "FAIL", "UNKNOWN", "SKIPPED"]]);
   }
   return (
     '<div class="card results ' +
     tab +
-    '"><div class="filters"><input aria-label="Поиск" name="q" placeholder="Поиск по ID, SKU, названию…">' +
+    '"><div class="filters"><input aria-label="' +
+    t("Поиск") +
+    '" name="q" placeholder="' +
+    t("Поиск по ID, SKU, названию…") +
+    '">' +
     available
       .map(([k, t, values]) => {
         const options = new Set(values.filter(Boolean));
         if (filters[k]) options.add(filters[k]);
-        const literal = k === "brand" || k === "category";
-        const entries = [...options].sort().map((s) => [s, literal ? s : label(s)]);
+        const shown = { brand: (s) => s, category: named, owner: said }[k] || label;
+        const entries = [...options].sort().map((s) => [s, shown(s)]);
         return pick(k, { "": t, ...Object.fromEntries(entries) }, filters[k]);
       })
       .join("") +
-    act("reset", "Сбросить", "", "plain") +
+    act("reset", t("Сбросить"), "", "plain") +
     '</div><div id="rows"></div></div>'
   );
 }
@@ -561,7 +671,7 @@ function updateTable() {
     let o = x.offer;
     if (
       filters.q &&
-      ![o.id, o.title, o.sku, o.group, f.title, f.rule]
+      ![o.id, named(o.title), o.sku, o.group, said(f.title), f.rule]
         .join(" ")
         .toLowerCase()
         .includes(filters.q.toLowerCase())
@@ -587,8 +697,16 @@ function updateTable() {
       : list.length
         ? table(
             variant
-              ? ["ID · Название", "Группа", "SKU фида", "Выбрано", "Сопоставление", ""]
-              : ["ID · Название", "SKU", "Цена фида", "Цена сайта", "Наличие в фиде", "Замечания", ""],
+              ? [t("ID · Название"), t("Группа"), t("SKU фида"), t("Выбрано"), t("Сопоставление"), ""]
+              : [
+                  t("ID · Название"),
+                  "SKU",
+                  t("Цена фида"),
+                  t("Цена сайта"),
+                  t("Наличие в фиде"),
+                  t("Замечания"),
+                  "",
+                ],
             list.map(({ x }) => {
               const o = x.offer,
                 p = x.page || {};
@@ -614,7 +732,7 @@ function updateTable() {
                 '">' +
                 esc(o.id || "#" + o.row) +
                 "</button><small>" +
-                esc(o.title) +
+                esc(named(o.title)) +
                 "</small></td>" +
                 cells.map((v) => "<td>" + v + "</td>").join("") +
                 "<td>" +
@@ -623,11 +741,11 @@ function updateTable() {
               );
             }),
           )
-        : '<div class="empty">Совпадений нет</div>';
+        : '<div class="empty">' + t("Совпадений нет") + "</div>";
   $("#rows").innerHTML =
     body +
-    '<div class="paging"><small>Найдено ' +
-    fmt(n) +
+    '<div class="paging"><small>' +
+    t("Найдено {}", fmt(n)) +
     '</small><span class="push"></span>' +
     act("prev", "←") +
     listPage +
@@ -650,16 +768,16 @@ function details(n) {
       ? (p.price_minor > x.effective_minor ? "+" : "") +
         money(p.price_minor - x.effective_minor, o.currency) +
         " (" +
-        ((p.price_minor / x.effective_minor - 1) * 100).toLocaleString("ru-RU", {
+        ((p.price_minor / x.effective_minor - 1) * 100).toLocaleString(locale(), {
           maximumFractionDigits: 2,
           signDisplay: "always",
         }) +
         "%)"
       : "";
   dialog(
-    (o.id || "Без ID") + " · " + (o.title || "Строка " + o.row),
-    "<small>Строка " +
-      o.row +
+    (o.id || t("Без ID")) + " · " + (named(o.title) || t("Строка {}", o.row)),
+    "<small>" +
+      t("Строка {}", o.row) +
       " · " +
       esc(r.config.market) +
       " · " +
@@ -675,75 +793,90 @@ function details(n) {
             "<code>" +
             esc(f.rule) +
             "</code></div><h3>" +
-            esc(f.title) +
+            esc(said(f.title)) +
             "</h3>" +
             kv({
-              Ожидалось: f.expected,
-              Получено: f.actual,
-              ...(f.rule === "PRICE_DIFF" ? { Разница: d } : {}),
-              Ответственный: f.owner,
-              Динамика: label(f.change),
+              [t("Ожидалось")]: said(f.expected),
+              [t("Получено")]: said(f.actual),
+              ...(f.rule === "PRICE_DIFF" ? { [t("Разница")]: d } : {}),
+              [t("Ответственный")]: said(f.owner),
+              [t("Динамика")]: label(f.change),
             }) +
             '<div class="notice">' +
-            esc(f.action) +
+            esc(said(f.action)) +
             "</div></section>",
         )
         .join("") +
-      (!issues.length ? "<p>По выполненным проверкам замечаний нет.</p>" : "") +
-      "<h3>Сопоставление</h3>" +
+      (!issues.length ? "<p>" + t("По выполненным проверкам замечаний нет.") + "</p>" : "") +
+      "<h3>" +
+      t("Сопоставление") +
+      "</h3>" +
       kv({
-        Вариант: label(x.variant),
-        "Источник данных": pageSource(p),
-        "SKU фида": o.sku,
-        "Активный SKU": p.candidates?.join(", ") || p.sku,
-        "Базовая цена": money(o.price_minor, o.currency),
-        "Цена с учётом акции": money(x.effective_minor, o.currency),
-        [p.source ? "Цена в разметке" : "Цена на странице"]: p.price_note || money(p.price_minor, p.currency),
+        [t("Вариант")]: label(x.variant),
+        [t("Источник данных")]: pageSource(p),
+        [t("SKU фида")]: o.sku,
+        [t("Активный SKU")]: p.candidates?.join(", ") || p.sku,
+        [t("Базовая цена")]: money(o.price_minor, o.currency),
+        [t("Цена с учётом акции")]: money(x.effective_minor, o.currency),
+        [t(p.source ? "Цена в разметке" : "Цена на странице")]:
+          said(p.price_note) || money(p.price_minor, p.currency),
         ...(p.source
-          ? { "Примечание к разметке": p.schema_note }
-          : { "Цена в Offer": p.schema_note || money(p.schema_price_minor, p.schema_currency) }),
-        "Сравнение цен": label(x.price_state),
-        "Наличие в фиде": label(o.availability),
-        "Наличие на сайте": label(p.availability),
-        "Сравнение наличия": label(x.stock_state),
+          ? { [t("Примечание к разметке")]: said(p.schema_note) }
+          : { [t("Цена в Offer")]: said(p.schema_note) || money(p.schema_price_minor, p.schema_currency) }),
+        [t("Сравнение цен")]: label(x.price_state),
+        [t("Наличие в фиде")]: label(o.availability),
+        [t("Наличие на сайте")]: label(p.availability),
+        [t("Сравнение наличия")]: label(x.stock_state),
       }) +
-      "<h3>Доказательства</h3>" +
+      "<h3>" +
+      t("Доказательства") +
+      "</h3>" +
       kv({
-        "Исходный URL": o.link,
-        "Время наблюдения": date(p.observed_at),
-        "Время расчёта цены": date(x.comparison_at || r.config.at || p.observed_at || r.started),
-        Переходы: p.chain?.join(" → "),
-        "Конечный URL": p.url,
+        [t("Исходный URL")]: said(o.link),
+        [t("Время наблюдения")]: date(p.observed_at),
+        [t("Время расчёта цены")]: date(x.comparison_at || r.config.at || p.observed_at || r.started),
+        [t("Переходы")]: p.chain?.map(said).join(" → "),
+        [t("Конечный URL")]: said(p.url),
         HTTP: p.status || "—",
-        Рынок: p.market,
-        Язык: p.locale,
-        Наблюдение: p.note,
-        Canonical: p.canonical,
-        "Путь JSON-LD": p.schema_path,
-        Фото: o.image,
-        "Ответ фото": [p.image_status, p.image_info, p.image_note].filter(Boolean).join(" · "),
+        [t("Рынок")]: p.market,
+        [t("Язык")]: p.locale,
+        [t("Наблюдение")]: noted(p.note),
+        Canonical: said(p.canonical),
+        [t("Путь JSON-LD")]: p.schema_path,
+        [t("Фото")]: said(o.image),
+        [t("Ответ фото")]: [p.image_status, p.image_info, said(p.image_note)].filter(Boolean).join(" · "),
       }) +
-      "<details><summary>Исходные поля фида</summary>" +
-      kv(o.raw) +
-      "</details><details><summary>Результаты правил</summary>" +
+      "<details><summary>" +
+      t("Исходные поля фида") +
+      "</summary>" +
+      kv(Object.fromEntries(Object.entries(o.raw || {}).map(([k, v]) => [k, noted(v)]))) +
+      "</details><details><summary>" +
+      t("Результаты правил") +
+      "</summary>" +
       kv(x.checks) +
       "</details>" +
-      '<p class="fine">Откройте исходный адрес в чистой сессии, проверьте выбранную упаковку и регион. Для подтверждения исправления загрузите свежий снимок тех же ID.</p>',
+      '<p class="fine">' +
+      t(
+        "Откройте исходный адрес в чистой сессии, проверьте выбранную упаковку и регион. Для подтверждения исправления загрузите свежий снимок тех же ID.",
+      ) +
+      "</p>",
     true,
   );
 }
 function coverage() {
   let z = r.summary;
   let data = [
-    ["Отличается цена", z.price_diff, z.compared, "Сопоставимые цены"],
-    ["Отличается наличие", z.stock_diff, z.stock, "Сопоставимые статусы"],
-    ["Страница удалена", z.gone, z.pages, "Ответы 200, 404 и 410"],
-    ["Нет GTIN", all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, "Обработанные строки"],
+    [t("Отличается цена"), z.price_diff, z.compared, t("Сопоставимые цены")],
+    [t("Отличается наличие"), z.stock_diff, z.stock, t("Сопоставимые статусы")],
+    [t("Страница удалена"), z.gone, z.pages, t("Ответы 200, 404 и 410")],
+    [t("Нет GTIN"), all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, t("Обработанные строки")],
   ];
   return (
-    '<div class="card"><div class="cardhead"><h2>База расчёта по правилам</h2></div>' +
+    '<div class="card"><div class="cardhead"><h2>' +
+    t("База расчёта по правилам") +
+    "</h2></div>" +
     table(
-      ["Показатель", "Количество", "База", "Доля", "Что входит в базу"],
+      [t("Показатель"), t("Количество"), t("База"), t("Доля"), t("Что входит в базу")],
       data.map(
         ([t, n, d, why]) =>
           "<tr><td>" +
@@ -759,7 +892,11 @@ function coverage() {
           "</td></tr>",
       ),
     ) +
-    '</div><p class="fine">Доли рассчитаны по разным наборам. Один товар может относиться к нескольким строкам. Для оценки полноты ассортимента нужна независимая выгрузка каталога.</p>'
+    '</div><p class="fine">' +
+    t(
+      "Доли рассчитаны по разным наборам. Один товар может относиться к нескольким строкам. Для оценки полноты ассортимента нужна независимая выгрузка каталога.",
+    ) +
+    "</p>"
   );
 }
 function historyView() {
@@ -769,18 +906,24 @@ function historyView() {
     return m;
   }, {});
   return (
-    '<div class="card panel"><h2>Динамика замечаний</h2><p class="sub">' +
+    '<div class="card panel"><h2>' +
+    t("Динамика замечаний") +
+    '</h2><p class="sub">' +
     (r.unavailable || r.history_warning
-      ? "Нет данных для сравнения"
+      ? t("Нет данных для сравнения")
       : r.baseline
-        ? "Сравнение с запуском " + esc(r.baseline)
-        : "Первый сопоставимый запуск") +
+        ? t("Сравнение с запуском {}", esc(r.baseline))
+        : t("Первый сопоставимый запуск")) +
     "</p>" +
     kv(Object.fromEntries(Object.entries(events).map(([k, v]) => [label(k), v]))) +
-    "<small>По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.</small></div><br>" +
-    '<div class="card"><div class="cardhead"><h2>Запуски</h2></div>' +
+    "<small>" +
+    t("По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.") +
+    "</small></div><br>" +
+    '<div class="card"><div class="cardhead"><h2>' +
+    t("Запуски") +
+    "</h2></div>" +
     table(
-      ["Дата запуска", "Источник", "Рынок", "Строк", "Замечаний", "Статус"],
+      [t("Дата запуска"), t("Источник"), t("Рынок"), t("Строк"), t("Замечаний"), t("Статус")],
       heads.map(
         (h) =>
           '<tr data-run="' +
@@ -790,7 +933,7 @@ function historyView() {
           "</td><td><b>" +
           esc(h.config.source) +
           "</b>" +
-          (h.run_id === r.run_id ? " · текущий" : "") +
+          (h.run_id === r.run_id ? " · " + t("текущий") : "") +
           "</td><td>" +
           esc(h.config.market) +
           "</td><td>" +
@@ -806,7 +949,7 @@ function historyView() {
     (r.baseline
       ? '<br><div class="card">' +
         table(
-          ["ID", "Правило", "Динамика"],
+          ["ID", t("Правило"), t("Динамика")],
           (r.events || [])
             .slice(0, 500)
             .map(
@@ -820,47 +963,57 @@ function historyView() {
                 "</td></tr>",
             ),
         ) +
-        "<small>До 500 событий. Полный список доступен в JSON.</small></div>"
+        "<small>" +
+        t("До 500 событий. Полный список доступен в JSON.") +
+        "</small></div>"
       : "")
   );
 }
 function settings() {
   const c = r.config;
   return (
-    '<div class="card panel"><h2>Профиль текущего запуска</h2>' +
+    '<div class="card panel"><h2>' +
+    t("Профиль текущего запуска") +
+    "</h2>" +
     kv({
-      Источник: c.source,
-      Канал: c.channel,
-      "Рынок и язык": c.market + " · " + c.locale,
-      Валюта: c.currency,
-      Формат: c.format.toUpperCase(),
-      Проверка: label(c.mode),
-      "Тип выгрузки": c.kind === "full" ? "Полная" : "Изменения",
-      Домены: c.hosts?.join(", "),
-      "Лимит карточек": c.mode === "web" ? c.limit : null,
-      "Версия приложения": r.version,
-      "ID запуска": r.run_id,
-      "ID снимка": r.snapshot_id,
+      [t("Источник")]: c.source,
+      [t("Канал")]: c.channel,
+      [t("Рынок и язык")]: c.market + " · " + c.locale,
+      [t("Валюта")]: c.currency,
+      [t("Формат")]: c.format.toUpperCase(),
+      [t("Проверка")]: label(c.mode),
+      [t("Тип выгрузки")]: t(c.kind === "full" ? "Полная" : "Изменения"),
+      [t("Домены")]: c.hosts?.join(", "),
+      [t("Лимит карточек")]: c.mode === "web" ? c.limit : null,
+      [t("Версия приложения")]: r.version,
+      [t("ID запуска")]: r.run_id,
+      [t("ID снимка")]: r.snapshot_id,
     }) +
     (offline
-      ? "<small>Это автономный отчёт. Новые проверки доступны в локальном приложении.</small>"
-      : act("new", "Новый аудит с этим профилем", "plus", "primary") +
-        '<p class="fine"><a href="/fixtures/feed.csv">Пример CSV</a> · <a href="/fixtures/pages.json">Пример JSON</a></p>') +
+      ? "<small>" + t("Это автономный отчёт. Новые проверки доступны в локальном приложении.") + "</small>"
+      : act("new", t("Новый аудит с этим профилем"), "plus", "primary") +
+        `<p class="fine"><a href="/fixtures/feed.csv">${t("Пример CSV")}</a> · <a href="/fixtures/pages.json">${t("Пример JSON")}</a></p>`) +
     "</div>"
   );
 }
 function help() {
+  const p = (text) => "<p>" + t(text) + "</p>";
   dialog(
-    "Как читать отчёт",
-    "<p>Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.</p>" +
+    t("Как читать отчёт"),
+    p(
+      "Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.",
+    ) +
       kv({
-        Ошибка: "Есть подтверждённый конфликт, например другой SKU или неверный GTIN.",
-        "Нет данных": "Не удалось проверить страницу, регион или конкретное поле.",
-        Проверить: "Нужна ручная проверка. Например, не у всех товаров есть GTIN.",
-        Пропущено: "Не выполнено условие сравнения.",
-        "Без замечаний": "Нет замечаний в рамках выполненных проверок.",
+        [t("Ошибка")]: t("Есть подтверждённый конфликт, например другой SKU или неверный GTIN."),
+        [t("Нет данных")]: t("Не удалось проверить страницу, регион или конкретное поле."),
+        [t("Проверить")]: t("Нужна ручная проверка. Например, не у всех товаров есть GTIN."),
+        [t("Пропущено")]: t("Не выполнено условие сравнения."),
+        [t("Без замечаний")]: t("Нет замечаний в рамках выполненных проверок."),
       }) +
-      "<p>Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.</p><p>P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация.</p>",
+      p(
+        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.",
+      ) +
+      p("P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация."),
   );
 }
 function about() {
@@ -870,42 +1023,65 @@ function about() {
   }
   dialog(
     "Feed Auditor",
-    '<h3>Как проверить, что по ссылке из фида открывается нужный товар?</h3><p>Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.</p><p>Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.</p><a class="btn" href="https://github.com/igor-zatochniy/ecom-feed-auditor/releases/latest" target="_blank" rel="noreferrer">Скачать Feed Auditor для Windows ' +
+    "<h3>" +
+      t("Как проверить, что по ссылке из фида открывается нужный товар?") +
+      "</h3><p>" +
+      t(
+        "Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.",
+      ) +
+      "</p><p>" +
+      t(
+        "Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.",
+      ) +
+      '</p><a class="btn" href="https://github.com/igor-zatochniy/ecom-feed-auditor/releases/latest" target="_blank" rel="noreferrer">' +
+      t("Скачать Feed Auditor для Windows") +
+      " " +
       icon("arrow") +
       "</a>",
   );
 }
 function exportMenu() {
   const formats = {
-    csv: ["Таблица CSV", "Замечания и ответственные"],
-    json: ["Полный JSON", "Предложения, результаты и история"],
-    html: ["Отчёт HTML", "Интерактивная копия для просмотра без сервера"],
+    csv: [t("Таблица CSV"), t("Замечания и ответственные")],
+    json: [t("Полный JSON"), t("Предложения, результаты и история")],
+    html: [t("Отчёт HTML"), t("Интерактивная копия для просмотра без сервера")],
   };
   let opts = Object.entries(formats)
     .map(([k, [title, sub]]) => {
       let body = icon("file") + "<div><b>" + title + "</b><small>" + sub + "</small></div>";
-      return offline
+      // The server adds fonts and styles to an HTML copy. Tables are made here, in the chosen language.
+      return offline || k !== "html"
         ? '<button class="choice" data-act="save-' + k + '">' + body + "</button>"
         : '<a class="btn choice" download href="' +
             api +
             "audits/" +
             r.run_id +
-            "/export?format=" +
-            k +
+            "/export?format=html&lang=" +
+            lang +
             '">' +
             body +
             "</a>";
     })
     .join("");
   dialog(
-    "Экспорт отчёта",
+    t("Экспорт отчёта"),
     opts +
-      act("print", "Печать текущей вкладки / PDF", "file", "plain") +
-      '<p class="fine">Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.</p>',
+      act("print", t("Печать текущей вкладки / PDF"), "file", "plain") +
+      '<p class="fine">' +
+      t("Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.") +
+      "</p>",
   );
 }
+// Only the texts of the auditor change their language. Data from the feed and the pages stays as it came.
+function translated(key, value) {
+  if (typeof value !== "string") return value;
+  if (Object.hasOwn(this, "rule") && ["title", "owner", "action", "expected", "actual"].includes(key))
+    return said(value);
+  if (key === "reason" || key === "history_warning" || /(^|_)note$/.test(key)) return noted(value);
+  return named(value);
+}
 function save(kind) {
-  let payload = JSON.stringify(r, null, 2);
+  let payload = JSON.stringify(r, translated, 2);
   if (kind === "csv") {
     const quote = (v) => {
       let s = String(v ?? "");
@@ -950,10 +1126,10 @@ function save(kind) {
             f.rule,
             f.outcome,
             f.priority,
-            f.expected,
-            f.actual,
-            f.owner,
-            f.action,
+            said(f.expected),
+            said(f.actual),
+            said(f.owner),
+            said(f.action),
             f.change,
           ]),
         ),
@@ -982,59 +1158,98 @@ function newAudit() {
   const field = (t, name, value = "", type = "text") =>
     "<label>" + t + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '"></label>';
   dialog(
-    "Новый аудит",
-    '<form id="import"><label>Фид · CSV, TSV, RSS или YML до 32 МиБ<input name="feed" type="file" required accept=".csv,.tsv,.xml,.yml,.txt,.rss"></label>' +
+    t("Новый аудит"),
+    '<form id="import"><label>' +
+      t("Фид · CSV, TSV, RSS, YML или Hotline XML до 32 МиБ") +
+      '<input name="feed" type="file" required accept=".csv,.tsv,.xml,.yml,.txt,.rss"></label>' +
       '<div class="fields">' +
-      field("Название источника", "source", c.source || "Магазин") +
-      "<label>Канал" +
-      pick("channel", { Google: "Google", Store: "Внутренний", YML: "YML" }, c.channel) +
+      field(t("Название источника"), "source", c.source || t("Магазин")) +
+      "<label>" +
+      t("Канал") +
+      pick(
+        "channel",
+        { Google: "Google", Store: t("Внутренний"), YML: "YML", Hotline: "Hotline" },
+        c.channel,
+      ) +
       "</label>" +
-      field("Рынок", "market", c.market) +
-      field("Язык", "locale", c.locale) +
-      field("Валюта", "currency", c.currency) +
-      "<label>Выгрузка" +
-      pick("kind", { full: "Полный фид", delta: "Только изменения" }, c.kind) +
+      field(t("Рынок"), "market", c.market) +
+      field(t("Язык"), "locale", c.locale) +
+      field(t("Валюта"), "currency", c.currency) +
+      "<label>" +
+      t("Выгрузка") +
+      pick("kind", { full: t("Полный фид"), delta: t("Только изменения") }, c.kind) +
       "</label>" +
-      '<label class="full">Режим' +
+      '<label class="full">' +
+      t("Режим") +
       pick(
         "mode",
         {
-          file: "Проверить только файл",
-          pages: "Сравнить со снимками JSON",
-          web: "Запросить страницы магазина по HTTPS",
+          file: t("Проверить только файл"),
+          pages: t("Сравнить со снимками JSON"),
+          web: t("Запросить страницы магазина по HTTPS"),
         },
         "file",
       ) +
       "</label>" +
-      '<div id="snap" class="full" hidden><label>Снимки по ID предложения<input type="file" name="pages" accept=".json"></label><p><a href="/fixtures/pages.json" download>Скачать пример JSON</a></p>' +
-      field("Время сравнения в RFC3339, если нужно задать вручную", "at", "") +
+      `<div id="snap" class="full" hidden><label>${t("Снимки по ID предложения")}<input type="file" name="pages" accept=".json"></label><p><a href="/fixtures/pages.json" download>${t("Скачать пример JSON")}</a></p>` +
+      field(t("Время сравнения в RFC3339, если нужно задать вручную"), "at", "") +
       "</div>" +
-      '<div id="net" class="full" hidden><div class="notice">Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD, microdata и данные WooCommerce Blocks из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.</div>' +
-      field("Домены без https:// через запятую", "hosts", c.hosts?.join(", ") || "") +
-      field("Лимит страниц от 1 до 5000", "limit", c.limit || 50, "number") +
-      '<label class="row"><input type="checkbox" name="images">Запрашивать основные фото</label></div></div>' +
-      '<details><summary>Формат и сопоставление полей</summary><div class="fields"><label>Формат' +
-      pick("format", { auto: "Авто", csv: "CSV", tsv: "TSV", rss: "Google RSS", yml: "YML" }) +
-      "</label><label>Кодировка" +
-      pick("encoding", { "utf-8": "UTF-8", "windows-1251": "Windows-1251" }, c.encoding) +
-      "</label><label>Разделитель" +
+      '<div id="net" class="full" hidden><div class="notice">' +
+      t(
+        "Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD, microdata и данные WooCommerce Blocks из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.",
+      ) +
+      "</div>" +
+      field(t("Домены без https:// через запятую"), "hosts", c.hosts?.join(", ") || "") +
+      field(t("Лимит страниц от 1 до 5000"), "limit", c.limit || 50, "number") +
+      '<label class="row"><input type="checkbox" name="images">' +
+      t("Запрашивать основные фото") +
+      "</label></div></div>" +
+      "<details><summary>" +
+      t("Формат и сопоставление полей") +
+      '</summary><div class="fields"><label>' +
+      t("Формат") +
+      pick("format", {
+        auto: t("Авто"),
+        csv: "CSV",
+        tsv: "TSV",
+        rss: "Google RSS",
+        yml: "YML",
+        hotline: "Hotline XML",
+      }) +
+      "</label><label>" +
+      t("Кодировка") +
+      pick("encoding", { auto: t("Авто"), "utf-8": "UTF-8", "windows-1251": "Windows-1251" }) +
+      "</label><label>" +
+      t("Разделитель") +
       pick(
         "delimiter",
-        { "": "Авто", ",": "Запятая", ";": "Точка с запятой", tab: "Табуляция", "|": "Вертикальная черта" },
+        {
+          "": t("Авто"),
+          ",": t("Запятая"),
+          ";": t("Точка с запятой"),
+          tab: t("Табуляция"),
+          "|": t("Вертикальная черта"),
+        },
         c.delimiter,
       ) +
-      "</label><label>Десятичный знак" +
-      pick("decimal", { ".": "Точка", ",": "Запятая" }, c.decimal) +
+      "</label><label>" +
+      t("Десятичный знак") +
+      pick("decimal", { ".": t("Точка"), ",": t("Запятая") }, c.decimal) +
       '</label></div><label class="row"><input type="checkbox" name="id_as_sku" ' +
       (c.id_as_sku ? "checked" : "") +
-      '>Использовать ID как SKU, если это подтверждено</label><div id="map" class="fields"></div><small>Для настройки своих колонок нажмите «Предпросмотр».</small></details>' +
+      ">" +
+      t("Использовать ID как SKU, если это подтверждено") +
+      '</label><div id="map" class="fields"></div><small>' +
+      t("Для настройки своих колонок нажмите «Предпросмотр».") +
+      "</small></details>" +
       '<div id="preview"></div><div class="error" role="alert" id="err"></div><div class="flex wrap between">' +
-      act("preview", "Предпросмотр", "file") +
+      act("preview", t("Предпросмотр"), "file") +
       '<button class="primary" type="submit">' +
       icon("check") +
-      "Запустить аудит</button></div></form>" +
-      '<div class="fine"><a href="/fixtures/feed.csv" download>Пример CSV</a> · <a href="/fixtures/pages.json" download>Снимки JSON</a> · ' +
-      act("demo", "Открыть демо", "", "plain") +
+      t("Запустить аудит") +
+      "</button></div></form>" +
+      `<div class="fine"><a href="/fixtures/feed.csv" download>${t("Пример CSV")}</a> · <a href="/fixtures/pages.json" download>${t("Снимки JSON")}</a> · ` +
+      act("demo", t("Открыть демо"), "", "plain") +
       "</div>",
   );
   const form = $("#import");
@@ -1102,7 +1317,11 @@ async function submitFeed(preview) {
       const res = await call("sources/preview", d);
       if (!current()) return;
       if (res.headers?.length) {
-        const cols = { "": "Авто", "-": "Пропустить", ...Object.fromEntries(res.headers.map((k) => [k, k])) };
+        const cols = {
+          "": t("Авто"),
+          "-": t("Пропустить"),
+          ...Object.fromEntries(res.headers.map((k) => [k, k])),
+        };
         $("#map").innerHTML = [
           "id",
           "sku",
@@ -1126,13 +1345,15 @@ async function submitFeed(preview) {
           .join("");
         if (res.warning) form.querySelector("details").open = true;
       }
-      error.textContent = res.warning || "";
+      error.textContent = said(res.warning) || "";
       $("#preview").innerHTML =
-        "<h3>Предпросмотр · " +
-        esc(res.format.toUpperCase()) +
+        "<h3>" +
+        t("Предпросмотр") +
+        " · " +
+        esc([res.format, res.encoding].filter(Boolean).join(" · ").toUpperCase()) +
         "</h3><br>" +
         table(
-          ["ID", "SKU", "Цена", "Наличие", "Ошибки полей"],
+          ["ID", "SKU", t("Цена"), t("Наличие"), t("Ошибки полей")],
           res.preview.map(
             (o) =>
               "<tr><td>" +
@@ -1148,14 +1369,16 @@ async function submitFeed(preview) {
               "</td></tr>",
           ),
         ) +
-        "<details><summary>Исходная запись</summary>" +
+        "<details><summary>" +
+        t("Исходная запись") +
+        "</summary>" +
         kv(res.preview[0].raw) +
         "</details>";
     } else {
       let s = await call("snapshots", d);
       let h = await call("audits", { snapshot_id: s.snapshot_id });
       if (!form.isConnected || !modal.open) {
-        toast("Аудит запущен. Результат будет доступен в истории.");
+        toast(t("Аудит запущен. Результат будет доступен в истории."));
         return;
       }
       await openRun(async () => h);
@@ -1175,7 +1398,9 @@ async function openRun(start) {
   modal.close();
   r = undefined;
   root.innerHTML =
-    '<div class="container"><div class="card panel progress" role="status"><h2>Запускаем проверку…</h2></div></div>';
+    '<div class="container"><div class="card panel progress" role="status"><h2>' +
+    t("Запускаем проверку…") +
+    "</h2></div></div>";
   try {
     const h = await start();
     await load(h.run_id);
@@ -1195,23 +1420,23 @@ async function load(id) {
     const heads = await call("audits");
     if (request !== loadSequence) return;
     const h = id ? heads?.find((h) => h.run_id === id) : heads?.[0];
-    if (!h) throw Error("Запуск не найден. Обновите список аудитов.");
+    if (!h) throw Error(t("Запуск не найден. Обновите список аудитов."));
     historyList = heads;
     if (h.status === "running" || h.status === "queued") {
       r = undefined;
       all = [];
       if (modal.open) modal.close();
       root.innerHTML =
-        '<div class="container"><div class="card panel progress"><h2>Проверка · ' +
+        '<div class="container"><div class="card panel progress"><h2>' +
+        t("Проверка") +
+        " · " +
         esc(h.config.source) +
         '</h2><p class="sub">' +
-        fmt(h.done) +
-        " из " +
-        fmt(h.summary.total) +
+        t("{} из {}", fmt(h.done), fmt(h.summary.total)) +
         '</p><div class="track"><div style="width:' +
         (h.done / h.summary.total) * 100 +
         '%"></div></div><br>' +
-        act("stop-" + h.run_id, "Остановить", "close") +
+        act("stop-" + h.run_id, t("Остановить"), "close") +
         "</div></div>";
       ticker = setTimeout(() => load(h.run_id).catch((e) => toast(e.message)), 800);
       return;
@@ -1255,6 +1480,7 @@ document.addEventListener("click", async (e) => {
       );
       return;
     }
+    if (a.startsWith("speak-")) return speak(a.slice(6));
     if (a.startsWith("status-")) return openList("offers", { rowState: a.slice(7) });
     if (a === "metric-compared") return openList("offers", { price_state: "COMPARED" });
     if (a === "metric-prices") return openList("issues", { rule: "PRICE_DIFF" });
@@ -1286,7 +1512,7 @@ document.addEventListener("click", async (e) => {
       if (
         a === "recheck" &&
         r.config.mode === "web" &&
-        !confirm("Повторить сетевые запросы к " + r.config.hosts.join(", ") + "?")
+        !confirm(t("Повторить сетевые запросы к {}?", r.config.hosts.join(", ")))
       )
         return;
       const stored = a === "recheck" && r.config.mode !== "web";
@@ -1294,7 +1520,7 @@ document.addEventListener("click", async (e) => {
       await openRun(() =>
         a === "demo" ? call("audits", { demo: true }) : call("audits/" + id + "/recheck", {}),
       );
-      if (stored) toast("Повторный расчёт по сохранённым данным");
+      if (stored) toast(t("Повторный расчёт по сохранённым данным"));
     } else if (a.startsWith("stop-")) {
       await call("audits/" + a.slice(5) + "/cancel", {});
       await load(a.slice(5));
@@ -1306,5 +1532,9 @@ document.addEventListener("click", async (e) => {
 });
 load().catch((e) => {
   root.innerHTML =
-    '<div class="container"><h2>Не удалось открыть отчёт</h2><p>' + esc(e.message) + "</p></div>";
+    '<div class="container"><h2>' +
+    t("Не удалось открыть отчёт") +
+    "</h2><p>" +
+    esc(e.message) +
+    "</p></div>";
 });

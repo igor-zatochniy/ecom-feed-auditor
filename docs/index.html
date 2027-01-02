@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#083f36">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+CiAgPHBhdGggZmlsbD0iIzAzNmU1OCIgZD0iTTIgMzEgMTEgNmE0IDQgMCAwIDEgNC0zaDIwbC0yLjggN0gxOGwtNy41IDIxWiIvPgogIDxwYXRoIGZpbGw9IiMxMGE0N2QiIGQ9Ik0xNCAxNGgxNS41bC0yLjYgN0gxMS41WiIvPgogIDxwYXRoIGZpbGw9IiM0NGNhOTkiIGQ9Ik0xMCAyNWgxMS41bC0yLjcgNkg4WiIvPgo8L3N2Zz4K">
-<meta name="description" content="Аудит фида интернет-магазина. Сверка вариантов, цен, наличия и разметки Offer.">
-<title>Feed Auditor · Аудит товарных фидов</title>
+<meta name="description" content="Аудит фіду інтернет-магазину: звірка варіантів, цін, наявності й розмітки Offer.">
+<title>Feed Auditor · Аудит товарних фідів</title>
 <style>/*
 Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
 
@@ -490,6 +490,28 @@ button.tool {
 .tool svg {
   height: 20px;
   width: 20px;
+}
+.languages {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eef3f2;
+}
+.languages button {
+  border: none;
+  background: none;
+  padding: 7px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #55686b;
+}
+.languages button[aria-pressed="true"] {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 2px #0f3d3122;
 }
 .container {
   max-width: 1610px;
@@ -1861,7 +1883,7 @@ button.match > svg {
     gap: 5px;
   }
   .top .actions .tool {
-    width: 28px;
+    display: none;
   }
   .mobilebar {
     gap: 6px;
@@ -2088,7 +2110,7 @@ button.match > svg {
 }
 @media screen and (max-width: 370px) {
   .legend button small,
-  .quick + .tool {
+  .top > .badge.demo {
     display: none;
   }
   .titleblock .row {
@@ -2348,7 +2370,500 @@ button.match > svg {
 <div id="root"></div>
 <dialog id="modal"></dialog>
 <div role="status" id="toast"></div>
-<script>window.REPORT={"run_id":"demo-12","snapshot_id":"demo-feed","created":"2026-12-10T10:00:00Z","started":"2026-12-10T10:00:00Z","version":"1.6.0","config":{"source":"Tea Atelier","market":"UA","locale":"uk-UA","currency":"UAH","channel":"Google","kind":"full","mode":"pages","format":"csv","encoding":"utf-8","decimal":".","delimiter":",","limit":50,"images":false,"at":"2026-12-10T10:00:00Z","id_as_sku":false},"status":"completed","summary":{"total":18,"clean":2,"failed":10,"failed_ids":9,"review":3,"unknown":3,"issues":16,"compared":10,"stock":11,"pages":14,"matched":11,"price_diff":1,"stock_diff":1,"gone":1},"demo":true,"done":18,"results":[{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":1,"id":"T250","sku":"T250","title":"Улун · 250 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T250","image":"https://tea.example/img/T250.jpg","gtin":"0482000100001","brand":"Tea Atelier","mpn":"MPN-0","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100001","id":"T250","image_link":"https://tea.example/img/T250.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T250","mpn":"MPN-0","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250","title":"Улун · 250 г"}},"page":{"status":200,"chain":["https://tea.example/oolong?sku=T250","https://tea.example/oolong"],"url":"https://tea.example/oolong","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"out_of_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200,"note":"Перенаправление убрало параметр sku. Активна фасовка 100 г."},"variant":"wrong","effective_minor":32900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"FAIL"},"findings":[{"rule":"VARIANT_WRONG","outcome":"FAIL","priority":"P1","title":"Открыт другой вариант","owner":"Витрина","expected":"T250","actual":"T100","action":"Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":2,"id":"T250C","sku":"T250C","title":"Улун сливочный · 250 г","category":"Улуны","link":"https://tea.example/tea/t250c?sku=T250C","image":"https://tea.example/img/T250C.jpg","gtin":"0482000100018","brand":"Tea Atelier","mpn":"MPN-1","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100018","id":"T250C","image_link":"https://tea.example/img/T250C.jpg","item_group_id":"","link":"https://tea.example/tea/t250c?sku=T250C","mpn":"MPN-1","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250C","title":"Улун сливочный · 250 г"}},"page":{"status":200,"url":"https://tea.example/tea/t250c?sku=T250C","market":"UA","locale":"uk-UA","sku":"T250C","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":32900,"price_state":"FAIL","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"FAIL","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"PRICE_DIFF","outcome":"FAIL","priority":"P1","title":"Цена отличается","owner":"Ценообразование","expected":"329,00 UAH","actual":"349,00 UAH","action":"Сверьте прайс, срок акции, кеш витрины и время экспорта. Повторите проверку того же варианта.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":3,"id":"T100","sku":"T100","title":"Улун · 100 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T100","image":"https://tea.example/img/T100.jpg","gtin":"0482000100025","brand":"Tea Atelier","mpn":"MPN-2","price_minor":14900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100025","id":"T100","image_link":"https://tea.example/img/T100.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T100","mpn":"MPN-2","price_minor":"14900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T100","title":"Улун · 100 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T100","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"in_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":14900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":4,"id":"T500","sku":"T500","title":"Улун · 500 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T500","image":"https://tea.example/img/T500.jpg","gtin":"0482000100032","brand":"Tea Atelier","mpn":"MPN-3","price_minor":59900,"sale_minor":48900,"sale_interval":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100032","id":"T500","image_link":"https://tea.example/img/T500.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T500","mpn":"MPN-3","price_minor":"59900","product_type":"Улуны","sale_minor":"48900","sale_price_effective_date":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","sku":"T500","title":"Улун · 500 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T500","market":"UA","locale":"uk-UA","sku":"T500","price_minor":48900,"currency":"UAH","availability":"in_stock","schema_price_minor":48900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":48900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":5,"id":"T600","sku":"T600","title":"Сенча · 100 г","category":"Чай","link":"https://tea.example/tea/t600?sku=T600","image":"https://tea.example/img/T600.jpg","gtin":"0482000100049","brand":"Tea Atelier","mpn":"MPN-4","price_minor":21000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100049","id":"T600","image_link":"https://tea.example/img/T600.jpg","item_group_id":"","link":"https://tea.example/tea/t600?sku=T600","mpn":"MPN-4","price_minor":"21000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T600","title":"Сенча · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/t600?sku=T600","market":"UA","locale":"uk-UA","sku":"T600","price_minor":21000,"currency":"UAH","availability":"out_of_stock","schema_price_minor":21000,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":21000,"price_state":"PASS","stock_state":"FAIL","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"FAIL","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"STOCK_DIFF","outcome":"FAIL","priority":"P1","title":"Наличие отличается","owner":"Склад","expected":"in_stock","actual":"out_of_stock","action":"Сверьте остаток и возможность заказа выбранного варианта с доставкой в этот регион.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":6,"id":"T700","sku":"T700","title":"Матча · 50 г","category":"Чай","link":"https://tea.example/tea/t700?sku=T700","image":"https://tea.example/img/T700.jpg","gtin":"0482000100056","brand":"Tea Atelier","mpn":"MPN-5","price_minor":45000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100056","id":"T700","image_link":"https://tea.example/img/T700.jpg","item_group_id":"","link":"https://tea.example/tea/t700?sku=T700","mpn":"MPN-5","price_minor":"45000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T700","title":"Матча · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/t700?sku=T700","market":"UA","locale":"uk-UA","sku":"T700","price_minor":45000,"currency":"PLN","availability":"in_stock","schema_price_minor":45000,"schema_currency":"PLN","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":45000,"price_state":"SKIPPED","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"FAIL","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"CURRENCY_DIFF","outcome":"FAIL","priority":"P1","title":"Валюта отличается","owner":"Интеграция","expected":"UAH","actual":"Фид UAH · сайт PLN","action":"Проверьте целевую валюту, регион и правила конвертации. Суммы не сопоставлялись.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":7,"id":"T800","sku":"T800","title":"Пуэр · 200 г","category":"Чай","link":"https://tea.example/tea/t800?sku=T800","image":"https://tea.example/img/T800.jpg","gtin":"0482000100063","brand":"Tea Atelier","mpn":"MPN-6","price_minor":80000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100063","id":"T800","image_link":"https://tea.example/img/T800.jpg","item_group_id":"","link":"https://tea.example/tea/t800?sku=T800","mpn":"MPN-6","price_minor":"80000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T800","title":"Пуэр · 200 г"}},"page":{"status":404,"url":"https://tea.example/tea/t800?sku=T800"},"variant":"skipped","effective_minor":80000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"FAIL","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_GONE","outcome":"FAIL","priority":"P1","title":"Страница удалена","owner":"Витрина","expected":"HTTP 200","actual":"HTTP 404","action":"Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":8,"id":"T900","sku":"T900","title":"Ассам · 100 г","category":"Чай","link":"https://tea.example/tea/t900?sku=T900","image":"https://tea.example/img/T900.jpg","gtin":"0482000100070","brand":"Tea Atelier","mpn":"MPN-7","price_minor":33000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100070","id":"T900","image_link":"https://tea.example/img/T900.jpg","item_group_id":"","link":"https://tea.example/tea/t900?sku=T900","mpn":"MPN-7","price_minor":"33000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T900","title":"Ассам · 100 г"}},"page":{"status":403,"url":"https://tea.example/tea/t900?sku=T900"},"variant":"skipped","effective_minor":33000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"HTTP 403","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":9,"id":"M500","sku":"M500","title":"Дарджилинг · 100 г","category":"Чай","link":"https://tea.example/tea/m500?sku=M500","image":"https://tea.example/img/M500.jpg","gtin":"0482000100087","brand":"Tea Atelier","mpn":"MPN-8","price_minor":26900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100087","id":"M500","image_link":"https://tea.example/img/M500.jpg","item_group_id":"","link":"https://tea.example/tea/m500?sku=M500","mpn":"MPN-8","price_minor":"26900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M500","title":"Дарджилинг · 100 г"}},"page":{"status":0},"variant":"skipped","effective_minor":26900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"Нет снимка","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":10,"id":"M100","sku":"M100","title":"Эрл Грей · 100 г","category":"Чай","link":"https://tea.example/tea/m100?sku=M100","image":"https://tea.example/img/M100.jpg","gtin":"12345678","brand":"Tea Atelier","mpn":"MPN-9","price_minor":22000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"12345678","id":"M100","image_link":"https://tea.example/img/M100.jpg","item_group_id":"","link":"https://tea.example/tea/m100?sku=M100","mpn":"MPN-9","price_minor":"22000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M100","title":"Эрл Грей · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m100?sku=M100","market":"UA","locale":"uk-UA","sku":"M100","price_minor":22000,"currency":"UAH","availability":"in_stock","schema_price_minor":22000,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":22000,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"FAIL","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_INVALID","outcome":"FAIL","priority":"P2","title":"Некорректный GTIN","owner":"Каталог","expected":"GTIN с контрольной цифрой","actual":"12345678","action":"Проверьте длину, ведущие нули и контрольную цифру по данным производителя.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":11,"id":"M600","sku":"M600","title":"Жасмин · 100 г","category":"Чай","link":"https://tea.example/tea/m600?sku=M600","image":"https://tea.example/img/M600.jpg","gtin":"","brand":"Tea Atelier","mpn":"MPN-10","price_minor":17500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"","id":"M600","image_link":"https://tea.example/img/M600.jpg","item_group_id":"","link":"https://tea.example/tea/m600?sku=M600","mpn":"MPN-10","price_minor":"17500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M600","title":"Жасмин · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m600?sku=M600","market":"UA","locale":"uk-UA","sku":"M600","price_minor":17500,"currency":"UAH","availability":"in_stock","schema_price_minor":17500,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":17500,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_REVIEW":"REVIEW","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_REVIEW","outcome":"REVIEW","priority":"P3","title":"Не указан GTIN","owner":"Каталог","expected":"GTIN упаковки","actual":"Не указан","action":"Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":12,"id":"M200","sku":"M200","title":"Белый чай · 50 г","category":"Чай","link":"https://tea.example/tea/m200?sku=M200","image":"https://tea.example/img/M200.jpg","gtin":"0482000100117","brand":"Tea Atelier","mpn":"MPN-11","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100117","id":"M200","image_link":"https://tea.example/img/M200.jpg","item_group_id":"","link":"https://tea.example/tea/m200?sku=M200","mpn":"MPN-11","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M200","title":"Белый чай · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m200?sku=M200","market":"UA","locale":"uk-UA","sku":"M200","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":404},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"FAIL","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"IMAGE_GONE","outcome":"FAIL","priority":"P2","title":"Изображение удалено","owner":"Контент","expected":"https://tea.example/img/M200.jpg","actual":"HTTP 404","action":"Обновите URL основного фото и проверьте повторно.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":13,"id":"M300","sku":"M300","title":"Ройбуш · 100 г","category":"Чай","link":"https://tea.example/tea/m300?sku=M300","image":"https://tea.example/img/M300.jpg","gtin":"0482000100124","brand":"Tea Atelier","mpn":"MPN-12","price_minor":28900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100124","id":"M300","image_link":"https://tea.example/img/M300.jpg","item_group_id":"","link":"https://tea.example/tea/m300?sku=M300","mpn":"MPN-12","price_minor":"28900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M300","title":"Ройбуш · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m300?sku=M300","market":"UA","locale":"uk-UA","sku":"M300","price_minor":28900,"currency":"UAH","availability":"in_stock","schema_price_minor":24900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":28900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"FAIL","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SCHEMA_PRICE_DIFF","outcome":"FAIL","priority":"P2","title":"Цена в JSON-LD отличается","owner":"SEO","expected":"289,00 UAH","actual":"249,00 UAH","action":"Синхронизируйте публичную цену и разметку Offer для активного SKU.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":14,"id":"M400","sku":"M400","title":"Да Хун Пао · 100 г","category":"Чай","link":"https://tea.example/tea/m400?sku=M400","image":"https://tea.example/img/M400.jpg","gtin":"0482000100131","brand":"Tea Atelier","mpn":"MPN-13","price_minor":39900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100131","id":"M400","image_link":"https://tea.example/img/M400.jpg","item_group_id":"","link":"https://tea.example/tea/m400?sku=M400","mpn":"MPN-13","price_minor":"39900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M400","title":"Да Хун Пао · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m400?sku=M400","market":"UA","locale":"uk-UA","candidates":["M400","M401"],"price_minor":39900,"currency":"UAH","availability":"in_stock","schema_price_minor":39900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"ambiguous","effective_minor":39900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"UNKNOWN"},"findings":[{"rule":"VARIANT_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Вариант не определён","owner":"Витрина","expected":"M400","actual":"Противоречивые ключи: M400, M401","action":"Проверьте активный вариант в основном блоке покупки и готовность шаблона.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":15,"id":"DUP","sku":"DUP","title":"Чабрец · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100148","brand":"Tea Atelier","mpn":"MPN-14","price_minor":8500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100148","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-14","price_minor":"8500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Чабрец · 50 г"}},"variant":"skipped","effective_minor":8500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":16,"id":"DUP","sku":"DUP","title":"Мята · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100155","brand":"Tea Atelier","mpn":"MPN-15","price_minor":9500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100155","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-15","price_minor":"9500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Мята · 50 г"}},"variant":"skipped","effective_minor":9500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":17,"id":"M700","sku":"GABA50","title":"Габа · 50 г","category":"Чай","link":"https://tea.example/tea/m700?sku=GABA50","image":"https://tea.example/img/M700.jpg","gtin":"0482000100162","brand":"Tea Atelier","mpn":"MPN-16","price_minor":29900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100162","id":"M700","image_link":"https://tea.example/img/M700.jpg","item_group_id":"","link":"https://tea.example/tea/m700?sku=GABA50","mpn":"MPN-16","price_minor":"29900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m700?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":29900,"currency":"UAH","availability":"in_stock","schema_price_minor":29900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":29900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":18,"id":"M701","sku":"GABA50","title":"Габа · подарочная упаковка","category":"Чай","link":"https://tea.example/tea/m701?sku=GABA50","image":"https://tea.example/img/M701.jpg","gtin":"0482000100179","brand":"Tea Atelier","mpn":"MPN-17","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100179","id":"M701","image_link":"https://tea.example/img/M701.jpg","item_group_id":"","link":"https://tea.example/tea/m701?sku=GABA50","mpn":"MPN-17","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · подарочная упаковка"}},"page":{"status":200,"url":"https://tea.example/tea/m701?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]}],"events":[{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"},{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"}],"open":[{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"}]};
+<script>// Ukrainian and English texts by the Russian original in the code: ["українською", "in English"].
+// {} stands for a part that changes. lang_test.go fails when a text has no translation here.
+// prettier-ignore
+window.TEXTS = {
+  "interface": {
+    "Feed Auditor · Аудит товарных фидов": ["Feed Auditor · Аудит товарних фідів", "Feed Auditor · Product feed audits"],
+    "Язык интерфейса": ["Мова інтерфейсу", "Interface language"],
+    "Сводка": ["Зведення", "Summary"],
+    "Проблемы": ["Проблеми", "Issues"],
+    "Предложения": ["Пропозиції", "Offers"],
+    "Вариации": ["Варіації", "Variants"],
+    "Покрытие": ["Покриття", "Coverage"],
+    "История": ["Історія", "History"],
+    "Настройки": ["Налаштування", "Settings"],
+    "Завершён": ["Завершено", "Completed"],
+    "Идёт проверка": ["Триває перевірка", "Running"],
+    "В очереди": ["У черзі", "Queued"],
+    "Частично": ["Частково", "Partial"],
+    "Сбой": ["Збій", "Failed"],
+    "Остановлен": ["Зупинено", "Stopped"],
+    "Ошибка": ["Помилка", "Error"],
+    "Проверить": ["Перевірити", "Review"],
+    "Нет данных": ["Немає даних", "No data"],
+    "Пропущено": ["Пропущено", "Skipped"],
+    "Совпадает": ["Збігається", "Matches"],
+    "Другой SKU": ["Інший SKU", "Different SKU"],
+    "Неоднозначно": ["Неоднозначно", "Ambiguous"],
+    "Без замечаний": ["Без зауважень", "No issues"],
+    "Сверенные цены": ["Звірені ціни", "Compared prices"],
+    "Первый запуск": ["Перший запуск", "First run"],
+    "Без сравнения": ["Без порівняння", "Not compared"],
+    "Сохраняется": ["Залишається", "Still there"],
+    "Исправлено": ["Виправлено", "Fixed"],
+    "Новое": ["Нове", "New"],
+    "Вернулось": ["Повернулося", "Returned"],
+    "Не подтверждено": ["Не підтверджено", "Not confirmed"],
+    "Только фид": ["Лише фід", "Feed only"],
+    "Снимки JSON": ["Знімки JSON", "JSON snapshots"],
+    "Проверка сайта": ["Перевірка сайту", "Live site check"],
+    "В наличии": ["В наявності", "In stock"],
+    "Нет в наличии": ["Немає в наявності", "Out of stock"],
+    "Предзаказ": ["Передзамовлення", "Preorder"],
+    "Под заказ": ["Під замовлення", "Backorder"],
+    "нет данных": ["немає даних", "no data"],
+    "Ошибка запроса": ["Помилка запиту", "The request failed"],
+    "Закрыть": ["Закрити", "Close"],
+    "Аудит": ["Аудит", "Audit"],
+    "Аналитика": ["Аналітика", "Analytics"],
+    "Как читать отчёт": ["Як читати звіт", "Reading guide"],
+    "Сводка аудита": ["Зведення аудиту", "Audit summary"],
+    "Основное меню": ["Головне меню", "Main menu"],
+    "Меню": ["Меню", "Menu"],
+    "Аудиты": ["Аудити", "Audits"],
+    "Демо": ["Демо", "Demo"],
+    "Поиск по отчёту": ["Пошук у звіті", "Search the report"],
+    "Справка": ["Довідка", "Help"],
+    "Изменения": ["Зміни", "Changes"],
+    "Полный фид": ["Повний фід", "Full feed"],
+    "Перепроверить этот аудит": ["Перевірити ще раз", "Run this audit again"],
+    "Экспорт": ["Експорт", "Export"],
+    "О проекте": ["Про проєкт", "About"],
+    "Новый аудит": ["Новий аудит", "New audit"],
+    "В демо использованы вымышленные товары.": ["У демо використано вигадані товари.", "The products in this demo are made up."],
+    "Статусы Merchant Center не запрашивались.": ["Статуси Merchant Center не запитувалися.", "Merchant Center statuses were not requested."],
+    "Отчёт недоступен": ["Звіт недоступний", "The report is not available"],
+    "Откройте предыдущий аудит или запустите проверку заново.": ["Відкрийте попередній аудит або запустіть перевірку ще раз.", "Open an earlier audit or run the check again."],
+    "История запусков": ["Історія запусків", "Run history"],
+    "С ошибками": ["З помилками", "With errors"],
+    "Статус предложений": ["Стан пропозицій", "Offer status"],
+    "Как считаются статусы": ["Як рахуються стани", "How statuses are counted"],
+    "Цены сверены": ["Ціни звірено", "Prices compared"],
+    "Цена отличается": ["Ціна відрізняється", "Price differs"],
+    "Статус страницы": ["Статус сторінки", "Page status"],
+    "Вариант товара": ["Варіант товару", "Product variant"],
+    "Цена": ["Ціна", "Price"],
+    "Наличие": ["Наявність", "Availability"],
+    "Предложений в фиде": ["Пропозицій у фіді", "Offers in the feed"],
+    "Приоритетные проблемы": ["Пріоритетні проблеми", "Top issues"],
+    "Все {}": ["Усі {}", "All {}"],
+    "Охват проверок": ["Охоплення перевірок", "How much was checked"],
+    "Подробное покрытие": ["Докладне покриття", "Coverage details"],
+    "Подробный отчёт": ["Докладний звіт", "Detailed report"],
+    "По выбранным условиям замечаний нет.": ["За вибраними умовами зауважень немає.", "No issues match these filters."],
+    "Проблема": ["Проблема", "Issue"],
+    "Предложение": ["Пропозиція", "Offer"],
+    "Приоритет": ["Пріоритет", "Priority"],
+    "Ответственный": ["Відповідальний", "Owner"],
+    "Статус": ["Статус", "Status"],
+    "Товар, SKU или правило": ["Товар, SKU або правило", "Product, SKU or rule"],
+    "Поиск по товарам и правилам": ["Пошук за товарами й правилами", "Search products and rules"],
+    "Строка {}": ["Рядок {}", "Row {}"],
+    "Результаты": ["Результати", "Results"],
+    "С замечаниями": ["Із зауваженнями", "With issues"],
+    "Совпадений нет": ["Збігів немає", "Nothing found"],
+    "Снимок JSON": ["Знімок JSON", "JSON snapshot"],
+    "Шаблон": ["Шаблон", "Template"],
+    "Фид": ["Фід", "Feed"],
+    "На сайте": ["На сайті", "On the site"],
+    "Все бренды": ["Усі бренди", "All brands"],
+    "Все категории": ["Усі категорії", "All categories"],
+    "Все правила": ["Усі правила", "All rules"],
+    "Все статусы": ["Усі статуси", "All statuses"],
+    "Все владельцы": ["Усі відповідальні", "All owners"],
+    "Все варианты": ["Усі варіанти", "All variants"],
+    "Проверка цен": ["Звірка цін", "Price check"],
+    "Поиск": ["Пошук", "Search"],
+    "Поиск по ID, SKU, названию…": ["Пошук за ID, SKU, назвою…", "Search by ID, SKU or title…"],
+    "Сбросить": ["Скинути", "Reset"],
+    "ID · Название": ["ID · Назва", "ID · Title"],
+    "Группа": ["Група", "Group"],
+    "SKU фида": ["SKU у фіді", "Feed SKU"],
+    "Выбрано": ["Вибрано", "Selected"],
+    "Сопоставление": ["Зіставлення", "Matching"],
+    "Цена фида": ["Ціна у фіді", "Feed price"],
+    "Цена сайта": ["Ціна на сайті", "Site price"],
+    "Наличие в фиде": ["Наявність у фіді", "Feed availability"],
+    "Замечания": ["Зауваження", "Issues"],
+    "Найдено {}": ["Знайдено {}", "{} found"],
+    "Без ID": ["Без ID", "No ID"],
+    "Ожидалось": ["Очікувалося", "Expected"],
+    "Получено": ["Отримано", "Actual"],
+    "Разница": ["Різниця", "Difference"],
+    "Динамика": ["Динаміка", "Change"],
+    "По выполненным проверкам замечаний нет.": ["За виконаними перевірками зауважень немає.", "The checks that ran found no issues."],
+    "Вариант": ["Варіант", "Variant"],
+    "Источник данных": ["Джерело даних", "Data source"],
+    "Активный SKU": ["Активний SKU", "Active SKU"],
+    "Базовая цена": ["Базова ціна", "Base price"],
+    "Цена с учётом акции": ["Ціна з урахуванням акції", "Price with the sale"],
+    "Цена в разметке": ["Ціна в розмітці", "Price in the markup"],
+    "Цена на странице": ["Ціна на сторінці", "Price on the page"],
+    "Примечание к разметке": ["Примітка до розмітки", "Markup note"],
+    "Цена в Offer": ["Ціна в Offer", "Price in Offer"],
+    "Сравнение цен": ["Порівняння цін", "Price comparison"],
+    "Наличие на сайте": ["Наявність на сайті", "Site availability"],
+    "Сравнение наличия": ["Порівняння наявності", "Availability comparison"],
+    "Доказательства": ["Докази", "Evidence"],
+    "Исходный URL": ["Початковий URL", "Original URL"],
+    "Время наблюдения": ["Час спостереження", "Observed at"],
+    "Время расчёта цены": ["Час розрахунку ціни", "Price calculated for"],
+    "Переходы": ["Переходи", "Redirects"],
+    "Конечный URL": ["Кінцевий URL", "Final URL"],
+    "Рынок": ["Ринок", "Market"],
+    "Язык": ["Мова", "Language"],
+    "Наблюдение": ["Спостереження", "Note"],
+    "Путь JSON-LD": ["Шлях JSON-LD", "JSON-LD path"],
+    "Фото": ["Фото", "Image"],
+    "Ответ фото": ["Відповідь фото", "Image response"],
+    "Исходные поля фида": ["Початкові поля фіду", "Original feed fields"],
+    "Результаты правил": ["Результати правил", "Rule results"],
+    "Откройте исходный адрес в чистой сессии, проверьте выбранную упаковку и регион. Для подтверждения исправления загрузите свежий снимок тех же ID.": ["Відкрийте початкову адресу в чистій сесії, перевірте вибрану упаковку й регіон. Щоб підтвердити виправлення, завантажте свіжий знімок тих самих ID.", "Open the original address in a clean session and check the selected pack and region. To confirm a fix, load a fresh snapshot of the same IDs."],
+    "Отличается цена": ["Відрізняється ціна", "Different price"],
+    "Сопоставимые цены": ["Порівнянні ціни", "Comparable prices"],
+    "Отличается наличие": ["Відрізняється наявність", "Different availability"],
+    "Сопоставимые статусы": ["Порівнянні статуси", "Comparable statuses"],
+    "Страница удалена": ["Сторінку видалено", "Page removed"],
+    "Ответы 200, 404 и 410": ["Відповіді 200, 404 і 410", "Responses 200, 404 and 410"],
+    "Нет GTIN": ["Немає GTIN", "No GTIN"],
+    "Обработанные строки": ["Оброблені рядки", "Processed rows"],
+    "База расчёта по правилам": ["База розрахунку за правилами", "What each share is based on"],
+    "Показатель": ["Показник", "Metric"],
+    "Количество": ["Кількість", "Count"],
+    "База": ["База", "Base"],
+    "Доля": ["Частка", "Share"],
+    "Что входит в базу": ["Що входить до бази", "What the base includes"],
+    "Доли рассчитаны по разным наборам. Один товар может относиться к нескольким строкам. Для оценки полноты ассортимента нужна независимая выгрузка каталога.": ["Частки розраховано за різними наборами. Один товар може належати до кількох рядків. Щоб оцінити повноту асортименту, потрібне окреме вивантаження каталогу.", "The shares are based on different sets, and one product can count in several rows. To judge how complete the feed is, you need a separate export of the catalog."],
+    "Динамика замечаний": ["Динаміка зауважень", "How issues change"],
+    "Нет данных для сравнения": ["Немає даних для порівняння", "Nothing to compare with"],
+    "Сравнение с запуском {}": ["Порівняння із запуском {}", "Compared with run {}"],
+    "Первый сопоставимый запуск": ["Перший порівнянний запуск", "First comparable run"],
+    "По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.": ["За унікальними парами ID і правила. Без успішної повторної перевірки проблема залишається відкритою.", "Counted by unique pairs of ID and rule. An issue stays open until a repeated check passes."],
+    "Запуски": ["Запуски", "Runs"],
+    "Дата запуска": ["Дата запуску", "Run date"],
+    "Источник": ["Джерело", "Source"],
+    "Строк": ["Рядків", "Rows"],
+    "Замечаний": ["Зауважень", "Issues"],
+    "текущий": ["поточний", "current"],
+    "Правило": ["Правило", "Rule"],
+    "До 500 событий. Полный список доступен в JSON.": ["До 500 подій. Повний список є в JSON.", "Up to 500 events. The full list is in the JSON."],
+    "Профиль текущего запуска": ["Профіль поточного запуску", "Profile of this run"],
+    "Канал": ["Канал", "Channel"],
+    "Рынок и язык": ["Ринок і мова", "Market and language"],
+    "Валюта": ["Валюта", "Currency"],
+    "Формат": ["Формат", "Format"],
+    "Проверка": ["Перевірка", "Check"],
+    "Тип выгрузки": ["Тип вивантаження", "Feed type"],
+    "Полная": ["Повне", "Full"],
+    "Домены": ["Домени", "Domains"],
+    "Лимит карточек": ["Ліміт карток", "Page limit"],
+    "Версия приложения": ["Версія програми", "App version"],
+    "ID запуска": ["ID запуску", "Run ID"],
+    "ID снимка": ["ID знімка", "Snapshot ID"],
+    "Это автономный отчёт. Новые проверки доступны в локальном приложении.": ["Це автономний звіт. Нові перевірки доступні в локальній програмі.", "This is a standalone report. New checks run in the local app."],
+    "Новый аудит с этим профилем": ["Новий аудит із цим профілем", "New audit with this profile"],
+    "Пример CSV": ["Приклад CSV", "Sample CSV"],
+    "Пример JSON": ["Приклад JSON", "Sample JSON"],
+    "Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.": ["Спершу аудитор перевіряє фід і вибраний товар. Ціну й наявність він порівнює, лише коли варіант і ринок підтверджено.", "First the auditor checks the feed and the selected product. It compares price and availability only when the variant and the market are confirmed."],
+    "Есть подтверждённый конфликт, например другой SKU или неверный GTIN.": ["Є підтверджений конфлікт, наприклад інший SKU або неправильний GTIN.", "There is a confirmed conflict, such as a different SKU or a wrong GTIN."],
+    "Не удалось проверить страницу, регион или конкретное поле.": ["Не вдалося перевірити сторінку, регіон або певне поле.", "The page, the region or a field could not be checked."],
+    "Нужна ручная проверка. Например, не у всех товаров есть GTIN.": ["Потрібна ручна перевірка. Наприклад, не в усіх товарів є GTIN.", "It needs a look by a person. For example, not every product has a GTIN."],
+    "Не выполнено условие сравнения.": ["Не виконано умову порівняння.", "The condition for a comparison was not met."],
+    "Нет замечаний в рамках выполненных проверок.": ["Немає зауважень у межах виконаних перевірок.", "No issues within the checks that ran."],
+    "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.": ["Для діаграми кожен рядок враховується один раз. Пріоритет мають помилка, потім брак даних, потім ручна перевірка. У списку проблем видно всі окремі спостереження.", "The chart counts each row once: an error comes first, then missing data, then a manual review. The list of issues shows every finding."],
+    "P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация.": ["P1 — критична розбіжність, P2 — завдання щодо даних або доступу, P3 — рекомендація.", "P1 is a critical mismatch, P2 is a task about data or access, P3 is a recommendation."],
+    "Как проверить, что по ссылке из фида открывается нужный товар?": ["Як перевірити, що за посиланням із фіду відкривається потрібний товар?", "How do you know that a link from the feed opens the right product?"],
+    "Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.": ["Я розробив Feed Auditor, щоб відрізняти помилку в ціні від помилки у виборі варіанта. У демо T250 веде на інше фасування, а в T250C справді відрізняється ціна.", "I built Feed Auditor to tell a wrong price from a wrong variant. In the demo, T250 leads to another pack size, while T250C really has a different price."],
+    "Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.": ["Відкрийте будь-яку проблему, щоб побачити докази. Демо містить лише вигадані дані й працює без мережі.", "Open any issue to see the evidence. The demo has only made-up data and works offline."],
+    "Скачать Feed Auditor для Windows": ["Завантажити Feed Auditor для Windows", "Download Feed Auditor for Windows"],
+    "Таблица CSV": ["Таблиця CSV", "CSV table"],
+    "Замечания и ответственные": ["Зауваження й відповідальні", "Issues and owners"],
+    "Полный JSON": ["Повний JSON", "Full JSON"],
+    "Предложения, результаты и история": ["Пропозиції, результати й історія", "Offers, results and history"],
+    "Отчёт HTML": ["Звіт HTML", "HTML report"],
+    "Интерактивная копия для просмотра без сервера": ["Інтерактивна копія для перегляду без сервера", "An interactive copy that needs no server"],
+    "Экспорт отчёта": ["Експорт звіту", "Export the report"],
+    "Печать текущей вкладки / PDF": ["Друк поточної вкладки / PDF", "Print this tab / PDF"],
+    "Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.": ["Перевірте вміст, перш ніж передавати. JSON і HTML містять початкові поля фіду й докази.", "Check the contents before you share them. JSON and HTML include the original feed fields and the evidence."],
+    "Фид · CSV, TSV, RSS, YML или Hotline XML до 32 МиБ": ["Фід · CSV, TSV, RSS, YML або Hotline XML до 32 МіБ", "Feed · CSV, TSV, RSS, YML or Hotline XML up to 32 MiB"],
+    "Название источника": ["Назва джерела", "Source name"],
+    "Магазин": ["Магазин", "Store"],
+    "Внутренний": ["Внутрішній", "Internal"],
+    "Выгрузка": ["Вивантаження", "Feed type"],
+    "Только изменения": ["Лише зміни", "Changes only"],
+    "Режим": ["Режим", "Mode"],
+    "Проверить только файл": ["Перевірити лише файл", "Check the file only"],
+    "Сравнить со снимками JSON": ["Порівняти зі знімками JSON", "Compare with JSON snapshots"],
+    "Запросить страницы магазина по HTTPS": ["Запитати сторінки магазину через HTTPS", "Request the store pages over HTTPS"],
+    "Снимки по ID предложения": ["Знімки за ID пропозиції", "Snapshots by offer ID"],
+    "Скачать пример JSON": ["Завантажити приклад JSON", "Download a sample JSON"],
+    "Время сравнения в RFC3339, если нужно задать вручную": ["Час порівняння в RFC3339, якщо потрібно задати вручну", "Comparison time in RFC3339, if you need to set it by hand"],
+    "Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD, microdata и данные WooCommerce Blocks из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.": ["Лише для дозволених вам доменів. Аудитор читає шаблон data-product, JSON-LD, microdata й дані WooCommerce Blocks із початкового HTML. Без шаблону він звіряє ціну з розмітки. JavaScript магазину не виконується. До одного запиту на секунду на домен.", "Only for domains that you are allowed to check. The auditor reads the data-product template, JSON-LD, microdata and WooCommerce Blocks data from the source HTML. Without the template it compares the price from the markup. The store’s JavaScript does not run. Up to one request per second per domain."],
+    "Домены без https:// через запятую": ["Домени без https:// через кому", "Domains without https://, separated by commas"],
+    "Лимит страниц от 1 до 5000": ["Ліміт сторінок від 1 до 5000", "Page limit from 1 to 5000"],
+    "Запрашивать основные фото": ["Запитувати основні фото", "Request the main images"],
+    "Формат и сопоставление полей": ["Формат і зіставлення полів", "Format and field mapping"],
+    "Авто": ["Авто", "Auto"],
+    "Кодировка": ["Кодування", "Encoding"],
+    "Разделитель": ["Роздільник", "Delimiter"],
+    "Запятая": ["Кома", "Comma"],
+    "Точка с запятой": ["Крапка з комою", "Semicolon"],
+    "Табуляция": ["Табуляція", "Tab"],
+    "Вертикальная черта": ["Вертикальна риска", "Vertical bar"],
+    "Десятичный знак": ["Десятковий знак", "Decimal mark"],
+    "Точка": ["Крапка", "Point"],
+    "Использовать ID как SKU, если это подтверждено": ["Використовувати ID як SKU, якщо це підтверджено", "Use the ID as the SKU if that is confirmed"],
+    "Для настройки своих колонок нажмите «Предпросмотр».": ["Щоб налаштувати свої колонки, натисніть «Попередній перегляд».", "To map your own columns, press “Preview”."],
+    "Предпросмотр": ["Попередній перегляд", "Preview"],
+    "Запустить аудит": ["Запустити аудит", "Run the audit"],
+    "Открыть демо": ["Відкрити демо", "Open the demo"],
+    "Пропустить": ["Пропустити", "Skip"],
+    "Ошибки полей": ["Помилки полів", "Field errors"],
+    "Исходная запись": ["Початковий запис", "Original record"],
+    "Аудит запущен. Результат будет доступен в истории.": ["Аудит запущено. Результат з’явиться в історії.", "The audit is running. The result will appear in the history."],
+    "Запускаем проверку…": ["Запускаємо перевірку…", "Starting the check…"],
+    "Запуск не найден. Обновите список аудитов.": ["Запуск не знайдено. Оновіть список аудитів.", "The run was not found. Refresh the list of audits."],
+    "{} из {}": ["{} із {}", "{} of {}"],
+    "Остановить": ["Зупинити", "Stop"],
+    "Повторить сетевые запросы к {}?": ["Повторити мережеві запити до {}?", "Repeat the network requests to {}?"],
+    "Повторный расчёт по сохранённым данным": ["Повторний розрахунок за збереженими даними", "Calculated again from the saved data"],
+    "Не удалось открыть отчёт": ["Не вдалося відкрити звіт", "The report could not be opened"]
+  },
+  "messages": {
+    "Каталог": ["Каталог", "Catalog"],
+    "Интеграция": ["Інтеграція", "Integration"],
+    "Витрина": ["Вітрина", "Storefront"],
+    "Ценообразование": ["Ціноутворення", "Pricing"],
+    "Склад": ["Склад", "Inventory"],
+    "Контент": ["Контент", "Content"],
+    "ID повторяется": ["ID повторюється", "Duplicate ID"],
+    "Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.": ["Розділіть записи або приберіть повтор. Збережіть стабільний ID кожної пропозиції.", "Split the records or remove the duplicate. Keep a stable ID for every offer."],
+    "Общий SKU у разных ID": ["Спільний SKU в різних ID", "Different IDs share one SKU"],
+    "Сверьте упаковку, набор и смысл SKU в этом источнике.": ["Звірте упаковку, набір і значення SKU в цьому джерелі.", "Check the pack, the set and what the SKU means in this source."],
+    "Ошибка в полях фида": ["Помилка в полях фіду", "Errors in the feed fields"],
+    "Исправьте исходные значения или привязку колонок. Загрузите фид заново.": ["Виправте початкові значення або прив’язку колонок. Завантажте фід ще раз.", "Fix the original values or the column mapping. Load the feed again."],
+    "Не указан GTIN": ["Не вказано GTIN", "GTIN is missing"],
+    "Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN.": ["Уточніть, чи присвоєно код цій упаковці. Не вигадуйте GTIN.", "Find out whether this pack has a code. Do not make up a GTIN."],
+    "Некорректный GTIN": ["Некоректний GTIN", "Invalid GTIN"],
+    "Проверьте длину, ведущие нули и контрольную цифру по данным производителя.": ["Перевірте довжину, нулі на початку й контрольну цифру за даними виробника.", "Check the length, the leading zeros and the check digit against the manufacturer’s data."],
+    "Нет GTIN и MPN": ["Немає GTIN і MPN", "No GTIN and no MPN"],
+    "Уточните у производителя, есть ли артикул для этой упаковки.": ["Уточніть у виробника, чи є артикул для цієї упаковки.", "Ask the manufacturer whether this pack has a part number."],
+    "Страница удалена": ["Сторінку видалено", "The page is gone"],
+    "Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара.": ["Відкрийте URL ще раз після вивантаження. Перевірте, чи змінилася адреса або товар знято з продажу.", "Open the URL again after the export. Check whether the address changed or the product was withdrawn."],
+    "Страница не проверена": ["Сторінку не перевірено", "The page was not checked"],
+    "Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.": ["Перевірте доступ, ліміти й знімок. Не вважайте сторінку видаленою.", "Check the access, the limits and the snapshot. Do not treat the page as removed."],
+    "Открыт другой вариант": ["Відкрито інший варіант", "A different variant opens"],
+    "Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида.": ["Перевірте, чи зберігається параметр варіанта під час переходів. У чистій сесії має відкритися SKU з фіду.", "Check that redirects keep the variant parameter. In a clean session the SKU from the feed must open."],
+    "Вариант не определён": ["Варіант не визначено", "The variant is unclear"],
+    "Проверьте активный вариант в основном блоке покупки и готовность шаблона.": ["Перевірте активний варіант в основному блоці купівлі й готовність шаблону.", "Check the active variant in the main purchase block and whether the template is ready."],
+    "Другой рынок": ["Інший ринок", "Different market"],
+    "Проверьте регион доставки и перенаправления для целевого рынка.": ["Перевірте регіон доставки й перенаправлення для цільового ринку.", "Check the delivery region and the redirects for the target market."],
+    "Отличается язык": ["Відрізняється мова", "Different language"],
+    "Сверьте язык страницы с целевой локалью и настройками ссылок.": ["Звірте мову сторінки з цільовою локаллю й налаштуваннями посилань.", "Compare the page language with the target locale and the link settings."],
+    "Нет данных о регионе или партии": ["Немає даних про регіон або партію", "No data on the region or the quantity"],
+    "Подтвердите доступность для заданного региона, упаковки и минимальной партии.": ["Підтвердьте доступність для заданого регіону, упаковки й мінімальної партії.", "Confirm availability for this region, pack and minimum quantity."],
+    "Цена отличается": ["Ціна відрізняється", "The price differs"],
+    "Сверьте прайс, срок акции, кеш витрины и время экспорта. Повторите проверку того же варианта.": ["Звірте прайс, строк акції, кеш вітрини й час експорту. Повторіть перевірку того самого варіанта.", "Compare the price list, the sale dates, the storefront cache and the export time. Check the same variant again."],
+    "Цена не определена": ["Ціну не визначено", "The price is unclear"],
+    "Уточните публичную цену и валюту в активной форме покупки.": ["Уточніть публічну ціну й валюту в активній формі купівлі.", "Find the public price and currency in the active purchase form."],
+    "Валюта отличается": ["Валюта відрізняється", "The currency differs"],
+    "Проверьте целевую валюту, регион и правила конвертации. Суммы не сопоставлялись.": ["Перевірте цільову валюту, регіон і правила конвертації. Суми не порівнювалися.", "Check the target currency, the region and the conversion rules. The amounts were not compared."],
+    "Наличие отличается": ["Наявність відрізняється", "Availability differs"],
+    "Сверьте остаток и возможность заказа выбранного варианта с доставкой в этот регион.": ["Звірте залишок і можливість замовити вибраний варіант із доставкою в цей регіон.", "Check the stock and whether this variant can be ordered with delivery to this region."],
+    "Наличие не определено": ["Наявність не визначено", "Availability is unclear"],
+    "Проверьте статус кнопки и доступность для выбранного региона.": ["Перевірте статус кнопки й доступність для вибраного регіону.", "Check the button state and availability for the selected region."],
+    "Бренд отличается": ["Бренд відрізняється", "The brand differs"],
+    "Проверьте производителя и варианты написания названия.": ["Перевірте виробника й варіанти написання назви.", "Check the manufacturer and the spellings of the name."],
+    "Цена в JSON-LD отличается": ["Ціна в JSON-LD відрізняється", "The price in JSON-LD differs"],
+    "Синхронизируйте публичную цену и разметку Offer для активного SKU.": ["Синхронізуйте публічну ціну й розмітку Offer для активного SKU.", "Keep the public price and the Offer markup of the active SKU in sync."],
+    "Наличие в JSON-LD отличается": ["Наявність у JSON-LD відрізняється", "Availability in JSON-LD differs"],
+    "Обновите availability связанного Offer.": ["Оновіть availability пов’язаного Offer.", "Update availability in the linked Offer."],
+    "Проверьте разметку Offer": ["Перевірте розмітку Offer", "Check the Offer markup"],
+    "Проверьте связь Product и Offer, валюту и единственность предложения.": ["Перевірте зв’язок Product і Offer, валюту й те, що пропозиція одна.", "Check the link between Product and Offer, the currency and that there is a single offer."],
+    "Изображение удалено": ["Зображення видалено", "The image is gone"],
+    "Обновите URL основного фото и проверьте повторно.": ["Оновіть URL основного фото й перевірте ще раз.", "Update the URL of the main image and check again."],
+    "Фото не проверено": ["Фото не перевірено", "The image was not checked"],
+    "Проверьте доступность хоста, формат файла и разрешения.": ["Перевірте доступність хоста, формат файлу й дозволи.", "Check that the host responds, the file format and the permissions."],
+    "Страница закрыта от индексации": ["Сторінку закрито від індексації", "The page is blocked from indexing"],
+    "Сверьте noindex со стратегией индексации вариантов.": ["Звірте noindex зі стратегією індексації варіантів.", "Compare noindex with your indexing strategy for variants."],
+    "Две цены одного варианта": ["Дві ціни одного варіанта", "Two prices for one variant"],
+    "Оставьте в разметке один источник цены или выводите в обоих блоках цену выбранного варианта": ["Залиште в розмітці одне джерело ціни або виводьте в обох блоках ціну вибраного варіанта", "Keep one price source in the markup, or show the price of the selected variant in both blocks"],
+    "Нет снимка": ["Немає знімка", "No snapshot"],
+    "Доступная страница": ["Доступна сторінка", "An available page"],
+    "Индексируемая страница": ["Сторінка, відкрита для індексації", "An indexable page"],
+    "Блок покупки не готов": ["Блок купівлі не готовий", "The purchase block is not ready"],
+    "Подтверждённый рынок, одна упаковка": ["Підтверджений ринок, одна упаковка", "A confirmed market, one pack"],
+    "Рынок {}, выбор региона {}, мин. {}": ["Ринок {}, вибір регіону {}, мін. {}", "Market {}, region choice {}, min. {}"],
+    "В разметке только общая цена товара с вариантами": ["У розмітці лише загальна ціна товару з варіантами", "The markup has only one price for a product with variants"],
+    "Эту страницу используют предложения фида с разными ценами или наличием: {}. Разметка не называет выбранный вариант. Укажите в профиле поле с артикулом": ["Цю сторінку використовують пропозиції фіду з різними цінами або наявністю: {}. Розмітка не називає вибраний варіант. Укажіть у профілі поле з артикулом", "Feed offers with different prices or availability use this page: {}. The markup does not name the selected variant. Set the field with the part number in the profile"],
+    "Уникальный GTIN упаковки": ["Унікальний GTIN упаковки", "A unique GTIN of the pack"],
+    "Уникальность GTIN не подтверждена в полном фиде": ["Унікальність GTIN не підтверджено в повному фіді", "The full feed does not confirm that the GTIN is unique"],
+    "Противоречивые ключи: {}": ["Суперечливі ключі: {}", "Conflicting keys: {}"],
+    "SKU и GTIN дают разные результаты": ["SKU і GTIN дають різні результати", "SKU and GTIN give different results"],
+    "Недостаточно данных о выбранном SKU": ["Замало даних про вибраний SKU", "Not enough data on the selected SKU"],
+    "Однозначная цена и валюта": ["Однозначна ціна й валюта", "One clear price and currency"],
+    "Фид {} · сайт {}": ["Фід {} · сайт {}", "Feed {} · site {}"],
+    "Цена и валюта": ["Ціна й валюта", "A price and a currency"],
+    "Нет публичной цены или валюты": ["Немає публічної ціни або валюти", "No public price or currency"],
+    "Одна цена варианта": ["Одна ціна варіанта", "One price per variant"],
+    "Не определено": ["Не визначено", "Unclear"],
+    "Однозначный Offer": ["Однозначний Offer", "One clear Offer"],
+    "Проверка остановлена": ["Перевірку зупинено", "The check was stopped"],
+    "GTIN упаковки": ["GTIN упаковки", "GTIN of the pack"],
+    "Не указан": ["Не вказано", "Missing"],
+    "MPN производителя": ["MPN виробника", "MPN of the manufacturer"],
+    "GTIN с контрольной цифрой": ["GTIN із контрольною цифрою", "GTIN with a check digit"],
+    "Один SKU на ID": ["Один SKU на ID", "One SKU per ID"],
+    "Корректные поля": ["Коректні поля", "Valid fields"],
+    "Уникальный ID": ["Унікальний ID", "A unique ID"],
+    "Достигнут лимит обхода. Оставшиеся страницы пропущены.": ["Досягнуто ліміту обходу. Решту сторінок пропущено.", "The crawl limit was reached. The remaining pages were skipped."],
+    "Ошибка HTML": ["Помилка HTML", "HTML error"],
+    "Блоков main [data-product]: {}": ["Блоків main [data-product]: {}", "Blocks main [data-product]: {}"],
+    "Блоков main [data-product]: 0": ["Блоків main [data-product]: 0", "Blocks main [data-product]: 0"],
+    "Не удалось установить минимальное количество товара": ["Не вдалося визначити мінімальну кількість товару", "The minimum quantity could not be determined"],
+    "Блок покупки не готов. Для JS-страницы загрузите снимок.": ["Блок купівлі не готовий. Для JS-сторінки завантажте знімок.", "The purchase block is not ready. For a JS page, load a snapshot."],
+    "Не удалось однозначно разобрать текст публичной цены": ["Не вдалося однозначно розібрати текст публічної ціни", "The text of the public price is ambiguous"],
+    "Цена в тексте карточки расходится с data-value": ["Ціна в тексті картки не збігається з data-value", "The price in the text differs from data-value"],
+    "Конфликт валют на странице: {} и {}": ["Конфлікт валют на сторінці: {} і {}", "Conflicting currencies on the page: {} and {}"],
+    "Статус заказа противоречит тексту или доступности кнопки": ["Статус замовлення суперечить тексту або доступності кнопки", "The order state contradicts the text or the button"],
+    "Найдено несколько активных цен": ["Знайдено кілька активних цін", "Several active prices found"],
+    "превышена глубина JSON-LD": ["перевищено глибину JSON-LD", "JSON-LD is nested too deeply"],
+    "неверный ключ JSON-LD": ["неправильний ключ JSON-LD", "invalid JSON-LD key"],
+    "повторное поле JSON-LD": ["повторне поле JSON-LD", "repeated JSON-LD field"],
+    "Некорректный блок JSON-LD или повторяющиеся поля": ["Некоректний блок JSON-LD або повторювані поля", "Invalid JSON-LD block or repeated fields"],
+    "Есть лишние данные после блока JSON-LD": ["Є зайві дані після блоку JSON-LD", "There is extra data after the JSON-LD block"],
+    "Несколько определений одного @id в JSON-LD": ["Кілька визначень одного @id у JSON-LD", "Several definitions of one @id in JSON-LD"],
+    "Связанных Offer для SKU {}: {}": ["Пов’язаних Offer для SKU {}: {}", "Linked Offers for SKU {}: {}"],
+    "Поля price и priceCurrency в Offer указывают разные валюты": ["Поля price і priceCurrency в Offer вказують різні валюти", "price and priceCurrency in the Offer name different currencies"],
+    "У Offer нет однозначной цены": ["Offer не має однозначної ціни", "The Offer has no clear price"],
+    "Пропущен некорректный блок JSON-LD или блок с повторяющимися полями": ["Пропущено некоректний блок JSON-LD або блок із повторюваними полями", "An invalid JSON-LD block or a block with repeated fields was skipped"],
+    "Товар не найден: на странице нет Product в JSON-LD, microdata и шаблоне main [data-product]": ["Товар не знайдено: на сторінці немає Product у JSON-LD, microdata й шаблоні main [data-product]", "No product found: the page has no Product in JSON-LD, microdata or the main [data-product] template"],
+    "Товар не найден: на странице нет Product в JSON-LD, microdata и шаблоне main [data-product]. {}": ["Товар не знайдено: на сторінці немає Product у JSON-LD, microdata й шаблоні main [data-product]. {}", "No product found: the page has no Product in JSON-LD, microdata or the main [data-product] template. {}"],
+    "Слишком много повторных ссылок в разметке товара": ["Забагато повторних посилань у розмітці товару", "Too many repeated references in the product markup"],
+    "Не удалось выбрать один вариант. Вариантов на странице: {}": ["Не вдалося вибрати один варіант. Варіантів на сторінці: {}", "One variant could not be selected. Variants on the page: {}"],
+    "В разметке только общая цена товара": ["У розмітці лише загальна ціна товару", "The markup has only one price for the whole product"],
+    "В разметке только общая цена товара: {}": ["У розмітці лише загальна ціна товару: {}", "The markup has only one price for the whole product: {}"],
+    "Товар без предложения пропущен, а оставшаяся карточка ведёт на другую страницу": ["Товар без пропозиції пропущено, а картка, що лишилася, веде на іншу сторінку", "The product without an offer was skipped, and the remaining card leads to another page"],
+    "Магазин загружает варианты скриптом, в HTML их нет": ["Магазин завантажує варіанти скриптом, у HTML їх немає", "The store loads the variants with a script, they are not in the HTML"],
+    "Несколько валют в JSON-LD": ["Кілька валют у JSON-LD", "Several currencies in JSON-LD"],
+    "У варианта несколько разных SKU": ["Варіант має кілька різних SKU", "The variant has several different SKUs"],
+    "У варианта несколько разных GTIN": ["Варіант має кілька різних GTIN", "The variant has several different GTINs"],
+    "Разные статусы наличия у одного варианта": ["Різна наявність в одного варіанта", "One variant has different availability values"],
+    "Не удалось найти цену по ссылке priceSpecification": ["Не вдалося знайти ціну за посиланням priceSpecification", "The price behind priceSpecification was not found"],
+    "Разные действующие цены: {}": ["Різні чинні ціни: {}", "Different current prices: {}"],
+    "Не удалось разобрать цену в разметке": ["Не вдалося розібрати ціну в розмітці", "The price in the markup could not be read"],
+    "Разные валюты у одного варианта": ["Різні валюти в одного варіанта", "One variant has different currencies"],
+    "Не удалось прочитать варианты WooCommerce Blocks": ["Не вдалося прочитати варіанти WooCommerce Blocks", "The WooCommerce Blocks variants could not be read"],
+    "Не удалось определить цену и валюту варианта WooCommerce Blocks": ["Не вдалося визначити ціну й валюту варіанта WooCommerce Blocks", "The price and currency of the WooCommerce Blocks variant are unclear"],
+    "требуется разрешённый HTTPS-домен": ["потрібен дозволений HTTPS-домен", "an allowed HTTPS domain is required"],
+    "обход домена остановлен после ответа 429 или 503": ["обхід домену зупинено після відповіді 429 або 503", "the crawl of this domain stopped after a 429 or 503 response"],
+    "некорректный URL": ["некоректний URL", "invalid URL"],
+    "запрос отклонён, ошибка TLS, DNS или тайм-аут": ["запит відхилено, помилка TLS, DNS або тайм-аут", "the request was refused, or a TLS, DNS or timeout error"],
+    "ошибка чтения или превышен лимит ответа": ["помилка читання або перевищено ліміт відповіді", "reading error, or the response is over the limit"],
+    "нет доступа к robots.txt": ["немає доступу до robots.txt", "robots.txt is not available"],
+    "ошибка robots.txt": ["помилка robots.txt", "robots.txt error"],
+    "пауза robots.txt превышает лимит": ["пауза в robots.txt перевищує ліміт", "the crawl delay in robots.txt is over the limit"],
+    "домен вне списка или не HTTPS": ["домену немає в списку або це не HTTPS", "the domain is not on the list or not HTTPS"],
+    "путь запрещён в robots.txt": ["шлях заборонено в robots.txt", "the path is disallowed in robots.txt"],
+    "пустой Location": ["порожній Location", "empty Location"],
+    "слишком много переходов": ["забагато переходів", "too many redirects"],
+    "Ожидался HTML": ["Очікувався HTML", "HTML was expected"],
+    "Неподдерживаемый формат, размер или ответ вместо фото": ["Непідтримуваний формат, розмір або інша відповідь замість фото", "Unsupported format or size, or a different response instead of an image"],
+    "размер файла превышает 32 МиБ": ["розмір файлу перевищує 32 МіБ", "the file is larger than 32 MiB"],
+    "проверьте кодировку (UTF-8 или Windows-1251)": ["перевірте кодування (UTF-8 або Windows-1251)", "check the encoding (UTF-8 or Windows-1251)"],
+    "пустой файл": ["порожній файл", "the file is empty"],
+    "формат не поддерживается": ["формат не підтримується", "this format is not supported"],
+    "файл не содержит предложений": ["файл не містить пропозицій", "the file has no offers"],
+    "не найдены ID предложений. Укажите колонку id": ["не знайдено ID пропозицій. Укажіть колонку id", "no offer IDs found. Choose the id column"],
+    "неподдерживаемый разделитель": ["непідтримуваний роздільник", "unsupported delimiter"],
+    "ошибка заголовка или больше 128 колонок": ["помилка заголовка або понад 128 колонок", "header error, or more than 128 columns"],
+    "пустое, длинное или повторное имя колонки {}": ["порожня, задовга або повторна назва колонки {}", "empty, too long or repeated name of column {}"],
+    "CSV, запись {}: {}": ["CSV, запис {}: {}", "CSV, record {}: {}"],
+    "в заголовке XML указана кодировка {}, а файл прочитан как {}": ["у заголовку XML вказано кодування {}, а файл прочитано як {}", "the XML header names the encoding {}, but the file was read as {}"],
+    "разбор XML: {}": ["розбір XML: {}", "XML parsing: {}"],
+    "недопустимая директива XML": ["неприпустима директива XML", "this XML directive is not allowed"],
+    "превышено ограничение глубины или атрибутов XML": ["перевищено обмеження глибини або атрибутів XML", "too many nested elements or attributes in the XML"],
+    "DOCTYPE не совпадает с корневым элементом XML": ["DOCTYPE не збігається з кореневим елементом XML", "DOCTYPE does not match the root element of the XML"],
+    "ожидается RSS, yml_catalog или XML для Hotline": ["очікується RSS, yml_catalog або XML для Hotline", "RSS, yml_catalog or Hotline XML is expected"],
+    "запись {}: повторяется атрибут XML {}": ["запис {}: повторюється атрибут XML {}", "record {}: the XML attribute {} is repeated"],
+    "посторонний текст вне корня XML": ["сторонній текст поза коренем XML", "text outside the root of the XML"],
+    "слишком много полей XML": ["забагато полів XML", "too many XML fields"],
+    "лимит {} записей": ["ліміт {} записів", "limit of {} records"],
+    "слишком длинное поле в записи {}": ["задовге поле в записі {}", "a field is too long in record {}"],
+    "запись {}: поля совпадают без учёта регистра ({})": ["запис {}: поля збігаються без урахування регістру ({})", "record {}: field names differ only in letter case ({})"],
+    "выберите кодировку UTF-8 или Windows-1251": ["виберіть кодування UTF-8 або Windows-1251", "choose the encoding UTF-8 or Windows-1251"],
+    "проверьте название, рынок, язык и валюту": ["перевірте назву, ринок, мову й валюту", "check the name, the market, the language and the currency"],
+    "неверный режим импорта": ["неправильний режим імпорту", "wrong import mode"],
+    "для обхода задайте разрешённые домены и лимит от 1 до 5000": ["для обходу задайте дозволені домени й ліміт від 1 до 5000", "set the allowed domains and a limit from 1 to 5000 for the crawl"],
+    "укажите время с часовым поясом в формате RFC3339": ["укажіть час із часовим поясом у форматі RFC3339", "give the time with a time zone in RFC3339"],
+    "ожидается JSON в кодировке UTF-8": ["очікується JSON у кодуванні UTF-8", "JSON in UTF-8 is expected"],
+    "ожидается JSON-объект со снимками по ID, см. пример pages.json": ["очікується JSON-об’єкт зі знімками за ID, див. приклад pages.json", "a JSON object with snapshots by ID is expected, see the sample pages.json"],
+    "некорректный ID снимка": ["некоректний ID знімка", "invalid snapshot ID"],
+    "в файле снимков повторяется ID {}": ["у файлі знімків повторюється ID {}", "the snapshot file repeats the ID {}"],
+    "ожидается объект для {}": ["очікується об’єкт для {}", "an object is expected for {}"],
+    "снимок {}: повторяется поле {}": ["знімок {}: повторюється поле {}", "snapshot {}: the field {} is repeated"],
+    "снимок {}: поле source определяет только проверка сайта": ["знімок {}: поле source визначає лише перевірка сайту", "snapshot {}: only a live site check sets the field source"],
+    "снимок {}: {}": ["знімок {}: {}", "snapshot {}: {}"],
+    "снимок {}: проверьте HTTP-статус, минимальное количество и сумму в сотых долях": ["знімок {}: перевірте HTTP-статус, мінімальну кількість і суму в сотих частках", "snapshot {}: check the HTTP status, the minimum quantity and the amount in hundredths"],
+    "ошибка observed_at для {}": ["помилка observed_at для {}", "observed_at error for {}"],
+    "[некорректный URL]": ["[некоректний URL]", "[invalid URL]"],
+    "[скрыто]": ["[приховано]", "[hidden]"],
+    "Сервер был остановлен. Можно запустить проверку повторно.": ["Сервер було зупинено. Можна запустити перевірку ще раз.", "The server was stopped. You can run the check again."],
+    "Снимок не найден": ["Знімок не знайдено", "The snapshot was not found"],
+    "Предыдущий сопоставимый отчёт не удалось прочитать. Проверка выполнена без сравнения с историей.": ["Попередній порівнянний звіт не вдалося прочитати. Перевірку виконано без порівняння з історією.", "The previous comparable report could not be read. The check ran without a comparison with the history."],
+    "Не удалось сохранить отчёт": ["Не вдалося зберегти звіт", "The report could not be saved"],
+    "Ошибка истории": ["Помилка історії", "History error"],
+    "Только локальный доступ": ["Лише локальний доступ", "Local access only"],
+    "выберите файл {}": ["виберіть файл {}", "choose the file {}"],
+    "ошибка загрузки или файл больше 32 МиБ": ["помилка завантаження або файл більший за 32 МіБ", "upload error, or the file is larger than 32 MiB"],
+    "Ошибка загрузки или превышен лимит": ["Помилка завантаження або перевищено ліміт", "Upload error, or the limit is exceeded"],
+    "Неверный профиль": ["Неправильний профіль", "Wrong profile"],
+    "Снимок не записан": ["Знімок не записано", "The snapshot was not saved"],
+    "Ошибка JSON": ["Помилка JSON", "JSON error"],
+    "Этот ключ уже использован с другими параметрами": ["Цей ключ уже використано з іншими параметрами", "This key was already used with other parameters"],
+    "Ошибка чтения ключа": ["Помилка читання ключа", "The key could not be read"],
+    "Очередь заполнена": ["Чергу заповнено", "The queue is full"],
+    "Запуск не найден": ["Запуск не знайдено", "The run was not found"],
+    "Ошибка записи": ["Помилка запису", "The data could not be saved"],
+    "Не удалось записать запуск": ["Не вдалося записати запуск", "The run could not be saved"],
+    "Не удалось прочитать запуск": ["Не вдалося прочитати запуск", "The run could not be read"],
+    "Проверка остановлена до запуска": ["Перевірку зупинено до запуску", "The check was stopped before it started"],
+    "Не удалось записать отмену": ["Не вдалося записати скасування", "The cancellation could not be saved"],
+    "Отчёт не найден": ["Звіт не знайдено", "The report was not found"],
+    "Не удалось прочитать отчёт. Проверьте целостность данных.": ["Не вдалося прочитати звіт. Перевірте цілісність даних.", "The report could not be read. Check the integrity of the data."],
+    "Недопустимый формат": ["Неприпустимий формат", "This format is not allowed"],
+    "Выберите более ранний сопоставимый запуск со статусом completed или partial": ["Виберіть раніший порівнянний запуск зі статусом completed або partial", "Choose an earlier comparable run with the status completed or partial"],
+    "Нет раздела": ["Немає розділу", "No such section"],
+    "неверный идентификатор": ["неправильний ідентифікатор", "wrong identifier"]
+  },
+  "demo": {
+    "Улун · 250 г": ["Улун · 250 г", "Oolong · 250 g"],
+    "Улун сливочный · 250 г": ["Улун вершковий · 250 г", "Milk oolong · 250 g"],
+    "Улун · 100 г": ["Улун · 100 г", "Oolong · 100 g"],
+    "Улун · 500 г": ["Улун · 500 г", "Oolong · 500 g"],
+    "Сенча · 100 г": ["Сенча · 100 г", "Sencha · 100 g"],
+    "Матча · 50 г": ["Матча · 50 г", "Matcha · 50 g"],
+    "Пуэр · 200 г": ["Пуер · 200 г", "Pu-erh · 200 g"],
+    "Ассам · 100 г": ["Ассам · 100 г", "Assam · 100 g"],
+    "Дарджилинг · 100 г": ["Дарджилінг · 100 г", "Darjeeling · 100 g"],
+    "Эрл Грей · 100 г": ["Ерл Грей · 100 г", "Earl Grey · 100 g"],
+    "Жасмин · 100 г": ["Жасмин · 100 г", "Jasmine · 100 g"],
+    "Белый чай · 50 г": ["Білий чай · 50 г", "White tea · 50 g"],
+    "Ройбуш · 100 г": ["Ройбуш · 100 г", "Rooibos · 100 g"],
+    "Да Хун Пао · 100 г": ["Да Хун Пао · 100 г", "Da Hong Pao · 100 g"],
+    "Чабрец · 50 г": ["Чебрець · 50 г", "Thyme · 50 g"],
+    "Мята · 50 г": ["М’ята · 50 г", "Mint · 50 g"],
+    "Габа · 50 г": ["Габа · 50 г", "GABA tea · 50 g"],
+    "Габа · подарочная упаковка": ["Габа · подарункова упаковка", "GABA tea · gift box"],
+    "Улуны": ["Улуни", "Oolongs"],
+    "Чай": ["Чай", "Tea"],
+    "Перенаправление убрало параметр sku. Активна фасовка 100 г.": ["Перенаправлення прибрало параметр sku. Активне фасування 100 г.", "The redirect dropped the sku parameter. The 100 g pack is active."]
+  }
+};
+</script>
+<script>window.REPORT={"run_id":"demo-12","snapshot_id":"demo-feed","created":"2026-12-10T10:00:00Z","started":"2026-12-10T10:00:00Z","version":"1.7.0","config":{"source":"Tea Atelier","market":"UA","locale":"uk-UA","currency":"UAH","channel":"Google","kind":"full","mode":"pages","format":"csv","encoding":"utf-8","decimal":".","delimiter":",","limit":50,"images":false,"at":"2026-12-10T10:00:00Z","id_as_sku":false},"status":"completed","summary":{"total":18,"clean":2,"failed":10,"failed_ids":9,"review":3,"unknown":3,"issues":16,"compared":10,"stock":11,"pages":14,"matched":11,"price_diff":1,"stock_diff":1,"gone":1},"demo":true,"done":18,"results":[{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":1,"id":"T250","sku":"T250","title":"Улун · 250 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T250","image":"https://tea.example/img/T250.jpg","gtin":"0482000100001","brand":"Tea Atelier","mpn":"MPN-0","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100001","id":"T250","image_link":"https://tea.example/img/T250.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T250","mpn":"MPN-0","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250","title":"Улун · 250 г"}},"page":{"status":200,"chain":["https://tea.example/oolong?sku=T250","https://tea.example/oolong"],"url":"https://tea.example/oolong","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"out_of_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200,"note":"Перенаправление убрало параметр sku. Активна фасовка 100 г."},"variant":"wrong","effective_minor":32900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"FAIL"},"findings":[{"rule":"VARIANT_WRONG","outcome":"FAIL","priority":"P1","title":"Открыт другой вариант","owner":"Витрина","expected":"T250","actual":"T100","action":"Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":2,"id":"T250C","sku":"T250C","title":"Улун сливочный · 250 г","category":"Улуны","link":"https://tea.example/tea/t250c?sku=T250C","image":"https://tea.example/img/T250C.jpg","gtin":"0482000100018","brand":"Tea Atelier","mpn":"MPN-1","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100018","id":"T250C","image_link":"https://tea.example/img/T250C.jpg","item_group_id":"","link":"https://tea.example/tea/t250c?sku=T250C","mpn":"MPN-1","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250C","title":"Улун сливочный · 250 г"}},"page":{"status":200,"url":"https://tea.example/tea/t250c?sku=T250C","market":"UA","locale":"uk-UA","sku":"T250C","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":32900,"price_state":"FAIL","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"FAIL","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"PRICE_DIFF","outcome":"FAIL","priority":"P1","title":"Цена отличается","owner":"Ценообразование","expected":"329,00 UAH","actual":"349,00 UAH","action":"Сверьте прайс, срок акции, кеш витрины и время экспорта. Повторите проверку того же варианта.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":3,"id":"T100","sku":"T100","title":"Улун · 100 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T100","image":"https://tea.example/img/T100.jpg","gtin":"0482000100025","brand":"Tea Atelier","mpn":"MPN-2","price_minor":14900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100025","id":"T100","image_link":"https://tea.example/img/T100.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T100","mpn":"MPN-2","price_minor":"14900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T100","title":"Улун · 100 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T100","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"in_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":14900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":4,"id":"T500","sku":"T500","title":"Улун · 500 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T500","image":"https://tea.example/img/T500.jpg","gtin":"0482000100032","brand":"Tea Atelier","mpn":"MPN-3","price_minor":59900,"sale_minor":48900,"sale_interval":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100032","id":"T500","image_link":"https://tea.example/img/T500.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T500","mpn":"MPN-3","price_minor":"59900","product_type":"Улуны","sale_minor":"48900","sale_price_effective_date":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","sku":"T500","title":"Улун · 500 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T500","market":"UA","locale":"uk-UA","sku":"T500","price_minor":48900,"currency":"UAH","availability":"in_stock","schema_price_minor":48900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":48900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":5,"id":"T600","sku":"T600","title":"Сенча · 100 г","category":"Чай","link":"https://tea.example/tea/t600?sku=T600","image":"https://tea.example/img/T600.jpg","gtin":"0482000100049","brand":"Tea Atelier","mpn":"MPN-4","price_minor":21000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100049","id":"T600","image_link":"https://tea.example/img/T600.jpg","item_group_id":"","link":"https://tea.example/tea/t600?sku=T600","mpn":"MPN-4","price_minor":"21000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T600","title":"Сенча · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/t600?sku=T600","market":"UA","locale":"uk-UA","sku":"T600","price_minor":21000,"currency":"UAH","availability":"out_of_stock","schema_price_minor":21000,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":21000,"price_state":"PASS","stock_state":"FAIL","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"FAIL","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"STOCK_DIFF","outcome":"FAIL","priority":"P1","title":"Наличие отличается","owner":"Склад","expected":"in_stock","actual":"out_of_stock","action":"Сверьте остаток и возможность заказа выбранного варианта с доставкой в этот регион.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":6,"id":"T700","sku":"T700","title":"Матча · 50 г","category":"Чай","link":"https://tea.example/tea/t700?sku=T700","image":"https://tea.example/img/T700.jpg","gtin":"0482000100056","brand":"Tea Atelier","mpn":"MPN-5","price_minor":45000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100056","id":"T700","image_link":"https://tea.example/img/T700.jpg","item_group_id":"","link":"https://tea.example/tea/t700?sku=T700","mpn":"MPN-5","price_minor":"45000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T700","title":"Матча · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/t700?sku=T700","market":"UA","locale":"uk-UA","sku":"T700","price_minor":45000,"currency":"PLN","availability":"in_stock","schema_price_minor":45000,"schema_currency":"PLN","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":45000,"price_state":"SKIPPED","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"FAIL","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"CURRENCY_DIFF","outcome":"FAIL","priority":"P1","title":"Валюта отличается","owner":"Интеграция","expected":"UAH","actual":"Фид UAH · сайт PLN","action":"Проверьте целевую валюту, регион и правила конвертации. Суммы не сопоставлялись.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":7,"id":"T800","sku":"T800","title":"Пуэр · 200 г","category":"Чай","link":"https://tea.example/tea/t800?sku=T800","image":"https://tea.example/img/T800.jpg","gtin":"0482000100063","brand":"Tea Atelier","mpn":"MPN-6","price_minor":80000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100063","id":"T800","image_link":"https://tea.example/img/T800.jpg","item_group_id":"","link":"https://tea.example/tea/t800?sku=T800","mpn":"MPN-6","price_minor":"80000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T800","title":"Пуэр · 200 г"}},"page":{"status":404,"url":"https://tea.example/tea/t800?sku=T800"},"variant":"skipped","effective_minor":80000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"FAIL","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_GONE","outcome":"FAIL","priority":"P1","title":"Страница удалена","owner":"Витрина","expected":"HTTP 200","actual":"HTTP 404","action":"Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":8,"id":"T900","sku":"T900","title":"Ассам · 100 г","category":"Чай","link":"https://tea.example/tea/t900?sku=T900","image":"https://tea.example/img/T900.jpg","gtin":"0482000100070","brand":"Tea Atelier","mpn":"MPN-7","price_minor":33000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100070","id":"T900","image_link":"https://tea.example/img/T900.jpg","item_group_id":"","link":"https://tea.example/tea/t900?sku=T900","mpn":"MPN-7","price_minor":"33000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T900","title":"Ассам · 100 г"}},"page":{"status":403,"url":"https://tea.example/tea/t900?sku=T900"},"variant":"skipped","effective_minor":33000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"HTTP 403","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":9,"id":"M500","sku":"M500","title":"Дарджилинг · 100 г","category":"Чай","link":"https://tea.example/tea/m500?sku=M500","image":"https://tea.example/img/M500.jpg","gtin":"0482000100087","brand":"Tea Atelier","mpn":"MPN-8","price_minor":26900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100087","id":"M500","image_link":"https://tea.example/img/M500.jpg","item_group_id":"","link":"https://tea.example/tea/m500?sku=M500","mpn":"MPN-8","price_minor":"26900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M500","title":"Дарджилинг · 100 г"}},"page":{"status":0},"variant":"skipped","effective_minor":26900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"Нет снимка","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":10,"id":"M100","sku":"M100","title":"Эрл Грей · 100 г","category":"Чай","link":"https://tea.example/tea/m100?sku=M100","image":"https://tea.example/img/M100.jpg","gtin":"12345678","brand":"Tea Atelier","mpn":"MPN-9","price_minor":22000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"12345678","id":"M100","image_link":"https://tea.example/img/M100.jpg","item_group_id":"","link":"https://tea.example/tea/m100?sku=M100","mpn":"MPN-9","price_minor":"22000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M100","title":"Эрл Грей · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m100?sku=M100","market":"UA","locale":"uk-UA","sku":"M100","price_minor":22000,"currency":"UAH","availability":"in_stock","schema_price_minor":22000,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":22000,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"FAIL","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_INVALID","outcome":"FAIL","priority":"P2","title":"Некорректный GTIN","owner":"Каталог","expected":"GTIN с контрольной цифрой","actual":"12345678","action":"Проверьте длину, ведущие нули и контрольную цифру по данным производителя.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":11,"id":"M600","sku":"M600","title":"Жасмин · 100 г","category":"Чай","link":"https://tea.example/tea/m600?sku=M600","image":"https://tea.example/img/M600.jpg","gtin":"","brand":"Tea Atelier","mpn":"MPN-10","price_minor":17500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"","id":"M600","image_link":"https://tea.example/img/M600.jpg","item_group_id":"","link":"https://tea.example/tea/m600?sku=M600","mpn":"MPN-10","price_minor":"17500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M600","title":"Жасмин · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m600?sku=M600","market":"UA","locale":"uk-UA","sku":"M600","price_minor":17500,"currency":"UAH","availability":"in_stock","schema_price_minor":17500,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":17500,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_REVIEW":"REVIEW","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_REVIEW","outcome":"REVIEW","priority":"P3","title":"Не указан GTIN","owner":"Каталог","expected":"GTIN упаковки","actual":"Не указан","action":"Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":12,"id":"M200","sku":"M200","title":"Белый чай · 50 г","category":"Чай","link":"https://tea.example/tea/m200?sku=M200","image":"https://tea.example/img/M200.jpg","gtin":"0482000100117","brand":"Tea Atelier","mpn":"MPN-11","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100117","id":"M200","image_link":"https://tea.example/img/M200.jpg","item_group_id":"","link":"https://tea.example/tea/m200?sku=M200","mpn":"MPN-11","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M200","title":"Белый чай · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m200?sku=M200","market":"UA","locale":"uk-UA","sku":"M200","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":404},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"FAIL","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"IMAGE_GONE","outcome":"FAIL","priority":"P2","title":"Изображение удалено","owner":"Контент","expected":"https://tea.example/img/M200.jpg","actual":"HTTP 404","action":"Обновите URL основного фото и проверьте повторно.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":13,"id":"M300","sku":"M300","title":"Ройбуш · 100 г","category":"Чай","link":"https://tea.example/tea/m300?sku=M300","image":"https://tea.example/img/M300.jpg","gtin":"0482000100124","brand":"Tea Atelier","mpn":"MPN-12","price_minor":28900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100124","id":"M300","image_link":"https://tea.example/img/M300.jpg","item_group_id":"","link":"https://tea.example/tea/m300?sku=M300","mpn":"MPN-12","price_minor":"28900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M300","title":"Ройбуш · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m300?sku=M300","market":"UA","locale":"uk-UA","sku":"M300","price_minor":28900,"currency":"UAH","availability":"in_stock","schema_price_minor":24900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":28900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"FAIL","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SCHEMA_PRICE_DIFF","outcome":"FAIL","priority":"P2","title":"Цена в JSON-LD отличается","owner":"SEO","expected":"289,00 UAH","actual":"249,00 UAH","action":"Синхронизируйте публичную цену и разметку Offer для активного SKU.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":14,"id":"M400","sku":"M400","title":"Да Хун Пао · 100 г","category":"Чай","link":"https://tea.example/tea/m400?sku=M400","image":"https://tea.example/img/M400.jpg","gtin":"0482000100131","brand":"Tea Atelier","mpn":"MPN-13","price_minor":39900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100131","id":"M400","image_link":"https://tea.example/img/M400.jpg","item_group_id":"","link":"https://tea.example/tea/m400?sku=M400","mpn":"MPN-13","price_minor":"39900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M400","title":"Да Хун Пао · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m400?sku=M400","market":"UA","locale":"uk-UA","candidates":["M400","M401"],"price_minor":39900,"currency":"UAH","availability":"in_stock","schema_price_minor":39900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"ambiguous","effective_minor":39900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"UNKNOWN"},"findings":[{"rule":"VARIANT_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Вариант не определён","owner":"Витрина","expected":"M400","actual":"Противоречивые ключи: M400, M401","action":"Проверьте активный вариант в основном блоке покупки и готовность шаблона.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":15,"id":"DUP","sku":"DUP","title":"Чабрец · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100148","brand":"Tea Atelier","mpn":"MPN-14","price_minor":8500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100148","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-14","price_minor":"8500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Чабрец · 50 г"}},"variant":"skipped","effective_minor":8500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":16,"id":"DUP","sku":"DUP","title":"Мята · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100155","brand":"Tea Atelier","mpn":"MPN-15","price_minor":9500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100155","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-15","price_minor":"9500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Мята · 50 г"}},"variant":"skipped","effective_minor":9500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":17,"id":"M700","sku":"GABA50","title":"Габа · 50 г","category":"Чай","link":"https://tea.example/tea/m700?sku=GABA50","image":"https://tea.example/img/M700.jpg","gtin":"0482000100162","brand":"Tea Atelier","mpn":"MPN-16","price_minor":29900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100162","id":"M700","image_link":"https://tea.example/img/M700.jpg","item_group_id":"","link":"https://tea.example/tea/m700?sku=GABA50","mpn":"MPN-16","price_minor":"29900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m700?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":29900,"currency":"UAH","availability":"in_stock","schema_price_minor":29900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":29900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":18,"id":"M701","sku":"GABA50","title":"Габа · подарочная упаковка","category":"Чай","link":"https://tea.example/tea/m701?sku=GABA50","image":"https://tea.example/img/M701.jpg","gtin":"0482000100179","brand":"Tea Atelier","mpn":"MPN-17","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100179","id":"M701","image_link":"https://tea.example/img/M701.jpg","item_group_id":"","link":"https://tea.example/tea/m701?sku=GABA50","mpn":"MPN-17","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · подарочная упаковка"}},"page":{"status":200,"url":"https://tea.example/tea/m701?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]}],"events":[{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"},{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"}],"open":[{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"}]};
 "use strict";
 const $ = (s) => document.querySelector(s),
   root = $("#root"),
@@ -2360,6 +2875,95 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
+// The code holds Russian texts, lang.js has the Ukrainian and the English ones. Messages of the checks also
+// arrive in Russian, so one saved report opens in any language.
+const TEXTS = window.TEXTS,
+  LANGUAGES = {
+    uk: ["UA", "Українська", "uk-UA"],
+    en: ["EN", "English", "en-GB"],
+    ru: ["RU", "Русский", "ru-RU"],
+  },
+  LANGUAGE_KEY = "feed-auditor-language";
+const isDemo = offline && window.REPORT.demo,
+  languages = isDemo ? ["uk", "en"] : ["uk", "en", "ru"];
+let lang = firstLanguage();
+function firstLanguage() {
+  const known = (v) => (languages.includes(v) ? v : "");
+  const asked = known(new URLSearchParams(location.search).get("lang"));
+  // A report from somebody opens in the language that its author chose.
+  if (offline && !isDemo) return asked || known(document.documentElement.lang) || "uk";
+  let saved = "";
+  try {
+    saved = known(localStorage.getItem(LANGUAGE_KEY));
+  } catch {}
+  const wanted = navigator.languages.map((v) => v.slice(0, 2)).map((v) => (isDemo && v === "ru" ? "uk" : v));
+  return asked || saved || wanted.find(known) || "en";
+}
+function speak(code) {
+  lang = code;
+  try {
+    localStorage.setItem(LANGUAGE_KEY, code);
+  } catch {}
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", code);
+    history.replaceState(null, "", url);
+  } catch {}
+  if (!r) return;
+  render();
+  $('[data-act="speak-' + code + '"]').focus();
+}
+const own = (row) => row?.[lang === "en" ? 1 : 0];
+const fill = (text, values) => text.replace(/\{\}/g, () => values.shift());
+// A text of the interface.
+const t = (text, ...values) => fill((lang !== "ru" && own(TEXTS.interface[text])) || text, values);
+const messages = new Map(Object.entries(TEXTS.messages));
+const patterns = [...messages]
+  .filter(([text]) => text.includes("{}"))
+  .sort(([a], [b]) => b.length - a.length)
+  .map(([text, row]) => [
+    new RegExp(
+      "^" +
+        text
+          .split("{}")
+          .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("(.+)") +
+        "$",
+      "s",
+    ),
+    row,
+  ]);
+// A message of a check, an amount of money or plain data, which stays as it is.
+function said(text) {
+  if (!text || lang === "ru") return text;
+  if (/^\d+,\d\d [A-Z]{3}( и \d+,\d\d [A-Z]{3})*$/.test(text))
+    return text
+      .split(" и ")
+      .map((v) => (lang === "en" ? v.replace(",", ".") : v))
+      .join(lang === "en" ? " and " : " і ");
+  if (!/[а-яё]/i.test(text)) return text;
+  if (messages.has(text)) return own(messages.get(text));
+  for (const [pattern, row] of patterns) {
+    const found = pattern.exec(text);
+    if (found) return fill(own(row), found.slice(1).map(said));
+  }
+  return text;
+}
+// The demo shop has names in every language.
+const named = (text) =>
+  (r?.demo && lang !== "ru" && Object.hasOwn(TEXTS.demo, text) && own(TEXTS.demo[text])) || text;
+const noted = (text) => (named(text) === text ? said(text) : named(text));
+const languagePicker = () =>
+  '<div class="languages" role="group" aria-label="' +
+  t("Язык интерфейса") +
+  '">' +
+  languages
+    .map(
+      (code) =>
+        `<button data-act="speak-${code}" lang="${code}" title="${LANGUAGES[code][1]}" aria-pressed="${code === lang}">${LANGUAGES[code][0]}</button>`,
+    )
+    .join("") +
+  "</div>";
 const paths = {
   overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   issues: "M12 3 2 20h20L12 3Z M12 9v4m0 3v.3",
@@ -2429,23 +3033,24 @@ const labels = {
   preorder: "Предзаказ",
   backorder: "Под заказ",
 };
-const label = (x) => (Object.hasOwn(labels, x) ? labels[x] : x);
+const label = (x) => (Object.hasOwn(labels, x) ? t(labels[x]) : x);
 const badge = (x, v) => '<span class="badge ' + esc(x) + '">' + esc(v || label(x)) + "</span>";
 const act = (a, text, i, cl = "") =>
   '<button type="button" data-act="' + a + '" class="' + cl + '">' + (i ? icon(i) : "") + text + "</button>";
-const fmt = (n) => Number(n).toLocaleString("ru-RU"),
+const locale = () => LANGUAGES[lang][2];
+const fmt = (n) => Number(n).toLocaleString(locale()),
   pct = (n, d) =>
-    d ? ((n / d) * 100).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%" : "нет данных";
+    d ? ((n / d) * 100).toLocaleString(locale(), { maximumFractionDigits: 1 }) + "%" : t("нет данных");
 const money = (v, c) =>
   v == null
     ? "—"
-    : (v / 100).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+    : (v / 100).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
       " " +
       (c || "");
 const date = (v) =>
   v
     ? new Date(v)
-        .toLocaleString("ru-RU", {
+        .toLocaleString(locale(), {
           timeZone: "UTC",
           year: "numeric",
           month: "short",
@@ -2453,7 +3058,7 @@ const date = (v) =>
           hour: "2-digit",
           minute: "2-digit",
         })
-        .replace(" г.", "") + " UTC"
+        .replace(/ [гр]\./, "") + " UTC"
     : "—";
 const kv = (obj) =>
   "<dl>" +
@@ -2506,7 +3111,7 @@ async function call(path, body) {
         },
   );
   let v = await res.json();
-  if (!res.ok) throw Error(v.error || "Ошибка запроса");
+  if (!res.ok) throw Error(said(v.error) || t("Ошибка запроса"));
   return v;
 }
 function dialog(title, body, drawer = false) {
@@ -2514,7 +3119,9 @@ function dialog(title, body, drawer = false) {
   modal.innerHTML =
     '<div class="cardhead"><h2>' +
     esc(title) +
-    '</h2><button data-act="close" aria-label="Закрыть">' +
+    '</h2><button data-act="close" aria-label="' +
+    t("Закрыть") +
+    '">' +
     icon("close") +
     '</button></div><div class="inside">' +
     body +
@@ -2556,15 +3163,15 @@ function navLinks() {
     .map(
       ([k, v]) =>
         (k === "overview"
-          ? '<div class="navlabel">Аудит</div>'
+          ? '<div class="navlabel">' + t("Аудит") + "</div>"
           : k === "coverage"
-            ? '<div class="navlabel">Аналитика</div>'
+            ? '<div class="navlabel">' + t("Аналитика") + "</div>"
             : k === "settings"
               ? '<div class="navline"></div>'
               : "") +
         act(
           "tab-" + k,
-          v + (k === "issues" ? "<b>" + fmt(r.summary.issues) + "</b>" : ""),
+          t(v) + (k === "issues" ? "<b>" + fmt(r.summary.issues) + "</b>" : ""),
           k,
           k === tab ? "active" : "",
         ),
@@ -2572,39 +3179,41 @@ function navLinks() {
     .join("");
 }
 function navFooter() {
-  return `<footer>${act("help", "Как читать отчёт", "help", "sidebutton")}
+  return `<footer>${act("help", t("Как читать отчёт"), "help", "sidebutton")}
     <a class="byline" href="${repo}" target="_blank" rel="noreferrer">
     <span class="avatar">IZ</span><span><strong>Igor Zatochniy</strong><small>GitHub · v${esc(r.version)}</small></span>${icon("launch")}</a></footer>`;
 }
 function render() {
   const c = r.config,
     z = r.summary;
-  const title = tab === "overview" ? "Сводка аудита" : tabs[tab];
+  document.documentElement.lang = lang;
+  document.title = t("Feed Auditor · Аудит товарных фидов");
+  const title = t(tab === "overview" ? "Сводка аудита" : tabs[tab]);
   const brand = `<button class="logo" data-act="tab-overview">${logo}Feed Auditor</button>`;
   const project = `<button class="workspace" data-act="tab-settings"><span class="avatar">${icon(r.demo ? "leaf" : "shop")}</span>
  <span class="source"><strong>${esc(c.source)}</strong><small>${esc([c.market, c.locale, c.currency].join(" · "))}</small></span>${icon("right")}</button>`;
-  root.innerHTML = `<aside>${brand}${project}<nav aria-label="Основное меню">${navLinks()}</nav>${navFooter()}</aside>
+  root.innerHTML = `<aside>${brand}${project}<nav aria-label="${t("Основное меню")}">${navLinks()}</nav>${navFooter()}</aside>
  <main>
   <header class="top">
-   <div class="mobilebar">${toolButton("menu", "menu", "Меню")}${brand}</div>
-   <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">Аудиты</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
-   ${r.demo ? badge("demo", "Демо") : ""}
-   <div class="push actions">${r.unavailable ? "" : `<button data-act="search" class="quick" aria-label="Поиск">${icon("search")}<span>Поиск по отчёту</span><kbd>Ctrl K</kbd></button>`}
-   ${toolButton("help", "help", "Справка")}</div>
+   <div class="mobilebar">${toolButton("menu", "menu", t("Меню"))}${brand}</div>
+   <div class="breadcrumb">${icon("layers")}<button data-act="tab-history">${t("Аудиты")}</button>${icon("right")}<strong>${esc(c.source)}</strong></div>
+   ${r.demo ? badge("demo", t("Демо")) : ""}
+   <div class="push actions">${r.unavailable ? "" : `<button data-act="search" class="quick" aria-label="${t("Поиск")}">${icon("search")}<span>${t("Поиск по отчёту")}</span><kbd>Ctrl K</kbd></button>`}
+   ${toolButton("help", "help", t("Справка"))}${languagePicker()}</div>
   </header>
   <div class="container"><div class="heading">
    <div class="titleblock"><div class="row wrap"><h1>${title}</h1>${badge(r.status)}</div>
-    <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${c.kind === "delta" ? "Изменения" : "Полный фид"}</span><i></i><span>${esc(label(c.mode))}</span></div>
+    <div class="meta">${icon("calendar")}<span>${esc(date(r.started))}</span><i></i><span>${esc(c.format.toUpperCase())} · ${t(c.kind === "delta" ? "Изменения" : "Полный фид")}</span><i></i><span>${esc(label(c.mode))}</span></div>
    </div>
-   <div class="actions">${offline ? "" : toolButton("recheck", "refresh", "Перепроверить этот аудит")}
-    ${r.unavailable ? "" : act("export", "Экспорт", "download", offline && !r.demo ? "primary" : "")}
-    ${offline ? (r.demo ? act("about", "О проекте " + icon("launch"), "", "primary") : "") : act("new", "Новый аудит", "plus", "primary")}
+   <div class="actions">${offline ? "" : toolButton("recheck", "refresh", t("Перепроверить этот аудит"))}
+    ${r.unavailable ? "" : act("export", t("Экспорт"), "download", offline && !r.demo ? "primary" : "")}
+    ${offline ? (r.demo ? act("about", t("О проекте") + " " + icon("launch"), "", "primary") : "") : act("new", t("Новый аудит"), "plus", "primary")}
    </div>
   </div>
-  ${r.reason ? '<div class="notice warn">' + esc(r.reason) + "</div>" : ""}
-  ${r.history_warning ? '<div class="notice warn">' + esc(r.history_warning) + "</div>" : ""}
+  ${r.reason ? '<div class="notice warn">' + esc(said(r.reason)) + "</div>" : ""}
+  ${r.history_warning ? '<div class="notice warn">' + esc(said(r.history_warning)) + "</div>" : ""}
   <div id="content"></div>
-  <p class="fine">${r.demo ? "В демо использованы вымышленные товары. " : ""}Статусы Merchant Center не запрашивались.</p></div>
+  <p class="fine">${r.demo ? t("В демо использованы вымышленные товары.") + " " : ""}${t("Статусы Merchant Center не запрашивались.")}</p></div>
  </main>`;
   r.results = r.results || [];
   all = r.results
@@ -2613,8 +3222,12 @@ function render() {
   const el = $("#content");
   if (tab === "overview")
     el.innerHTML = r.unavailable
-      ? '<section class="card panel"><h2>Отчёт недоступен</h2><p class="sub">Откройте предыдущий аудит или запустите проверку заново.</p>' +
-        act("tab-history", "История запусков", "history") +
+      ? '<section class="card panel"><h2>' +
+        t("Отчёт недоступен") +
+        '</h2><p class="sub">' +
+        t("Откройте предыдущий аудит или запустите проверку заново.") +
+        "</p>" +
+        act("tab-history", t("История запусков"), "history") +
         "</section>"
       : overview();
   if (["issues", "offers", "variants"].includes(tab)) {
@@ -2662,12 +3275,12 @@ function filaments() {
 const segmentData = () => {
   const z = r.summary;
   let parts = [
-    ["С ошибками", z.failed, "#F27965", "FAIL"],
-    ["Проверить", z.review, "#F3BA58", "REVIEW"],
-    ["Нет данных", z.unknown, "#94A6C2", "UNKNOWN"],
-    ["Без замечаний", z.clean, "#14AA83", "CLEAN"],
+    [t("С ошибками"), z.failed, "#F27965", "FAIL"],
+    [t("Проверить"), z.review, "#F3BA58", "REVIEW"],
+    [t("Нет данных"), z.unknown, "#94A6C2", "UNKNOWN"],
+    [t("Без замечаний"), z.clean, "#14AA83", "CLEAN"],
   ];
-  if (z.total > r.done) parts.push(["Пропущено", z.total - r.done, "#dae2e7", "NOT_RUN"]);
+  if (z.total > r.done) parts.push([t("Пропущено"), z.total - r.done, "#dae2e7", "NOT_RUN"]);
   return parts;
 };
 function donut() {
@@ -2684,10 +3297,10 @@ function donut() {
       return arc;
     })
     .join("");
-  return `<div class="card panel statuses"><div class="row between"><h2>Статус предложений</h2>${toolButton("help", "info", "Как считаются статусы")}</div>
+  return `<div class="card panel statuses"><div class="row between"><h2>${t("Статус предложений")}</h2>${toolButton("help", "info", t("Как считаются статусы"))}</div>
  <div class="chart"><div class="ring">
  <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">${arcs}</svg>
- <div class="ringtext"><strong>${pct(r.summary.failed, total)}</strong><small>с ошибками</small></div>
+ <div class="ringtext"><strong>${pct(r.summary.failed, total)}</strong><small>${t("С ошибками").toLowerCase()}</small></div>
  </div>
  <div class="legend">${parts
    .map(
@@ -2705,28 +3318,28 @@ function overview() {
   const z = r.summary,
     total = z.total;
   const kpis = [
-    ["Цены сверены", z.compared, "metric-compared", "check"],
-    ["С ошибками", z.failed, "status-FAIL", "issues"],
-    ["Цена отличается", z.price_diff, "metric-prices", "tag"],
+    [t("Цены сверены"), z.compared, "metric-compared", "check"],
+    [t("С ошибками"), z.failed, "status-FAIL", "issues"],
+    [t("Цена отличается"), z.price_diff, "metric-prices", "tag"],
   ];
   const bars = [
-    ["Статус страницы", z.pages],
-    ["Вариант товара", z.matched],
-    ["Цена", z.compared],
-    ["Наличие", z.stock],
+    [t("Статус страницы"), z.pages],
+    [t("Вариант товара"), z.matched],
+    [t("Цена"), z.compared],
+    [t("Наличие"), z.stock],
   ];
   return `<div class="overview-grid">
  <section class="card hero kpis">
   ${filaments()}
-  <button data-act="tab-offers" class="kpi intro"><span class="lead">${icon("offers")} Предложений в фиде</span><span class="big">${fmt(total)}</span></button>
+  <button data-act="tab-offers" class="kpi intro"><span class="lead">${icon("offers")} ${t("Предложений в фиде")}</span><span class="big">${fmt(total)}</span></button>
   <div class="stats">${kpis.map(([name, num, key, i]) => `<button class="kpi" data-act="${key}"><span>${icon(i)}${name}</span><b class="big${num >= 10000 ? " large" : ""}">${fmt(num)}</b></button>`).join("")}</div>
  </section>
  ${donut()}
  </div>
  <div class="lower-grid">
- <section class="card priorities"><div class="cardhead"><h2>Приоритетные проблемы</h2>${act("tab-issues", "Все " + fmt(z.issues) + " " + icon("arrow"), "", "plain")}</div>
+ <section class="card priorities"><div class="cardhead"><h2>${t("Приоритетные проблемы")}</h2>${act("tab-issues", t("Все {}", fmt(z.issues)) + " " + icon("arrow"), "", "plain")}</div>
  ${issueTable(all.slice(0, 5), true)}</section>
- <section class="card panel coverage"><div class="row between"><h2>Охват проверок</h2>${toolButton("tab-coverage", "launch", "Подробное покрытие")}</div>
+ <section class="card panel coverage"><div class="row between"><h2>${t("Охват проверок")}</h2>${toolButton("tab-coverage", "launch", t("Подробное покрытие"))}</div>
  <div class="bars">${bars
    .map(
      ([
@@ -2736,7 +3349,7 @@ function overview() {
  <div class="track"><div style="width:${total ? (n / total) * 100 : 0}%"></div></div></div>`,
    )
    .join("")}</div>
- ${act("tab-coverage", "Подробный отчёт " + icon("arrow"), "", "wide")}
+ ${act("tab-coverage", t("Подробный отчёт") + " " + icon("arrow"), "", "wide")}
  </section></div>`;
 }
 function problemIcon(rule) {
@@ -2749,16 +3362,24 @@ function problemIcon(rule) {
 }
 function issueTable(list, compact = false) {
   if (!list.length)
-    return '<div class="empty">' + icon("check") + "<p>По выбранным условиям замечаний нет.</p></div>";
+    return (
+      '<div class="empty">' + icon("check") + "<p>" + t("По выбранным условиям замечаний нет.") + "</p></div>"
+    );
   return table(
-    ["Проблема", "Предложение", "Приоритет", ...(compact ? [] : ["Ответственный", "Статус"]), ""],
+    [
+      t("Проблема"),
+      t("Предложение"),
+      t("Приоритет"),
+      ...(compact ? [] : [t("Ответственный"), t("Статус")]),
+      "",
+    ],
     list.map(
       ({ x, f }) => `<tr data-row="${x.offer.row}">
  <td><button class="problem" data-row="${x.offer.row}"><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
- <span class="problemText"><b>${esc(f.title)}</b><code>${esc(f.rule)}</code></span></button></td>
- <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(x.offer.title)}</small></td>
+ <span class="problemText"><b>${esc(said(f.title))}</b><code>${esc(f.rule)}</code></span></button></td>
+ <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(named(x.offer.title))}</small></td>
  <td class="prio">${badge(f.priority)}</td>
- ${compact ? "" : `<td>${esc(f.owner)}</td><td>${badge(f.outcome)}</td>`}
+ ${compact ? "" : `<td>${esc(said(f.owner))}</td><td>${badge(f.outcome)}</td>`}
  <td class="to">${icon("right", "chev")}</td></tr>`,
     ),
   );
@@ -2780,8 +3401,8 @@ function openList(next, selection) {
 }
 function searchDialog() {
   dialog(
-    "Поиск по отчёту",
-    `<div class="searchfield">${icon("search")}<input id="find" placeholder="Товар, SKU или правило" aria-label="Поиск по товарам и правилам" autocomplete="off"></div><div id="matches"></div>`,
+    t("Поиск по отчёту"),
+    `<div class="searchfield">${icon("search")}<input id="find" placeholder="${t("Товар, SKU или правило")}" aria-label="${t("Поиск по товарам и правилам")}" autocomplete="off"></div><div id="matches"></div>`,
   );
   const input = $("#find");
   const results = () => {
@@ -2795,22 +3416,22 @@ function searchDialog() {
       const o = x.offer;
       const group = q && o.id.toLowerCase() === q ? ids : q && o.sku.toLowerCase() === q ? skus : other;
       if (group.length >= limit) continue;
-      const f = x.findings.find((f) => (f.title + " " + f.rule).toLowerCase().includes(q));
+      const f = x.findings.find((f) => (said(f.title) + " " + f.rule).toLowerCase().includes(q));
       if (
         group === other &&
         !f &&
-        ![o.title, o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)
+        ![named(o.title), o.id, o.sku, o.brand, o.group].join(" ").toLowerCase().includes(q)
       )
         continue;
       group.push(
-        `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(o.title)}</b><small>${esc(f?.title || o.sku || "Строка " + o.row)}</small></span>${icon("right")}</button>`,
+        `<button class="match" data-row="${o.row}"><span class="picon">${icon(f ? problemIcon(f.rule) : "offers")}</span><span><b>${esc(o.id)} · ${esc(named(o.title))}</b><small>${esc(said(f?.title) || o.sku || t("Строка {}", o.row))}</small></span>${icon("right")}</button>`,
       );
       if (ids.length === limit || (!q && other.length === limit)) break;
     }
     const matches = [...ids, ...skus, ...other].slice(0, limit);
     $("#matches").innerHTML = matches.length
-      ? '<div class="navlabel">' + (q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
-      : '<div class="empty">Совпадений нет</div>';
+      ? '<div class="navlabel">' + t(q ? "Результаты" : "С замечаниями") + "</div>" + matches.join("")
+      : '<div class="empty">' + t("Совпадений нет") + "</div>";
   };
   input.oninput = results;
   input.onkeydown = (e) => {
@@ -2855,8 +3476,8 @@ function pageSource(p) {
   if (p.source === "microdata") return "microdata";
   if (p.source === "woocommerce-blocks") return "WooCommerce Blocks";
   if (p.status !== 200) return "—";
-  if (r.config.mode === "pages") return "Снимок JSON";
-  return p.unready && !p.market ? "—" : "Шаблон";
+  if (r.config.mode === "pages") return t("Снимок JSON");
+  return p.unready && !p.market ? "—" : t("Шаблон");
 }
 function priceSummary(x) {
   const o = x.offer,
@@ -2864,8 +3485,8 @@ function priceSummary(x) {
   if (!p || x.variant !== "exact" || p.price_note || x.effective_minor == null || p.price_minor == null)
     return "";
   const rows = [
-    ["Фид", x.effective_minor, o.currency],
-    [p.source ? pageSource(p) : "На сайте", p.price_minor, p.currency],
+    [t("Фид"), x.effective_minor, o.currency],
+    [p.source ? pageSource(p) : t("На сайте"), p.price_minor, p.currency],
   ];
   if (p.schema_price_minor != null && !p.schema_note)
     rows.push(["JSON-LD", p.schema_price_minor, p.schema_currency]);
@@ -2874,35 +3495,39 @@ function priceSummary(x) {
 
 function listing() {
   let available = [
-    ["brand", "Все бренды", r.results.map((x) => x.offer.brand)],
-    ["category", "Все категории", r.results.map((x) => x.offer.category)],
+    ["brand", t("Все бренды"), r.results.map((x) => x.offer.brand)],
+    ["category", t("Все категории"), r.results.map((x) => x.offer.category)],
   ];
   if (tab === "issues")
     available.unshift(
-      ["rule", "Все правила", all.map((x) => x.f.rule)],
-      ["outcome", "Все статусы", all.map((x) => x.f.outcome)],
-      ["owner", "Все владельцы", all.map((x) => x.f.owner)],
-      ["priority", "Приоритет", all.map((x) => x.f.priority)],
+      ["rule", t("Все правила"), all.map((x) => x.f.rule)],
+      ["outcome", t("Все статусы"), all.map((x) => x.f.outcome)],
+      ["owner", t("Все владельцы"), all.map((x) => x.f.owner)],
+      ["priority", t("Приоритет"), all.map((x) => x.f.priority)],
     );
   else {
-    available.unshift(["variant", "Все варианты", r.results.map((x) => x.variant)]);
-    available.unshift(["rowState", "Все статусы", ["FAIL", "REVIEW", "UNKNOWN", "CLEAN"]]);
-    available.unshift(["price_state", "Проверка цен", ["COMPARED", "PASS", "FAIL", "UNKNOWN", "SKIPPED"]]);
+    available.unshift(["variant", t("Все варианты"), r.results.map((x) => x.variant)]);
+    available.unshift(["rowState", t("Все статусы"), ["FAIL", "REVIEW", "UNKNOWN", "CLEAN"]]);
+    available.unshift(["price_state", t("Проверка цен"), ["COMPARED", "PASS", "FAIL", "UNKNOWN", "SKIPPED"]]);
   }
   return (
     '<div class="card results ' +
     tab +
-    '"><div class="filters"><input aria-label="Поиск" name="q" placeholder="Поиск по ID, SKU, названию…">' +
+    '"><div class="filters"><input aria-label="' +
+    t("Поиск") +
+    '" name="q" placeholder="' +
+    t("Поиск по ID, SKU, названию…") +
+    '">' +
     available
       .map(([k, t, values]) => {
         const options = new Set(values.filter(Boolean));
         if (filters[k]) options.add(filters[k]);
-        const literal = k === "brand" || k === "category";
-        const entries = [...options].sort().map((s) => [s, literal ? s : label(s)]);
+        const shown = { brand: (s) => s, category: named, owner: said }[k] || label;
+        const entries = [...options].sort().map((s) => [s, shown(s)]);
         return pick(k, { "": t, ...Object.fromEntries(entries) }, filters[k]);
       })
       .join("") +
-    act("reset", "Сбросить", "", "plain") +
+    act("reset", t("Сбросить"), "", "plain") +
     '</div><div id="rows"></div></div>'
   );
 }
@@ -2912,7 +3537,7 @@ function updateTable() {
     let o = x.offer;
     if (
       filters.q &&
-      ![o.id, o.title, o.sku, o.group, f.title, f.rule]
+      ![o.id, named(o.title), o.sku, o.group, said(f.title), f.rule]
         .join(" ")
         .toLowerCase()
         .includes(filters.q.toLowerCase())
@@ -2938,8 +3563,16 @@ function updateTable() {
       : list.length
         ? table(
             variant
-              ? ["ID · Название", "Группа", "SKU фида", "Выбрано", "Сопоставление", ""]
-              : ["ID · Название", "SKU", "Цена фида", "Цена сайта", "Наличие в фиде", "Замечания", ""],
+              ? [t("ID · Название"), t("Группа"), t("SKU фида"), t("Выбрано"), t("Сопоставление"), ""]
+              : [
+                  t("ID · Название"),
+                  "SKU",
+                  t("Цена фида"),
+                  t("Цена сайта"),
+                  t("Наличие в фиде"),
+                  t("Замечания"),
+                  "",
+                ],
             list.map(({ x }) => {
               const o = x.offer,
                 p = x.page || {};
@@ -2965,7 +3598,7 @@ function updateTable() {
                 '">' +
                 esc(o.id || "#" + o.row) +
                 "</button><small>" +
-                esc(o.title) +
+                esc(named(o.title)) +
                 "</small></td>" +
                 cells.map((v) => "<td>" + v + "</td>").join("") +
                 "<td>" +
@@ -2974,11 +3607,11 @@ function updateTable() {
               );
             }),
           )
-        : '<div class="empty">Совпадений нет</div>';
+        : '<div class="empty">' + t("Совпадений нет") + "</div>";
   $("#rows").innerHTML =
     body +
-    '<div class="paging"><small>Найдено ' +
-    fmt(n) +
+    '<div class="paging"><small>' +
+    t("Найдено {}", fmt(n)) +
     '</small><span class="push"></span>' +
     act("prev", "←") +
     listPage +
@@ -3001,16 +3634,16 @@ function details(n) {
       ? (p.price_minor > x.effective_minor ? "+" : "") +
         money(p.price_minor - x.effective_minor, o.currency) +
         " (" +
-        ((p.price_minor / x.effective_minor - 1) * 100).toLocaleString("ru-RU", {
+        ((p.price_minor / x.effective_minor - 1) * 100).toLocaleString(locale(), {
           maximumFractionDigits: 2,
           signDisplay: "always",
         }) +
         "%)"
       : "";
   dialog(
-    (o.id || "Без ID") + " · " + (o.title || "Строка " + o.row),
-    "<small>Строка " +
-      o.row +
+    (o.id || t("Без ID")) + " · " + (named(o.title) || t("Строка {}", o.row)),
+    "<small>" +
+      t("Строка {}", o.row) +
       " · " +
       esc(r.config.market) +
       " · " +
@@ -3026,75 +3659,90 @@ function details(n) {
             "<code>" +
             esc(f.rule) +
             "</code></div><h3>" +
-            esc(f.title) +
+            esc(said(f.title)) +
             "</h3>" +
             kv({
-              Ожидалось: f.expected,
-              Получено: f.actual,
-              ...(f.rule === "PRICE_DIFF" ? { Разница: d } : {}),
-              Ответственный: f.owner,
-              Динамика: label(f.change),
+              [t("Ожидалось")]: said(f.expected),
+              [t("Получено")]: said(f.actual),
+              ...(f.rule === "PRICE_DIFF" ? { [t("Разница")]: d } : {}),
+              [t("Ответственный")]: said(f.owner),
+              [t("Динамика")]: label(f.change),
             }) +
             '<div class="notice">' +
-            esc(f.action) +
+            esc(said(f.action)) +
             "</div></section>",
         )
         .join("") +
-      (!issues.length ? "<p>По выполненным проверкам замечаний нет.</p>" : "") +
-      "<h3>Сопоставление</h3>" +
+      (!issues.length ? "<p>" + t("По выполненным проверкам замечаний нет.") + "</p>" : "") +
+      "<h3>" +
+      t("Сопоставление") +
+      "</h3>" +
       kv({
-        Вариант: label(x.variant),
-        "Источник данных": pageSource(p),
-        "SKU фида": o.sku,
-        "Активный SKU": p.candidates?.join(", ") || p.sku,
-        "Базовая цена": money(o.price_minor, o.currency),
-        "Цена с учётом акции": money(x.effective_minor, o.currency),
-        [p.source ? "Цена в разметке" : "Цена на странице"]: p.price_note || money(p.price_minor, p.currency),
+        [t("Вариант")]: label(x.variant),
+        [t("Источник данных")]: pageSource(p),
+        [t("SKU фида")]: o.sku,
+        [t("Активный SKU")]: p.candidates?.join(", ") || p.sku,
+        [t("Базовая цена")]: money(o.price_minor, o.currency),
+        [t("Цена с учётом акции")]: money(x.effective_minor, o.currency),
+        [t(p.source ? "Цена в разметке" : "Цена на странице")]:
+          said(p.price_note) || money(p.price_minor, p.currency),
         ...(p.source
-          ? { "Примечание к разметке": p.schema_note }
-          : { "Цена в Offer": p.schema_note || money(p.schema_price_minor, p.schema_currency) }),
-        "Сравнение цен": label(x.price_state),
-        "Наличие в фиде": label(o.availability),
-        "Наличие на сайте": label(p.availability),
-        "Сравнение наличия": label(x.stock_state),
+          ? { [t("Примечание к разметке")]: said(p.schema_note) }
+          : { [t("Цена в Offer")]: said(p.schema_note) || money(p.schema_price_minor, p.schema_currency) }),
+        [t("Сравнение цен")]: label(x.price_state),
+        [t("Наличие в фиде")]: label(o.availability),
+        [t("Наличие на сайте")]: label(p.availability),
+        [t("Сравнение наличия")]: label(x.stock_state),
       }) +
-      "<h3>Доказательства</h3>" +
+      "<h3>" +
+      t("Доказательства") +
+      "</h3>" +
       kv({
-        "Исходный URL": o.link,
-        "Время наблюдения": date(p.observed_at),
-        "Время расчёта цены": date(x.comparison_at || r.config.at || p.observed_at || r.started),
-        Переходы: p.chain?.join(" → "),
-        "Конечный URL": p.url,
+        [t("Исходный URL")]: said(o.link),
+        [t("Время наблюдения")]: date(p.observed_at),
+        [t("Время расчёта цены")]: date(x.comparison_at || r.config.at || p.observed_at || r.started),
+        [t("Переходы")]: p.chain?.map(said).join(" → "),
+        [t("Конечный URL")]: said(p.url),
         HTTP: p.status || "—",
-        Рынок: p.market,
-        Язык: p.locale,
-        Наблюдение: p.note,
-        Canonical: p.canonical,
-        "Путь JSON-LD": p.schema_path,
-        Фото: o.image,
-        "Ответ фото": [p.image_status, p.image_info, p.image_note].filter(Boolean).join(" · "),
+        [t("Рынок")]: p.market,
+        [t("Язык")]: p.locale,
+        [t("Наблюдение")]: noted(p.note),
+        Canonical: said(p.canonical),
+        [t("Путь JSON-LD")]: p.schema_path,
+        [t("Фото")]: said(o.image),
+        [t("Ответ фото")]: [p.image_status, p.image_info, said(p.image_note)].filter(Boolean).join(" · "),
       }) +
-      "<details><summary>Исходные поля фида</summary>" +
-      kv(o.raw) +
-      "</details><details><summary>Результаты правил</summary>" +
+      "<details><summary>" +
+      t("Исходные поля фида") +
+      "</summary>" +
+      kv(Object.fromEntries(Object.entries(o.raw || {}).map(([k, v]) => [k, noted(v)]))) +
+      "</details><details><summary>" +
+      t("Результаты правил") +
+      "</summary>" +
       kv(x.checks) +
       "</details>" +
-      '<p class="fine">Откройте исходный адрес в чистой сессии, проверьте выбранную упаковку и регион. Для подтверждения исправления загрузите свежий снимок тех же ID.</p>',
+      '<p class="fine">' +
+      t(
+        "Откройте исходный адрес в чистой сессии, проверьте выбранную упаковку и регион. Для подтверждения исправления загрузите свежий снимок тех же ID.",
+      ) +
+      "</p>",
     true,
   );
 }
 function coverage() {
   let z = r.summary;
   let data = [
-    ["Отличается цена", z.price_diff, z.compared, "Сопоставимые цены"],
-    ["Отличается наличие", z.stock_diff, z.stock, "Сопоставимые статусы"],
-    ["Страница удалена", z.gone, z.pages, "Ответы 200, 404 и 410"],
-    ["Нет GTIN", all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, "Обработанные строки"],
+    [t("Отличается цена"), z.price_diff, z.compared, t("Сопоставимые цены")],
+    [t("Отличается наличие"), z.stock_diff, z.stock, t("Сопоставимые статусы")],
+    [t("Страница удалена"), z.gone, z.pages, t("Ответы 200, 404 и 410")],
+    [t("Нет GTIN"), all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, t("Обработанные строки")],
   ];
   return (
-    '<div class="card"><div class="cardhead"><h2>База расчёта по правилам</h2></div>' +
+    '<div class="card"><div class="cardhead"><h2>' +
+    t("База расчёта по правилам") +
+    "</h2></div>" +
     table(
-      ["Показатель", "Количество", "База", "Доля", "Что входит в базу"],
+      [t("Показатель"), t("Количество"), t("База"), t("Доля"), t("Что входит в базу")],
       data.map(
         ([t, n, d, why]) =>
           "<tr><td>" +
@@ -3110,7 +3758,11 @@ function coverage() {
           "</td></tr>",
       ),
     ) +
-    '</div><p class="fine">Доли рассчитаны по разным наборам. Один товар может относиться к нескольким строкам. Для оценки полноты ассортимента нужна независимая выгрузка каталога.</p>'
+    '</div><p class="fine">' +
+    t(
+      "Доли рассчитаны по разным наборам. Один товар может относиться к нескольким строкам. Для оценки полноты ассортимента нужна независимая выгрузка каталога.",
+    ) +
+    "</p>"
   );
 }
 function historyView() {
@@ -3120,18 +3772,24 @@ function historyView() {
     return m;
   }, {});
   return (
-    '<div class="card panel"><h2>Динамика замечаний</h2><p class="sub">' +
+    '<div class="card panel"><h2>' +
+    t("Динамика замечаний") +
+    '</h2><p class="sub">' +
     (r.unavailable || r.history_warning
-      ? "Нет данных для сравнения"
+      ? t("Нет данных для сравнения")
       : r.baseline
-        ? "Сравнение с запуском " + esc(r.baseline)
-        : "Первый сопоставимый запуск") +
+        ? t("Сравнение с запуском {}", esc(r.baseline))
+        : t("Первый сопоставимый запуск")) +
     "</p>" +
     kv(Object.fromEntries(Object.entries(events).map(([k, v]) => [label(k), v]))) +
-    "<small>По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.</small></div><br>" +
-    '<div class="card"><div class="cardhead"><h2>Запуски</h2></div>' +
+    "<small>" +
+    t("По уникальным парам ID и правила. Без успешной перепроверки проблема остаётся открытой.") +
+    "</small></div><br>" +
+    '<div class="card"><div class="cardhead"><h2>' +
+    t("Запуски") +
+    "</h2></div>" +
     table(
-      ["Дата запуска", "Источник", "Рынок", "Строк", "Замечаний", "Статус"],
+      [t("Дата запуска"), t("Источник"), t("Рынок"), t("Строк"), t("Замечаний"), t("Статус")],
       heads.map(
         (h) =>
           '<tr data-run="' +
@@ -3141,7 +3799,7 @@ function historyView() {
           "</td><td><b>" +
           esc(h.config.source) +
           "</b>" +
-          (h.run_id === r.run_id ? " · текущий" : "") +
+          (h.run_id === r.run_id ? " · " + t("текущий") : "") +
           "</td><td>" +
           esc(h.config.market) +
           "</td><td>" +
@@ -3157,7 +3815,7 @@ function historyView() {
     (r.baseline
       ? '<br><div class="card">' +
         table(
-          ["ID", "Правило", "Динамика"],
+          ["ID", t("Правило"), t("Динамика")],
           (r.events || [])
             .slice(0, 500)
             .map(
@@ -3171,47 +3829,57 @@ function historyView() {
                 "</td></tr>",
             ),
         ) +
-        "<small>До 500 событий. Полный список доступен в JSON.</small></div>"
+        "<small>" +
+        t("До 500 событий. Полный список доступен в JSON.") +
+        "</small></div>"
       : "")
   );
 }
 function settings() {
   const c = r.config;
   return (
-    '<div class="card panel"><h2>Профиль текущего запуска</h2>' +
+    '<div class="card panel"><h2>' +
+    t("Профиль текущего запуска") +
+    "</h2>" +
     kv({
-      Источник: c.source,
-      Канал: c.channel,
-      "Рынок и язык": c.market + " · " + c.locale,
-      Валюта: c.currency,
-      Формат: c.format.toUpperCase(),
-      Проверка: label(c.mode),
-      "Тип выгрузки": c.kind === "full" ? "Полная" : "Изменения",
-      Домены: c.hosts?.join(", "),
-      "Лимит карточек": c.mode === "web" ? c.limit : null,
-      "Версия приложения": r.version,
-      "ID запуска": r.run_id,
-      "ID снимка": r.snapshot_id,
+      [t("Источник")]: c.source,
+      [t("Канал")]: c.channel,
+      [t("Рынок и язык")]: c.market + " · " + c.locale,
+      [t("Валюта")]: c.currency,
+      [t("Формат")]: c.format.toUpperCase(),
+      [t("Проверка")]: label(c.mode),
+      [t("Тип выгрузки")]: t(c.kind === "full" ? "Полная" : "Изменения"),
+      [t("Домены")]: c.hosts?.join(", "),
+      [t("Лимит карточек")]: c.mode === "web" ? c.limit : null,
+      [t("Версия приложения")]: r.version,
+      [t("ID запуска")]: r.run_id,
+      [t("ID снимка")]: r.snapshot_id,
     }) +
     (offline
-      ? "<small>Это автономный отчёт. Новые проверки доступны в локальном приложении.</small>"
-      : act("new", "Новый аудит с этим профилем", "plus", "primary") +
-        '<p class="fine"><a href="/fixtures/feed.csv">Пример CSV</a> · <a href="/fixtures/pages.json">Пример JSON</a></p>') +
+      ? "<small>" + t("Это автономный отчёт. Новые проверки доступны в локальном приложении.") + "</small>"
+      : act("new", t("Новый аудит с этим профилем"), "plus", "primary") +
+        `<p class="fine"><a href="/fixtures/feed.csv">${t("Пример CSV")}</a> · <a href="/fixtures/pages.json">${t("Пример JSON")}</a></p>`) +
     "</div>"
   );
 }
 function help() {
+  const p = (text) => "<p>" + t(text) + "</p>";
   dialog(
-    "Как читать отчёт",
-    "<p>Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.</p>" +
+    t("Как читать отчёт"),
+    p(
+      "Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.",
+    ) +
       kv({
-        Ошибка: "Есть подтверждённый конфликт, например другой SKU или неверный GTIN.",
-        "Нет данных": "Не удалось проверить страницу, регион или конкретное поле.",
-        Проверить: "Нужна ручная проверка. Например, не у всех товаров есть GTIN.",
-        Пропущено: "Не выполнено условие сравнения.",
-        "Без замечаний": "Нет замечаний в рамках выполненных проверок.",
+        [t("Ошибка")]: t("Есть подтверждённый конфликт, например другой SKU или неверный GTIN."),
+        [t("Нет данных")]: t("Не удалось проверить страницу, регион или конкретное поле."),
+        [t("Проверить")]: t("Нужна ручная проверка. Например, не у всех товаров есть GTIN."),
+        [t("Пропущено")]: t("Не выполнено условие сравнения."),
+        [t("Без замечаний")]: t("Нет замечаний в рамках выполненных проверок."),
       }) +
-      "<p>Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.</p><p>P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация.</p>",
+      p(
+        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.",
+      ) +
+      p("P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация."),
   );
 }
 function about() {
@@ -3221,42 +3889,65 @@ function about() {
   }
   dialog(
     "Feed Auditor",
-    '<h3>Как проверить, что по ссылке из фида открывается нужный товар?</h3><p>Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.</p><p>Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.</p><a class="btn" href="https://github.com/igor-zatochniy/ecom-feed-auditor/releases/latest" target="_blank" rel="noreferrer">Скачать Feed Auditor для Windows ' +
+    "<h3>" +
+      t("Как проверить, что по ссылке из фида открывается нужный товар?") +
+      "</h3><p>" +
+      t(
+        "Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.",
+      ) +
+      "</p><p>" +
+      t(
+        "Откройте любую проблему для просмотра доказательств. Демо содержит только вымышленные данные и работает без сети.",
+      ) +
+      '</p><a class="btn" href="https://github.com/igor-zatochniy/ecom-feed-auditor/releases/latest" target="_blank" rel="noreferrer">' +
+      t("Скачать Feed Auditor для Windows") +
+      " " +
       icon("arrow") +
       "</a>",
   );
 }
 function exportMenu() {
   const formats = {
-    csv: ["Таблица CSV", "Замечания и ответственные"],
-    json: ["Полный JSON", "Предложения, результаты и история"],
-    html: ["Отчёт HTML", "Интерактивная копия для просмотра без сервера"],
+    csv: [t("Таблица CSV"), t("Замечания и ответственные")],
+    json: [t("Полный JSON"), t("Предложения, результаты и история")],
+    html: [t("Отчёт HTML"), t("Интерактивная копия для просмотра без сервера")],
   };
   let opts = Object.entries(formats)
     .map(([k, [title, sub]]) => {
       let body = icon("file") + "<div><b>" + title + "</b><small>" + sub + "</small></div>";
-      return offline
+      // The server adds fonts and styles to an HTML copy. Tables are made here, in the chosen language.
+      return offline || k !== "html"
         ? '<button class="choice" data-act="save-' + k + '">' + body + "</button>"
         : '<a class="btn choice" download href="' +
             api +
             "audits/" +
             r.run_id +
-            "/export?format=" +
-            k +
+            "/export?format=html&lang=" +
+            lang +
             '">' +
             body +
             "</a>";
     })
     .join("");
   dialog(
-    "Экспорт отчёта",
+    t("Экспорт отчёта"),
     opts +
-      act("print", "Печать текущей вкладки / PDF", "file", "plain") +
-      '<p class="fine">Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.</p>',
+      act("print", t("Печать текущей вкладки / PDF"), "file", "plain") +
+      '<p class="fine">' +
+      t("Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.") +
+      "</p>",
   );
 }
+// Only the texts of the auditor change their language. Data from the feed and the pages stays as it came.
+function translated(key, value) {
+  if (typeof value !== "string") return value;
+  if (Object.hasOwn(this, "rule") && ["title", "owner", "action", "expected", "actual"].includes(key))
+    return said(value);
+  if (key === "reason" || key === "history_warning" || /(^|_)note$/.test(key)) return noted(value);
+  return named(value);
+}
 function save(kind) {
-  let payload = JSON.stringify(r, null, 2);
+  let payload = JSON.stringify(r, translated, 2);
   if (kind === "csv") {
     const quote = (v) => {
       let s = String(v ?? "");
@@ -3301,10 +3992,10 @@ function save(kind) {
             f.rule,
             f.outcome,
             f.priority,
-            f.expected,
-            f.actual,
-            f.owner,
-            f.action,
+            said(f.expected),
+            said(f.actual),
+            said(f.owner),
+            said(f.action),
             f.change,
           ]),
         ),
@@ -3333,59 +4024,98 @@ function newAudit() {
   const field = (t, name, value = "", type = "text") =>
     "<label>" + t + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '"></label>';
   dialog(
-    "Новый аудит",
-    '<form id="import"><label>Фид · CSV, TSV, RSS или YML до 32 МиБ<input name="feed" type="file" required accept=".csv,.tsv,.xml,.yml,.txt,.rss"></label>' +
+    t("Новый аудит"),
+    '<form id="import"><label>' +
+      t("Фид · CSV, TSV, RSS, YML или Hotline XML до 32 МиБ") +
+      '<input name="feed" type="file" required accept=".csv,.tsv,.xml,.yml,.txt,.rss"></label>' +
       '<div class="fields">' +
-      field("Название источника", "source", c.source || "Магазин") +
-      "<label>Канал" +
-      pick("channel", { Google: "Google", Store: "Внутренний", YML: "YML" }, c.channel) +
+      field(t("Название источника"), "source", c.source || t("Магазин")) +
+      "<label>" +
+      t("Канал") +
+      pick(
+        "channel",
+        { Google: "Google", Store: t("Внутренний"), YML: "YML", Hotline: "Hotline" },
+        c.channel,
+      ) +
       "</label>" +
-      field("Рынок", "market", c.market) +
-      field("Язык", "locale", c.locale) +
-      field("Валюта", "currency", c.currency) +
-      "<label>Выгрузка" +
-      pick("kind", { full: "Полный фид", delta: "Только изменения" }, c.kind) +
+      field(t("Рынок"), "market", c.market) +
+      field(t("Язык"), "locale", c.locale) +
+      field(t("Валюта"), "currency", c.currency) +
+      "<label>" +
+      t("Выгрузка") +
+      pick("kind", { full: t("Полный фид"), delta: t("Только изменения") }, c.kind) +
       "</label>" +
-      '<label class="full">Режим' +
+      '<label class="full">' +
+      t("Режим") +
       pick(
         "mode",
         {
-          file: "Проверить только файл",
-          pages: "Сравнить со снимками JSON",
-          web: "Запросить страницы магазина по HTTPS",
+          file: t("Проверить только файл"),
+          pages: t("Сравнить со снимками JSON"),
+          web: t("Запросить страницы магазина по HTTPS"),
         },
         "file",
       ) +
       "</label>" +
-      '<div id="snap" class="full" hidden><label>Снимки по ID предложения<input type="file" name="pages" accept=".json"></label><p><a href="/fixtures/pages.json" download>Скачать пример JSON</a></p>' +
-      field("Время сравнения в RFC3339, если нужно задать вручную", "at", "") +
+      `<div id="snap" class="full" hidden><label>${t("Снимки по ID предложения")}<input type="file" name="pages" accept=".json"></label><p><a href="/fixtures/pages.json" download>${t("Скачать пример JSON")}</a></p>` +
+      field(t("Время сравнения в RFC3339, если нужно задать вручную"), "at", "") +
       "</div>" +
-      '<div id="net" class="full" hidden><div class="notice">Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD, microdata и данные WooCommerce Blocks из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.</div>' +
-      field("Домены без https:// через запятую", "hosts", c.hosts?.join(", ") || "") +
-      field("Лимит страниц от 1 до 5000", "limit", c.limit || 50, "number") +
-      '<label class="row"><input type="checkbox" name="images">Запрашивать основные фото</label></div></div>' +
-      '<details><summary>Формат и сопоставление полей</summary><div class="fields"><label>Формат' +
-      pick("format", { auto: "Авто", csv: "CSV", tsv: "TSV", rss: "Google RSS", yml: "YML" }) +
-      "</label><label>Кодировка" +
-      pick("encoding", { "utf-8": "UTF-8", "windows-1251": "Windows-1251" }, c.encoding) +
-      "</label><label>Разделитель" +
+      '<div id="net" class="full" hidden><div class="notice">' +
+      t(
+        "Только для разрешённых вам доменов. Аудитор читает шаблон data-product, JSON-LD, microdata и данные WooCommerce Blocks из исходного HTML. Без шаблона он сверяет цену из разметки. JavaScript магазина не выполняется. До одного запроса в секунду на домен.",
+      ) +
+      "</div>" +
+      field(t("Домены без https:// через запятую"), "hosts", c.hosts?.join(", ") || "") +
+      field(t("Лимит страниц от 1 до 5000"), "limit", c.limit || 50, "number") +
+      '<label class="row"><input type="checkbox" name="images">' +
+      t("Запрашивать основные фото") +
+      "</label></div></div>" +
+      "<details><summary>" +
+      t("Формат и сопоставление полей") +
+      '</summary><div class="fields"><label>' +
+      t("Формат") +
+      pick("format", {
+        auto: t("Авто"),
+        csv: "CSV",
+        tsv: "TSV",
+        rss: "Google RSS",
+        yml: "YML",
+        hotline: "Hotline XML",
+      }) +
+      "</label><label>" +
+      t("Кодировка") +
+      pick("encoding", { auto: t("Авто"), "utf-8": "UTF-8", "windows-1251": "Windows-1251" }) +
+      "</label><label>" +
+      t("Разделитель") +
       pick(
         "delimiter",
-        { "": "Авто", ",": "Запятая", ";": "Точка с запятой", tab: "Табуляция", "|": "Вертикальная черта" },
+        {
+          "": t("Авто"),
+          ",": t("Запятая"),
+          ";": t("Точка с запятой"),
+          tab: t("Табуляция"),
+          "|": t("Вертикальная черта"),
+        },
         c.delimiter,
       ) +
-      "</label><label>Десятичный знак" +
-      pick("decimal", { ".": "Точка", ",": "Запятая" }, c.decimal) +
+      "</label><label>" +
+      t("Десятичный знак") +
+      pick("decimal", { ".": t("Точка"), ",": t("Запятая") }, c.decimal) +
       '</label></div><label class="row"><input type="checkbox" name="id_as_sku" ' +
       (c.id_as_sku ? "checked" : "") +
-      '>Использовать ID как SKU, если это подтверждено</label><div id="map" class="fields"></div><small>Для настройки своих колонок нажмите «Предпросмотр».</small></details>' +
+      ">" +
+      t("Использовать ID как SKU, если это подтверждено") +
+      '</label><div id="map" class="fields"></div><small>' +
+      t("Для настройки своих колонок нажмите «Предпросмотр».") +
+      "</small></details>" +
       '<div id="preview"></div><div class="error" role="alert" id="err"></div><div class="flex wrap between">' +
-      act("preview", "Предпросмотр", "file") +
+      act("preview", t("Предпросмотр"), "file") +
       '<button class="primary" type="submit">' +
       icon("check") +
-      "Запустить аудит</button></div></form>" +
-      '<div class="fine"><a href="/fixtures/feed.csv" download>Пример CSV</a> · <a href="/fixtures/pages.json" download>Снимки JSON</a> · ' +
-      act("demo", "Открыть демо", "", "plain") +
+      t("Запустить аудит") +
+      "</button></div></form>" +
+      `<div class="fine"><a href="/fixtures/feed.csv" download>${t("Пример CSV")}</a> · <a href="/fixtures/pages.json" download>${t("Снимки JSON")}</a> · ` +
+      act("demo", t("Открыть демо"), "", "plain") +
       "</div>",
   );
   const form = $("#import");
@@ -3453,7 +4183,11 @@ async function submitFeed(preview) {
       const res = await call("sources/preview", d);
       if (!current()) return;
       if (res.headers?.length) {
-        const cols = { "": "Авто", "-": "Пропустить", ...Object.fromEntries(res.headers.map((k) => [k, k])) };
+        const cols = {
+          "": t("Авто"),
+          "-": t("Пропустить"),
+          ...Object.fromEntries(res.headers.map((k) => [k, k])),
+        };
         $("#map").innerHTML = [
           "id",
           "sku",
@@ -3477,13 +4211,15 @@ async function submitFeed(preview) {
           .join("");
         if (res.warning) form.querySelector("details").open = true;
       }
-      error.textContent = res.warning || "";
+      error.textContent = said(res.warning) || "";
       $("#preview").innerHTML =
-        "<h3>Предпросмотр · " +
-        esc(res.format.toUpperCase()) +
+        "<h3>" +
+        t("Предпросмотр") +
+        " · " +
+        esc([res.format, res.encoding].filter(Boolean).join(" · ").toUpperCase()) +
         "</h3><br>" +
         table(
-          ["ID", "SKU", "Цена", "Наличие", "Ошибки полей"],
+          ["ID", "SKU", t("Цена"), t("Наличие"), t("Ошибки полей")],
           res.preview.map(
             (o) =>
               "<tr><td>" +
@@ -3499,14 +4235,16 @@ async function submitFeed(preview) {
               "</td></tr>",
           ),
         ) +
-        "<details><summary>Исходная запись</summary>" +
+        "<details><summary>" +
+        t("Исходная запись") +
+        "</summary>" +
         kv(res.preview[0].raw) +
         "</details>";
     } else {
       let s = await call("snapshots", d);
       let h = await call("audits", { snapshot_id: s.snapshot_id });
       if (!form.isConnected || !modal.open) {
-        toast("Аудит запущен. Результат будет доступен в истории.");
+        toast(t("Аудит запущен. Результат будет доступен в истории."));
         return;
       }
       await openRun(async () => h);
@@ -3526,7 +4264,9 @@ async function openRun(start) {
   modal.close();
   r = undefined;
   root.innerHTML =
-    '<div class="container"><div class="card panel progress" role="status"><h2>Запускаем проверку…</h2></div></div>';
+    '<div class="container"><div class="card panel progress" role="status"><h2>' +
+    t("Запускаем проверку…") +
+    "</h2></div></div>";
   try {
     const h = await start();
     await load(h.run_id);
@@ -3546,23 +4286,23 @@ async function load(id) {
     const heads = await call("audits");
     if (request !== loadSequence) return;
     const h = id ? heads?.find((h) => h.run_id === id) : heads?.[0];
-    if (!h) throw Error("Запуск не найден. Обновите список аудитов.");
+    if (!h) throw Error(t("Запуск не найден. Обновите список аудитов."));
     historyList = heads;
     if (h.status === "running" || h.status === "queued") {
       r = undefined;
       all = [];
       if (modal.open) modal.close();
       root.innerHTML =
-        '<div class="container"><div class="card panel progress"><h2>Проверка · ' +
+        '<div class="container"><div class="card panel progress"><h2>' +
+        t("Проверка") +
+        " · " +
         esc(h.config.source) +
         '</h2><p class="sub">' +
-        fmt(h.done) +
-        " из " +
-        fmt(h.summary.total) +
+        t("{} из {}", fmt(h.done), fmt(h.summary.total)) +
         '</p><div class="track"><div style="width:' +
         (h.done / h.summary.total) * 100 +
         '%"></div></div><br>' +
-        act("stop-" + h.run_id, "Остановить", "close") +
+        act("stop-" + h.run_id, t("Остановить"), "close") +
         "</div></div>";
       ticker = setTimeout(() => load(h.run_id).catch((e) => toast(e.message)), 800);
       return;
@@ -3606,6 +4346,7 @@ document.addEventListener("click", async (e) => {
       );
       return;
     }
+    if (a.startsWith("speak-")) return speak(a.slice(6));
     if (a.startsWith("status-")) return openList("offers", { rowState: a.slice(7) });
     if (a === "metric-compared") return openList("offers", { price_state: "COMPARED" });
     if (a === "metric-prices") return openList("issues", { rule: "PRICE_DIFF" });
@@ -3637,7 +4378,7 @@ document.addEventListener("click", async (e) => {
       if (
         a === "recheck" &&
         r.config.mode === "web" &&
-        !confirm("Повторить сетевые запросы к " + r.config.hosts.join(", ") + "?")
+        !confirm(t("Повторить сетевые запросы к {}?", r.config.hosts.join(", ")))
       )
         return;
       const stored = a === "recheck" && r.config.mode !== "web";
@@ -3645,7 +4386,7 @@ document.addEventListener("click", async (e) => {
       await openRun(() =>
         a === "demo" ? call("audits", { demo: true }) : call("audits/" + id + "/recheck", {}),
       );
-      if (stored) toast("Повторный расчёт по сохранённым данным");
+      if (stored) toast(t("Повторный расчёт по сохранённым данным"));
     } else if (a.startsWith("stop-")) {
       await call("audits/" + a.slice(5) + "/cancel", {});
       await load(a.slice(5));
@@ -3657,7 +4398,11 @@ document.addEventListener("click", async (e) => {
 });
 load().catch((e) => {
   root.innerHTML =
-    '<div class="container"><h2>Не удалось открыть отчёт</h2><p>' + esc(e.message) + "</p></div>";
+    '<div class="container"><h2>' +
+    t("Не удалось открыть отчёт") +
+    "</h2><p>" +
+    esc(e.message) +
+    "</p></div>";
 });
 </script>
 </body>

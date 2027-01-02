@@ -74,7 +74,7 @@ func main() {
 		}
 		addr = l.Addr().String()
 		url := "http://" + addr + "/"
-		fmt.Println("Feed Auditor · " + url + "\nДля остановки нажмите Ctrl+C")
+		fmt.Println("Feed Auditor · " + url + "\nCtrl+C · стоп / stop")
 		if *open {
 			var x *exec.Cmd
 			switch runtime.GOOS {
@@ -90,18 +90,22 @@ func main() {
 		srv := &http.Server{Handler: app.handler(addr), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 		log.Fatal(srv.Serve(l))
 	case "audit", "demo", "showcase":
-		feed := f.String("feed", "", "файл CSV, TSV, YML или RSS")
+		feed := f.String("feed", "", "файл CSV, TSV, YML, RSS или Hotline XML")
 		pages := f.String("pages", "", "снимки страниц JSON")
 		at := f.String("at", "", "время RFC3339")
 		profile := f.String("config", "", "профиль JSON")
 		format := f.String("format", "json", "json, html, csv")
 		out := f.String("out", "", "файл отчёта")
+		lang := f.String("lang", "", "язык отчёта HTML: uk, en, ru")
 		f.Parse(args)
 		if cmd == "showcase" {
 			*format = "html"
 		}
 		if *format != "csv" && *format != "json" && *format != "html" {
 			log.Fatal("выберите csv, json или html")
+		}
+		if *lang != "" && *lang != "uk" && *lang != "en" && *lang != "ru" {
+			log.Fatal("выберите язык отчёта: uk, en или ru")
 		}
 		if *out != "" {
 			check(checkOutput(*out, *feed, *pages, *profile))
@@ -146,6 +150,7 @@ func main() {
 			h.Created = demoTime
 		}
 		report := audit(context.Background(), h, s, nil, nil)
+		report.Language = *lang
 		if *out == "" {
 			check(export(os.Stdout, report, *format))
 		} else {
@@ -266,6 +271,7 @@ func export(w io.Writer, r *Report, format string) error {
 		body, _ := files.ReadFile("web/index.html")
 		css, _ := files.ReadFile("web/style.css")
 		js, _ := files.ReadFile("web/app.js")
+		texts, _ := files.ReadFile("web/lang.js")
 		b, e := json.Marshal(r)
 		if e != nil {
 			return e
@@ -288,7 +294,11 @@ func export(w io.Writer, r *Report, format string) error {
 		}
 		html := strings.Replace(string(body), `<link rel="stylesheet" href="/style.css">`, "<style>/*\n"+string(license)+"\n*/\n"+style+"</style>", 1)
 		html = strings.Replace(html, `href="/logo.svg"`, `href="data:image/svg+xml;base64,`+base64.StdEncoding.EncodeToString(logo)+`"`, 1)
+		html = strings.Replace(html, `<script src="/lang.js"></script>`, "<script>"+string(texts)+"</script>", 1)
 		html = strings.Replace(html, `<script src="/app.js"></script>`, "<script>window.REPORT="+string(b)+";\n"+string(js)+"</script>", 1)
+		if r.Language != "" {
+			html = strings.Replace(html, `<html lang="uk">`, `<html lang="`+r.Language+`">`, 1)
+		}
 		_, e = io.WriteString(w, html)
 		return e
 	}
