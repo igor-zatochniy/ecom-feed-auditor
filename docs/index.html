@@ -647,6 +647,7 @@ h3 {
   color: #966511;
   background: #fff3d8;
 }
+.NOTE,
 .UNKNOWN,
 .P3,
 .unknown,
@@ -1027,11 +1028,11 @@ td code {
 td .plain {
   font-size: 13px;
 }
-tr[data-row],
+tr:is([data-row], [data-act]),
 tr[data-run] {
   cursor: pointer;
 }
-tr[data-row]:hover,
+tr:is([data-row], [data-act]):hover,
 tr[data-run]:hover {
   background: #f2fbf8;
 }
@@ -1353,6 +1354,39 @@ button.problem:not(:disabled):hover {
   height: 18px;
   stroke-width: 1.75;
 }
+#client label {
+  margin-bottom: 15px;
+}
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 13px;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+}
+.notes b {
+  font-size: 13.5px;
+  font-weight: 570;
+}
+.notes small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.notelist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.notelist button {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: normal;
+  text-align: left;
+}
 td.offer {
   min-width: 120px;
   max-width: 190px;
@@ -1360,14 +1394,14 @@ td.offer {
 td .chev {
   color: #91a09e;
 }
-tr[data-row]:hover .chev {
+tr:is([data-row], [data-act]):hover .chev {
   color: var(--accent);
   transform: translateX(2px);
 }
-tr[data-row]:hover .problemText b {
+tr:is([data-row], [data-act]):hover .problemText b {
   color: var(--green);
 }
-tr[data-row]:hover,
+tr:is([data-row], [data-act]):hover,
 tr[data-run]:hover {
   background-color: #f6faf8;
 }
@@ -2011,7 +2045,7 @@ button.match > svg {
   .priorities td {
     display: block;
   }
-  .priorities tr[data-row] {
+  .priorities tr:is([data-row], [data-act]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "issue priority" "offer priority";
@@ -2276,6 +2310,10 @@ button.match > svg {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .priorities tr[data-act] td.offer b {
+    flex: none;
+    max-width: none;
   }
   #content .priorities td.offer small {
     overflow: hidden;
@@ -2569,10 +2607,9 @@ window.TEXTS = {
     "Сначала аудитор проверяет фид и выбранный товар. Он сравнивает цену и наличие, только когда вариант и рынок подтверждены.": ["Спершу аудитор перевіряє фід і вибраний товар. Ціну й наявність він порівнює, лише коли варіант і ринок підтверджено.", "First the auditor checks the feed and the selected product. It compares price and availability only when the variant and the market are confirmed."],
     "Есть подтверждённый конфликт, например другой SKU или неверный GTIN.": ["Є підтверджений конфлікт, наприклад інший SKU або неправильний GTIN.", "There is a confirmed conflict, such as a different SKU or a wrong GTIN."],
     "Не удалось проверить страницу, регион или конкретное поле.": ["Не вдалося перевірити сторінку, регіон або певне поле.", "The page, the region or a field could not be checked."],
-    "Нужна ручная проверка. Например, не у всех товаров есть GTIN.": ["Потрібна ручна перевірка. Наприклад, не в усіх товарів є GTIN.", "It needs a look by a person. For example, not every product has a GTIN."],
     "Не выполнено условие сравнения.": ["Не виконано умову порівняння.", "The condition for a comparison was not met."],
     "Нет замечаний в рамках выполненных проверок.": ["Немає зауважень у межах виконаних перевірок.", "No issues within the checks that ran."],
-    "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.": ["Для діаграми кожен рядок враховується один раз. Пріоритет мають помилка, потім брак даних, потім ручна перевірка. У списку проблем видно всі окремі спостереження.", "The chart counts each row once: an error comes first, then missing data, then a manual review. The list of issues shows every finding."],
+    "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. Одинаковые замечания собраны в одну строку. Нажмите её, чтобы увидеть все товары.": ["Для діаграми кожен рядок враховується один раз. Пріоритет мають помилка, потім брак даних, потім ручна перевірка. Однакові зауваження зібрано в один рядок. Натисніть його, щоб побачити всі товари.", "The chart counts each row once: an error comes first, then missing data, then a manual review. Repeated findings share one row. Click it to see every product."],
     "P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация.": ["P1 — критична розбіжність, P2 — завдання щодо даних або доступу, P3 — рекомендація.", "P1 is a critical mismatch, P2 is a task about data or access, P3 is a recommendation."],
     "Как проверить, что по ссылке из фида открывается нужный товар?": ["Як перевірити, що за посиланням із фіду відкривається потрібний товар?", "How do you know that a link from the feed opens the right product?"],
     "Я разработал Feed Auditor, чтобы отличать ошибку цены от ошибки выбора варианта. В демо T250 ведёт на другую фасовку, а у T250C действительно расходится цена.": ["Я розробив Feed Auditor, щоб відрізняти помилку в ціні від помилки у виборі варіанта. У демо T250 веде на інше фасування, а в T250C справді відрізняється ціна.", "I built Feed Auditor to tell a wrong price from a wrong variant. In the demo, T250 leads to another pack size, while T250C really has a different price."],
@@ -2585,7 +2622,6 @@ window.TEXTS = {
     "Отчёт HTML": ["Звіт HTML", "HTML report"],
     "Интерактивная копия для просмотра без сервера": ["Інтерактивна копія для перегляду без сервера", "An interactive copy that needs no server"],
     "Экспорт отчёта": ["Експорт звіту", "Export the report"],
-    "Печать текущей вкладки / PDF": ["Друк поточної вкладки / PDF", "Print this tab / PDF"],
     "Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.": ["Перевірте вміст, перш ніж передавати. JSON і HTML містять початкові поля фіду й докази.", "Check the contents before you share them. JSON and HTML include the original feed fields and the evidence."],
     "Фид · CSV, TSV, RSS, YML или Hotline XML до 32 МиБ": ["Фід · CSV, TSV, RSS, YML або Hotline XML до 32 МіБ", "Feed · CSV, TSV, RSS, YML or Hotline XML up to 32 MiB"],
     "Название источника": ["Назва джерела", "Source name"],
@@ -2629,7 +2665,63 @@ window.TEXTS = {
     "Остановить": ["Зупинити", "Stop"],
     "Повторить сетевые запросы к {}?": ["Повторити мережеві запити до {}?", "Repeat the network requests to {}?"],
     "Повторный расчёт по сохранённым данным": ["Повторний розрахунок за збереженими даними", "Calculated again from the saved data"],
-    "Не удалось открыть отчёт": ["Не вдалося відкрити звіт", "The report could not be opened"]
+    "Не удалось открыть отчёт": ["Не вдалося відкрити звіт", "The report could not be opened"],
+    "Примечание": ["Примітка", "Note"],
+    "Совет по каталогу, который не меняет статус товара. Например, не у всех товаров есть GTIN.": ["Порада щодо каталогу, яка не змінює статус товару. Наприклад, не в усіх товарів є GTIN.", "Advice about the catalogue that does not change the status of a product. For example, not every product has a GTIN."],
+    "Нужна ручная проверка. Например, язык страницы отличается от целевого.": ["Потрібна ручна перевірка. Наприклад, мова сторінки відрізняється від цільової.", "It needs a look by a person. For example, the page is in another language."],
+    "предложение|предложения|предложений": ["пропозиція|пропозиції|пропозицій", "offer|offers|offers"],
+    "Примечания о каталоге": ["Примітки щодо каталогу", "Notes about the catalogue"],
+    "Не влияют на статус предложений": ["Не впливають на статус пропозицій", "They do not change the status of offers"],
+    "Групп: {}": ["Груп: {}", "Groups: {}"],
+    "Отчёт для клиента (PDF)": ["Звіт для клієнта (PDF)", "Client report (PDF)"],
+    "Ошибки, что исправить и ваш контакт": ["Помилки, що виправити та ваш контакт", "Errors, what to fix and your contact"],
+    "Отчёт для клиента": ["Звіт для клієнта", "Client report"],
+    "Название магазина": ["Назва магазину", "Store name"],
+    "Кто подготовил": ["Хто підготував", "Prepared by"],
+    "Имя или компания": ["Ім’я або компанія", "Name or company"],
+    "Контакты через запятую": ["Контакти через кому", "Contacts, separated by commas"],
+    "t.me/имя, почта или телефон": ["t.me/ім’я, пошта або телефон", "t.me/name, email or phone"],
+    "Имя и контакты остаются в этом браузере и попадают только в PDF.": ["Ім’я та контакти залишаються в цьому браузері й потрапляють лише в PDF.", "The name and contacts stay in this browser and go only into the PDF."],
+    "Скачать PDF": ["Завантажити PDF", "Download PDF"],
+    "Печать текущей вкладки": ["Друк поточної вкладки", "Print this tab"],
+    "Готовый пример на вымышленном магазине": ["Готовий приклад на вигаданому магазині", "A ready sample of a made-up store"]
+  },
+  "report": {
+    "Проверка товарного фида": ["Перевірка товарного фіду", "Product feed check"],
+    "Подготовил: {}": ["Підготував: {}", "Prepared by {}"],
+    "Товаров проверено": ["Товарів перевірено", "Products checked"],
+    "Наличие отличается": ["Наявність відрізняється", "Availability differs"],
+    "товар|товара|товаров": ["товар|товари|товарів", "product|products|products"],
+    "Проверка остановилась раньше конца фида. Не проверено: {}.": ["Перевірка зупинилася до кінця фіду. Не перевірено: {}.", "The check stopped before the end of the feed. Not checked: {}."],
+    "Что исправить": ["Що виправити", "What to fix"],
+    "В рамках выполненных проверок ошибок нет.": ["У межах виконаних перевірок помилок немає.", "The checks that ran found no errors."],
+    "Слева число товаров, справа отдел. Первыми стоят ошибки, которые заметит покупатель.": ["Ліворуч кількість товарів, праворуч відділ. Першими стоять помилки, які помітить покупець.", "On the left is the number of products, on the right the team. Errors that a buyer will notice come first."],
+    "Google сверяет цену в фиде с ценой на странице и в разметке. Если они расходятся, он может отклонить товар.": ["Google звіряє ціну у фіді з ціною на сторінці та в розмітці. Якщо вони різні, він може відхилити товар.", "Google compares the price in the feed with the price on the page and in its markup. If they differ, it can disapprove the product."],
+    "Что проверено": ["Що перевірено", "What was checked"],
+    "Отчёт показывает состояние на день проверки. В фид и на сайт изменения не вносились.": ["Звіт показує стан на день перевірки. У фід і на сайт зміни не вносилися.", "The report shows the state on the day of the check. Nothing was changed in the feed or on the site."],
+    "Проверен только файл. Страницы магазина не открывались, поэтому цены и наличие с сайтом не сверены.": ["Перевірено лише файл. Сторінки магазину не відкривалися, тому ціни й наявність із сайтом не звірено.", "Only the file was checked. The pages of the store were not opened, so prices and availability were not compared with the site."],
+    "Цена страницы взята из разметки, которую читают поисковые системы. Совпадение не доказывает, что покупатель видит ту же цену.": ["Ціну сторінки взято з розмітки, яку читають пошукові системи. Збіг не доводить, що покупець бачить ту саму ціну.", "The page price comes from the markup that search engines read. A match does not prove that the buyer sees the same price."],
+    "Страница ответила": ["Сторінка відповіла", "The page responded"],
+    "Вариант товара подтверждён": ["Варіант товару підтверджено", "Product variant confirmed"],
+    "Цена сверена": ["Ціну звірено", "Price compared"],
+    "Наличие сверено": ["Наявність звірено", "Availability compared"],
+    "Не удалось проверить": ["Не вдалося перевірити", "Could not be checked"],
+    "Это не ошибки магазина. По этим товарам не хватило данных, и вывод по ним сделать нельзя.": ["Це не помилки магазину. Для цих товарів забракло даних, тому зробити висновок не можна.", "These are not errors of the store. There was not enough data about these products to draw a conclusion."],
+    "Стоит посмотреть самим": ["Варто переглянути самим", "Worth a look"],
+    "Здесь решает человек: для одних магазинов это норма, для других ошибка.": ["Тут вирішує людина: для одних магазинів це норма, для інших помилка.", "A person has to decide here: it is normal for some stores and an error for others."],
+    "Товар": ["Товар", "Product"],
+    "Без названия": ["Без назви", "No name"],
+    "В фиде, {}": ["У фіді, {}", "Feed, {}"],
+    "На странице, {}": ["На сторінці, {}", "Page, {}"],
+    "В фиде": ["У фіді", "In the feed"],
+    "На странице": ["На сторінці", "On the page"],
+    "Должно быть": ["Має бути", "Should be"],
+    "Должно быть: {}": ["Має бути: {}", "Should be: {}"],
+    "Найдено": ["Знайдено", "Found"],
+    "И ещё {}. Полный список есть в таблице CSV.": ["І ще {}. Повний список є в таблиці CSV.", "And {} more. The full list is in the CSV table."],
+    "Примечания": ["Примітки", "Notes"],
+    "Вопросы по отчёту": ["Запитання щодо звіту", "Questions about the report"],
+    "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря": ["січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня", "January|February|March|April|May|June|July|August|September|October|November|December"]
   },
   "messages": {
     "Каталог": ["Каталог", "Catalog"],
@@ -2836,7 +2928,12 @@ window.TEXTS = {
     "Недопустимый формат": ["Неприпустимий формат", "This format is not allowed"],
     "Выберите более ранний сопоставимый запуск со статусом completed или partial": ["Виберіть раніший порівнянний запуск зі статусом completed або partial", "Choose an earlier comparable run with the status completed or partial"],
     "Нет раздела": ["Немає розділу", "No such section"],
-    "неверный идентификатор": ["неправильний ідентифікатор", "wrong identifier"]
+    "неверный идентификатор": ["неправильний ідентифікатор", "wrong identifier"],
+    "GTIN или MPN производителя": ["GTIN або MPN виробника", "A GTIN or the manufacturer's MPN"],
+    "Не указаны": ["Не вказано", "Not given"],
+    "Уточните у производителя, есть ли у этой упаковки штрихкод или артикул. Не придумывайте код.": ["Уточніть у виробника, чи є в цієї упаковки штрихкод або артикул. Не вигадуйте код.", "Ask the manufacturer whether this pack has a barcode or a part number. Do not make one up."],
+    "в отчёте нет даты запуска": ["у звіті немає дати запуску", "the report has no start date"],
+    "Слишком длинное название магазина, имя или контакт": ["Задовга назва магазину, ім’я або контакт", "The store name, the name or the contact is too long"]
   },
   "demo": {
     "Улун · 250 г": ["Улун · 250 г", "Oolong · 250 g"],
@@ -2863,7 +2960,7 @@ window.TEXTS = {
   }
 };
 </script>
-<script>window.REPORT={"run_id":"demo-12","snapshot_id":"demo-feed","created":"2026-12-10T10:00:00Z","started":"2026-12-10T10:00:00Z","version":"1.7.0","config":{"source":"Tea Atelier","market":"UA","locale":"uk-UA","currency":"UAH","channel":"Google","kind":"full","mode":"pages","format":"csv","encoding":"utf-8","decimal":".","delimiter":",","limit":50,"images":false,"at":"2026-12-10T10:00:00Z","id_as_sku":false},"status":"completed","summary":{"total":18,"clean":2,"failed":10,"failed_ids":9,"review":3,"unknown":3,"issues":16,"compared":10,"stock":11,"pages":14,"matched":11,"price_diff":1,"stock_diff":1,"gone":1},"demo":true,"done":18,"results":[{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":1,"id":"T250","sku":"T250","title":"Улун · 250 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T250","image":"https://tea.example/img/T250.jpg","gtin":"0482000100001","brand":"Tea Atelier","mpn":"MPN-0","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100001","id":"T250","image_link":"https://tea.example/img/T250.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T250","mpn":"MPN-0","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250","title":"Улун · 250 г"}},"page":{"status":200,"chain":["https://tea.example/oolong?sku=T250","https://tea.example/oolong"],"url":"https://tea.example/oolong","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"out_of_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200,"note":"Перенаправление убрало параметр sku. Активна фасовка 100 г."},"variant":"wrong","effective_minor":32900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"FAIL"},"findings":[{"rule":"VARIANT_WRONG","outcome":"FAIL","priority":"P1","title":"Открыт другой вариант","owner":"Витрина","expected":"T250","actual":"T100","action":"Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":2,"id":"T250C","sku":"T250C","title":"Улун сливочный · 250 г","category":"Улуны","link":"https://tea.example/tea/t250c?sku=T250C","image":"https://tea.example/img/T250C.jpg","gtin":"0482000100018","brand":"Tea Atelier","mpn":"MPN-1","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100018","id":"T250C","image_link":"https://tea.example/img/T250C.jpg","item_group_id":"","link":"https://tea.example/tea/t250c?sku=T250C","mpn":"MPN-1","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250C","title":"Улун сливочный · 250 г"}},"page":{"status":200,"url":"https://tea.example/tea/t250c?sku=T250C","market":"UA","locale":"uk-UA","sku":"T250C","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":32900,"price_state":"FAIL","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"FAIL","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"PRICE_DIFF","outcome":"FAIL","priority":"P1","title":"Цена отличается","owner":"Ценообразование","expected":"329,00 UAH","actual":"349,00 UAH","action":"Сверьте прайс, срок акции, кеш витрины и время экспорта. Повторите проверку того же варианта.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":3,"id":"T100","sku":"T100","title":"Улун · 100 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T100","image":"https://tea.example/img/T100.jpg","gtin":"0482000100025","brand":"Tea Atelier","mpn":"MPN-2","price_minor":14900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100025","id":"T100","image_link":"https://tea.example/img/T100.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T100","mpn":"MPN-2","price_minor":"14900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T100","title":"Улун · 100 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T100","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"in_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":14900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":4,"id":"T500","sku":"T500","title":"Улун · 500 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T500","image":"https://tea.example/img/T500.jpg","gtin":"0482000100032","brand":"Tea Atelier","mpn":"MPN-3","price_minor":59900,"sale_minor":48900,"sale_interval":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100032","id":"T500","image_link":"https://tea.example/img/T500.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T500","mpn":"MPN-3","price_minor":"59900","product_type":"Улуны","sale_minor":"48900","sale_price_effective_date":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","sku":"T500","title":"Улун · 500 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T500","market":"UA","locale":"uk-UA","sku":"T500","price_minor":48900,"currency":"UAH","availability":"in_stock","schema_price_minor":48900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":48900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":5,"id":"T600","sku":"T600","title":"Сенча · 100 г","category":"Чай","link":"https://tea.example/tea/t600?sku=T600","image":"https://tea.example/img/T600.jpg","gtin":"0482000100049","brand":"Tea Atelier","mpn":"MPN-4","price_minor":21000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100049","id":"T600","image_link":"https://tea.example/img/T600.jpg","item_group_id":"","link":"https://tea.example/tea/t600?sku=T600","mpn":"MPN-4","price_minor":"21000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T600","title":"Сенча · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/t600?sku=T600","market":"UA","locale":"uk-UA","sku":"T600","price_minor":21000,"currency":"UAH","availability":"out_of_stock","schema_price_minor":21000,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":21000,"price_state":"PASS","stock_state":"FAIL","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"FAIL","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"STOCK_DIFF","outcome":"FAIL","priority":"P1","title":"Наличие отличается","owner":"Склад","expected":"in_stock","actual":"out_of_stock","action":"Сверьте остаток и возможность заказа выбранного варианта с доставкой в этот регион.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":6,"id":"T700","sku":"T700","title":"Матча · 50 г","category":"Чай","link":"https://tea.example/tea/t700?sku=T700","image":"https://tea.example/img/T700.jpg","gtin":"0482000100056","brand":"Tea Atelier","mpn":"MPN-5","price_minor":45000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100056","id":"T700","image_link":"https://tea.example/img/T700.jpg","item_group_id":"","link":"https://tea.example/tea/t700?sku=T700","mpn":"MPN-5","price_minor":"45000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T700","title":"Матча · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/t700?sku=T700","market":"UA","locale":"uk-UA","sku":"T700","price_minor":45000,"currency":"PLN","availability":"in_stock","schema_price_minor":45000,"schema_currency":"PLN","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":45000,"price_state":"SKIPPED","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"FAIL","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"CURRENCY_DIFF","outcome":"FAIL","priority":"P1","title":"Валюта отличается","owner":"Интеграция","expected":"UAH","actual":"Фид UAH · сайт PLN","action":"Проверьте целевую валюту, регион и правила конвертации. Суммы не сопоставлялись.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":7,"id":"T800","sku":"T800","title":"Пуэр · 200 г","category":"Чай","link":"https://tea.example/tea/t800?sku=T800","image":"https://tea.example/img/T800.jpg","gtin":"0482000100063","brand":"Tea Atelier","mpn":"MPN-6","price_minor":80000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100063","id":"T800","image_link":"https://tea.example/img/T800.jpg","item_group_id":"","link":"https://tea.example/tea/t800?sku=T800","mpn":"MPN-6","price_minor":"80000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T800","title":"Пуэр · 200 г"}},"page":{"status":404,"url":"https://tea.example/tea/t800?sku=T800"},"variant":"skipped","effective_minor":80000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"FAIL","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_GONE","outcome":"FAIL","priority":"P1","title":"Страница удалена","owner":"Витрина","expected":"HTTP 200","actual":"HTTP 404","action":"Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":8,"id":"T900","sku":"T900","title":"Ассам · 100 г","category":"Чай","link":"https://tea.example/tea/t900?sku=T900","image":"https://tea.example/img/T900.jpg","gtin":"0482000100070","brand":"Tea Atelier","mpn":"MPN-7","price_minor":33000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100070","id":"T900","image_link":"https://tea.example/img/T900.jpg","item_group_id":"","link":"https://tea.example/tea/t900?sku=T900","mpn":"MPN-7","price_minor":"33000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T900","title":"Ассам · 100 г"}},"page":{"status":403,"url":"https://tea.example/tea/t900?sku=T900"},"variant":"skipped","effective_minor":33000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"HTTP 403","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":9,"id":"M500","sku":"M500","title":"Дарджилинг · 100 г","category":"Чай","link":"https://tea.example/tea/m500?sku=M500","image":"https://tea.example/img/M500.jpg","gtin":"0482000100087","brand":"Tea Atelier","mpn":"MPN-8","price_minor":26900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100087","id":"M500","image_link":"https://tea.example/img/M500.jpg","item_group_id":"","link":"https://tea.example/tea/m500?sku=M500","mpn":"MPN-8","price_minor":"26900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M500","title":"Дарджилинг · 100 г"}},"page":{"status":0},"variant":"skipped","effective_minor":26900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"Нет снимка","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":10,"id":"M100","sku":"M100","title":"Эрл Грей · 100 г","category":"Чай","link":"https://tea.example/tea/m100?sku=M100","image":"https://tea.example/img/M100.jpg","gtin":"12345678","brand":"Tea Atelier","mpn":"MPN-9","price_minor":22000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"12345678","id":"M100","image_link":"https://tea.example/img/M100.jpg","item_group_id":"","link":"https://tea.example/tea/m100?sku=M100","mpn":"MPN-9","price_minor":"22000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M100","title":"Эрл Грей · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m100?sku=M100","market":"UA","locale":"uk-UA","sku":"M100","price_minor":22000,"currency":"UAH","availability":"in_stock","schema_price_minor":22000,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":22000,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"FAIL","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_INVALID","outcome":"FAIL","priority":"P2","title":"Некорректный GTIN","owner":"Каталог","expected":"GTIN с контрольной цифрой","actual":"12345678","action":"Проверьте длину, ведущие нули и контрольную цифру по данным производителя.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":11,"id":"M600","sku":"M600","title":"Жасмин · 100 г","category":"Чай","link":"https://tea.example/tea/m600?sku=M600","image":"https://tea.example/img/M600.jpg","gtin":"","brand":"Tea Atelier","mpn":"MPN-10","price_minor":17500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"","id":"M600","image_link":"https://tea.example/img/M600.jpg","item_group_id":"","link":"https://tea.example/tea/m600?sku=M600","mpn":"MPN-10","price_minor":"17500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M600","title":"Жасмин · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m600?sku=M600","market":"UA","locale":"uk-UA","sku":"M600","price_minor":17500,"currency":"UAH","availability":"in_stock","schema_price_minor":17500,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":17500,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_REVIEW":"REVIEW","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_REVIEW","outcome":"REVIEW","priority":"P3","title":"Не указан GTIN","owner":"Каталог","expected":"GTIN упаковки","actual":"Не указан","action":"Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":12,"id":"M200","sku":"M200","title":"Белый чай · 50 г","category":"Чай","link":"https://tea.example/tea/m200?sku=M200","image":"https://tea.example/img/M200.jpg","gtin":"0482000100117","brand":"Tea Atelier","mpn":"MPN-11","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100117","id":"M200","image_link":"https://tea.example/img/M200.jpg","item_group_id":"","link":"https://tea.example/tea/m200?sku=M200","mpn":"MPN-11","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M200","title":"Белый чай · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m200?sku=M200","market":"UA","locale":"uk-UA","sku":"M200","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":404},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"FAIL","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"IMAGE_GONE","outcome":"FAIL","priority":"P2","title":"Изображение удалено","owner":"Контент","expected":"https://tea.example/img/M200.jpg","actual":"HTTP 404","action":"Обновите URL основного фото и проверьте повторно.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":13,"id":"M300","sku":"M300","title":"Ройбуш · 100 г","category":"Чай","link":"https://tea.example/tea/m300?sku=M300","image":"https://tea.example/img/M300.jpg","gtin":"0482000100124","brand":"Tea Atelier","mpn":"MPN-12","price_minor":28900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100124","id":"M300","image_link":"https://tea.example/img/M300.jpg","item_group_id":"","link":"https://tea.example/tea/m300?sku=M300","mpn":"MPN-12","price_minor":"28900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M300","title":"Ройбуш · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m300?sku=M300","market":"UA","locale":"uk-UA","sku":"M300","price_minor":28900,"currency":"UAH","availability":"in_stock","schema_price_minor":24900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":28900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"FAIL","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SCHEMA_PRICE_DIFF","outcome":"FAIL","priority":"P2","title":"Цена в JSON-LD отличается","owner":"SEO","expected":"289,00 UAH","actual":"249,00 UAH","action":"Синхронизируйте публичную цену и разметку Offer для активного SKU.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":14,"id":"M400","sku":"M400","title":"Да Хун Пао · 100 г","category":"Чай","link":"https://tea.example/tea/m400?sku=M400","image":"https://tea.example/img/M400.jpg","gtin":"0482000100131","brand":"Tea Atelier","mpn":"MPN-13","price_minor":39900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100131","id":"M400","image_link":"https://tea.example/img/M400.jpg","item_group_id":"","link":"https://tea.example/tea/m400?sku=M400","mpn":"MPN-13","price_minor":"39900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M400","title":"Да Хун Пао · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m400?sku=M400","market":"UA","locale":"uk-UA","candidates":["M400","M401"],"price_minor":39900,"currency":"UAH","availability":"in_stock","schema_price_minor":39900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"ambiguous","effective_minor":39900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"UNKNOWN"},"findings":[{"rule":"VARIANT_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Вариант не определён","owner":"Витрина","expected":"M400","actual":"Противоречивые ключи: M400, M401","action":"Проверьте активный вариант в основном блоке покупки и готовность шаблона.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":15,"id":"DUP","sku":"DUP","title":"Чабрец · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100148","brand":"Tea Atelier","mpn":"MPN-14","price_minor":8500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100148","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-14","price_minor":"8500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Чабрец · 50 г"}},"variant":"skipped","effective_minor":8500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":16,"id":"DUP","sku":"DUP","title":"Мята · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100155","brand":"Tea Atelier","mpn":"MPN-15","price_minor":9500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100155","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-15","price_minor":"9500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Мята · 50 г"}},"variant":"skipped","effective_minor":9500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":17,"id":"M700","sku":"GABA50","title":"Габа · 50 г","category":"Чай","link":"https://tea.example/tea/m700?sku=GABA50","image":"https://tea.example/img/M700.jpg","gtin":"0482000100162","brand":"Tea Atelier","mpn":"MPN-16","price_minor":29900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100162","id":"M700","image_link":"https://tea.example/img/M700.jpg","item_group_id":"","link":"https://tea.example/tea/m700?sku=GABA50","mpn":"MPN-16","price_minor":"29900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m700?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":29900,"currency":"UAH","availability":"in_stock","schema_price_minor":29900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":29900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":18,"id":"M701","sku":"GABA50","title":"Габа · подарочная упаковка","category":"Чай","link":"https://tea.example/tea/m701?sku=GABA50","image":"https://tea.example/img/M701.jpg","gtin":"0482000100179","brand":"Tea Atelier","mpn":"MPN-17","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100179","id":"M701","image_link":"https://tea.example/img/M701.jpg","item_group_id":"","link":"https://tea.example/tea/m701?sku=GABA50","mpn":"MPN-17","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · подарочная упаковка"}},"page":{"status":200,"url":"https://tea.example/tea/m701?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]}],"events":[{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"},{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"}],"open":[{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M600","rule":"GTIN_REVIEW","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"}]};
+<script>window.REPORT={"run_id":"demo-12","snapshot_id":"demo-feed","created":"2026-12-10T10:00:00Z","started":"2026-12-10T10:00:00Z","version":"1.8.0","config":{"source":"Tea Atelier","market":"UA","locale":"uk-UA","currency":"UAH","channel":"Google","kind":"full","mode":"pages","format":"csv","encoding":"utf-8","decimal":".","delimiter":",","limit":50,"images":false,"at":"2026-12-10T10:00:00Z","id_as_sku":false},"status":"completed","summary":{"total":18,"clean":3,"failed":10,"failed_ids":9,"review":2,"unknown":3,"issues":15,"notes":1,"compared":10,"stock":11,"pages":14,"matched":11,"price_diff":1,"stock_diff":1,"gone":1},"demo":true,"done":18,"results":[{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":1,"id":"T250","sku":"T250","title":"Улун · 250 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T250","image":"https://tea.example/img/T250.jpg","gtin":"0482000100001","brand":"Tea Atelier","mpn":"MPN-0","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100001","id":"T250","image_link":"https://tea.example/img/T250.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T250","mpn":"MPN-0","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250","title":"Улун · 250 г"}},"page":{"status":200,"chain":["https://tea.example/oolong?sku=T250","https://tea.example/oolong"],"url":"https://tea.example/oolong","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"out_of_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200,"note":"Перенаправление убрало параметр sku. Активна фасовка 100 г."},"variant":"wrong","effective_minor":32900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"FAIL"},"findings":[{"rule":"VARIANT_WRONG","outcome":"FAIL","priority":"P1","title":"Открыт другой вариант","owner":"Витрина","expected":"T250","actual":"T100","action":"Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":2,"id":"T250C","sku":"T250C","title":"Улун сливочный · 250 г","category":"Улуны","link":"https://tea.example/tea/t250c?sku=T250C","image":"https://tea.example/img/T250C.jpg","gtin":"0482000100018","brand":"Tea Atelier","mpn":"MPN-1","price_minor":32900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100018","id":"T250C","image_link":"https://tea.example/img/T250C.jpg","item_group_id":"","link":"https://tea.example/tea/t250c?sku=T250C","mpn":"MPN-1","price_minor":"32900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T250C","title":"Улун сливочный · 250 г"}},"page":{"status":200,"url":"https://tea.example/tea/t250c?sku=T250C","market":"UA","locale":"uk-UA","sku":"T250C","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":32900,"price_state":"FAIL","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"FAIL","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"PRICE_DIFF","outcome":"FAIL","priority":"P1","title":"Цена отличается","owner":"Ценообразование","expected":"329,00 UAH","actual":"349,00 UAH","action":"Сверьте прайс, срок акции, кеш витрины и время экспорта. Повторите проверку того же варианта.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":3,"id":"T100","sku":"T100","title":"Улун · 100 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T100","image":"https://tea.example/img/T100.jpg","gtin":"0482000100025","brand":"Tea Atelier","mpn":"MPN-2","price_minor":14900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100025","id":"T100","image_link":"https://tea.example/img/T100.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T100","mpn":"MPN-2","price_minor":"14900","product_type":"Улуны","sale_minor":"","sale_price_effective_date":"","sku":"T100","title":"Улун · 100 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T100","market":"UA","locale":"uk-UA","sku":"T100","price_minor":14900,"currency":"UAH","availability":"in_stock","schema_price_minor":14900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":14900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":4,"id":"T500","sku":"T500","title":"Улун · 500 г","group":"OOLONG","category":"Улуны","link":"https://tea.example/oolong?sku=T500","image":"https://tea.example/img/T500.jpg","gtin":"0482000100032","brand":"Tea Atelier","mpn":"MPN-3","price_minor":59900,"sale_minor":48900,"sale_interval":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100032","id":"T500","image_link":"https://tea.example/img/T500.jpg","item_group_id":"OOLONG","link":"https://tea.example/oolong?sku=T500","mpn":"MPN-3","price_minor":"59900","product_type":"Улуны","sale_minor":"48900","sale_price_effective_date":"2026-12-01T00:00:00Z/2026-12-15T00:00:00Z","sku":"T500","title":"Улун · 500 г"}},"page":{"status":200,"url":"https://tea.example/oolong?sku=T500","market":"UA","locale":"uk-UA","sku":"T500","price_minor":48900,"currency":"UAH","availability":"in_stock","schema_price_minor":48900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":48900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":5,"id":"T600","sku":"T600","title":"Сенча · 100 г","category":"Чай","link":"https://tea.example/tea/t600?sku=T600","image":"https://tea.example/img/T600.jpg","gtin":"0482000100049","brand":"Tea Atelier","mpn":"MPN-4","price_minor":21000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100049","id":"T600","image_link":"https://tea.example/img/T600.jpg","item_group_id":"","link":"https://tea.example/tea/t600?sku=T600","mpn":"MPN-4","price_minor":"21000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T600","title":"Сенча · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/t600?sku=T600","market":"UA","locale":"uk-UA","sku":"T600","price_minor":21000,"currency":"UAH","availability":"out_of_stock","schema_price_minor":21000,"schema_currency":"UAH","schema_availability":"out_of_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":21000,"price_state":"PASS","stock_state":"FAIL","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"FAIL","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"STOCK_DIFF","outcome":"FAIL","priority":"P1","title":"Наличие отличается","owner":"Склад","expected":"in_stock","actual":"out_of_stock","action":"Сверьте остаток и возможность заказа выбранного варианта с доставкой в этот регион.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":6,"id":"T700","sku":"T700","title":"Матча · 50 г","category":"Чай","link":"https://tea.example/tea/t700?sku=T700","image":"https://tea.example/img/T700.jpg","gtin":"0482000100056","brand":"Tea Atelier","mpn":"MPN-5","price_minor":45000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100056","id":"T700","image_link":"https://tea.example/img/T700.jpg","item_group_id":"","link":"https://tea.example/tea/t700?sku=T700","mpn":"MPN-5","price_minor":"45000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T700","title":"Матча · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/t700?sku=T700","market":"UA","locale":"uk-UA","sku":"T700","price_minor":45000,"currency":"PLN","availability":"in_stock","schema_price_minor":45000,"schema_currency":"PLN","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":45000,"price_state":"SKIPPED","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"FAIL","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"CURRENCY_DIFF","outcome":"FAIL","priority":"P1","title":"Валюта отличается","owner":"Интеграция","expected":"UAH","actual":"Фид UAH · сайт PLN","action":"Проверьте целевую валюту, регион и правила конвертации. Суммы не сопоставлялись.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":7,"id":"T800","sku":"T800","title":"Пуэр · 200 г","category":"Чай","link":"https://tea.example/tea/t800?sku=T800","image":"https://tea.example/img/T800.jpg","gtin":"0482000100063","brand":"Tea Atelier","mpn":"MPN-6","price_minor":80000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100063","id":"T800","image_link":"https://tea.example/img/T800.jpg","item_group_id":"","link":"https://tea.example/tea/t800?sku=T800","mpn":"MPN-6","price_minor":"80000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T800","title":"Пуэр · 200 г"}},"page":{"status":404,"url":"https://tea.example/tea/t800?sku=T800"},"variant":"skipped","effective_minor":80000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"FAIL","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_GONE","outcome":"FAIL","priority":"P1","title":"Страница удалена","owner":"Витрина","expected":"HTTP 200","actual":"HTTP 404","action":"Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":8,"id":"T900","sku":"T900","title":"Ассам · 100 г","category":"Чай","link":"https://tea.example/tea/t900?sku=T900","image":"https://tea.example/img/T900.jpg","gtin":"0482000100070","brand":"Tea Atelier","mpn":"MPN-7","price_minor":33000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100070","id":"T900","image_link":"https://tea.example/img/T900.jpg","item_group_id":"","link":"https://tea.example/tea/t900?sku=T900","mpn":"MPN-7","price_minor":"33000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"T900","title":"Ассам · 100 г"}},"page":{"status":403,"url":"https://tea.example/tea/t900?sku=T900"},"variant":"skipped","effective_minor":33000,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"HTTP 403","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":9,"id":"M500","sku":"M500","title":"Дарджилинг · 100 г","category":"Чай","link":"https://tea.example/tea/m500?sku=M500","image":"https://tea.example/img/M500.jpg","gtin":"0482000100087","brand":"Tea Atelier","mpn":"MPN-8","price_minor":26900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100087","id":"M500","image_link":"https://tea.example/img/M500.jpg","item_group_id":"","link":"https://tea.example/tea/m500?sku=M500","mpn":"MPN-8","price_minor":"26900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M500","title":"Дарджилинг · 100 г"}},"page":{"status":0},"variant":"skipped","effective_minor":26900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","MPN_REVIEW":"PASS","PAGE_UNKNOWN":"UNKNOWN","SKU_REVIEW":"PASS"},"findings":[{"rule":"PAGE_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Страница не проверена","owner":"Витрина","expected":"Доступная страница","actual":"Нет снимка","action":"Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":10,"id":"M100","sku":"M100","title":"Эрл Грей · 100 г","category":"Чай","link":"https://tea.example/tea/m100?sku=M100","image":"https://tea.example/img/M100.jpg","gtin":"12345678","brand":"Tea Atelier","mpn":"MPN-9","price_minor":22000,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"12345678","id":"M100","image_link":"https://tea.example/img/M100.jpg","item_group_id":"","link":"https://tea.example/tea/m100?sku=M100","mpn":"MPN-9","price_minor":"22000","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M100","title":"Эрл Грей · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m100?sku=M100","market":"UA","locale":"uk-UA","sku":"M100","price_minor":22000,"currency":"UAH","availability":"in_stock","schema_price_minor":22000,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":22000,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"FAIL","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_INVALID","outcome":"FAIL","priority":"P2","title":"Некорректный GTIN","owner":"Каталог","expected":"GTIN с контрольной цифрой","actual":"12345678","action":"Проверьте длину, ведущие нули и контрольную цифру по данным производителя.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":11,"id":"M600","sku":"M600","title":"Жасмин · 100 г","category":"Чай","link":"https://tea.example/tea/m600?sku=M600","image":"https://tea.example/img/M600.jpg","gtin":"","brand":"Tea Atelier","mpn":"MPN-10","price_minor":17500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"","id":"M600","image_link":"https://tea.example/img/M600.jpg","item_group_id":"","link":"https://tea.example/tea/m600?sku=M600","mpn":"MPN-10","price_minor":"17500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M600","title":"Жасмин · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m600?sku=M600","market":"UA","locale":"uk-UA","sku":"M600","price_minor":17500,"currency":"UAH","availability":"in_stock","schema_price_minor":17500,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":17500,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_REVIEW":"NOTE","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"GTIN_REVIEW","outcome":"NOTE","priority":"P3","title":"Не указан GTIN","owner":"Каталог","expected":"GTIN упаковки","actual":"Не указан","action":"Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN."}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":12,"id":"M200","sku":"M200","title":"Белый чай · 50 г","category":"Чай","link":"https://tea.example/tea/m200?sku=M200","image":"https://tea.example/img/M200.jpg","gtin":"0482000100117","brand":"Tea Atelier","mpn":"MPN-11","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100117","id":"M200","image_link":"https://tea.example/img/M200.jpg","item_group_id":"","link":"https://tea.example/tea/m200?sku=M200","mpn":"MPN-11","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M200","title":"Белый чай · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m200?sku=M200","market":"UA","locale":"uk-UA","sku":"M200","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":404},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"FAIL","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"IMAGE_GONE","outcome":"FAIL","priority":"P2","title":"Изображение удалено","owner":"Контент","expected":"https://tea.example/img/M200.jpg","actual":"HTTP 404","action":"Обновите URL основного фото и проверьте повторно.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":13,"id":"M300","sku":"M300","title":"Ройбуш · 100 г","category":"Чай","link":"https://tea.example/tea/m300?sku=M300","image":"https://tea.example/img/M300.jpg","gtin":"0482000100124","brand":"Tea Atelier","mpn":"MPN-12","price_minor":28900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100124","id":"M300","image_link":"https://tea.example/img/M300.jpg","item_group_id":"","link":"https://tea.example/tea/m300?sku=M300","mpn":"MPN-12","price_minor":"28900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M300","title":"Ройбуш · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m300?sku=M300","market":"UA","locale":"uk-UA","sku":"M300","price_minor":28900,"currency":"UAH","availability":"in_stock","schema_price_minor":24900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":28900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"FAIL","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"PASS","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SCHEMA_PRICE_DIFF","outcome":"FAIL","priority":"P2","title":"Цена в JSON-LD отличается","owner":"SEO","expected":"289,00 UAH","actual":"249,00 UAH","action":"Синхронизируйте публичную цену и разметку Offer для активного SKU.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":14,"id":"M400","sku":"M400","title":"Да Хун Пао · 100 г","category":"Чай","link":"https://tea.example/tea/m400?sku=M400","image":"https://tea.example/img/M400.jpg","gtin":"0482000100131","brand":"Tea Atelier","mpn":"MPN-13","price_minor":39900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100131","id":"M400","image_link":"https://tea.example/img/M400.jpg","item_group_id":"","link":"https://tea.example/tea/m400?sku=M400","mpn":"MPN-13","price_minor":"39900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"M400","title":"Да Хун Пао · 100 г"}},"page":{"status":200,"url":"https://tea.example/tea/m400?sku=M400","market":"UA","locale":"uk-UA","candidates":["M400","M401"],"price_minor":39900,"currency":"UAH","availability":"in_stock","schema_price_minor":39900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"ambiguous","effective_minor":39900,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"CONTEXT_UNKNOWN":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","SKU_REVIEW":"PASS","VARIANT_UNKNOWN":"UNKNOWN"},"findings":[{"rule":"VARIANT_UNKNOWN","outcome":"UNKNOWN","priority":"P2","title":"Вариант не определён","owner":"Витрина","expected":"M400","actual":"Противоречивые ключи: M400, M401","action":"Проверьте активный вариант в основном блоке покупки и готовность шаблона.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":15,"id":"DUP","sku":"DUP","title":"Чабрец · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100148","brand":"Tea Atelier","mpn":"MPN-14","price_minor":8500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100148","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-14","price_minor":"8500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Чабрец · 50 г"}},"variant":"skipped","effective_minor":8500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":16,"id":"DUP","sku":"DUP","title":"Мята · 50 г","category":"Чай","link":"https://tea.example/tea/dup?sku=DUP","image":"https://tea.example/img/DUP.jpg","gtin":"0482000100155","brand":"Tea Atelier","mpn":"MPN-15","price_minor":9500,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100155","id":"DUP","image_link":"https://tea.example/img/DUP.jpg","item_group_id":"","link":"https://tea.example/tea/dup?sku=DUP","mpn":"MPN-15","price_minor":"9500","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"DUP","title":"Мята · 50 г"}},"variant":"skipped","effective_minor":9500,"price_state":"SKIPPED","stock_state":"SKIPPED","checks":{"FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"FAIL","MPN_REVIEW":"PASS","SKU_REVIEW":"PASS"},"findings":[{"rule":"ID_DUP","outcome":"FAIL","priority":"P1","title":"ID повторяется","owner":"Каталог","expected":"Уникальный ID","actual":"DUP × 2","action":"Разделите записи или устраните повтор. Сохраните стабильный ID каждого предложения.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":17,"id":"M700","sku":"GABA50","title":"Габа · 50 г","category":"Чай","link":"https://tea.example/tea/m700?sku=GABA50","image":"https://tea.example/img/M700.jpg","gtin":"0482000100162","brand":"Tea Atelier","mpn":"MPN-16","price_minor":29900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100162","id":"M700","image_link":"https://tea.example/img/M700.jpg","item_group_id":"","link":"https://tea.example/tea/m700?sku=GABA50","mpn":"MPN-16","price_minor":"29900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · 50 г"}},"page":{"status":200,"url":"https://tea.example/tea/m700?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":29900,"currency":"UAH","availability":"in_stock","schema_price_minor":29900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":29900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]},{"comparison_at":"2026-12-10T10:00:00Z","offer":{"row":18,"id":"M701","sku":"GABA50","title":"Габа · подарочная упаковка","category":"Чай","link":"https://tea.example/tea/m701?sku=GABA50","image":"https://tea.example/img/M701.jpg","gtin":"0482000100179","brand":"Tea Atelier","mpn":"MPN-17","price_minor":34900,"currency":"UAH","availability":"in_stock","raw":{"availability":"in_stock","brand":"Tea Atelier","currency":"UAH","gtin":"0482000100179","id":"M701","image_link":"https://tea.example/img/M701.jpg","item_group_id":"","link":"https://tea.example/tea/m701?sku=GABA50","mpn":"MPN-17","price_minor":"34900","product_type":"Чай","sale_minor":"","sale_price_effective_date":"","sku":"GABA50","title":"Габа · подарочная упаковка"}},"page":{"status":200,"url":"https://tea.example/tea/m701?sku=GABA50","market":"UA","locale":"uk-UA","sku":"GABA50","price_minor":34900,"currency":"UAH","availability":"in_stock","schema_price_minor":34900,"schema_currency":"UAH","schema_availability":"in_stock","schema_path":"Product.offers[0]","image_status":200},"variant":"exact","effective_minor":34900,"price_state":"PASS","stock_state":"PASS","checks":{"CONTEXT_UNKNOWN":"PASS","CURRENCY_DIFF":"PASS","FIELD_INVALID":"PASS","GTIN_INVALID":"PASS","GTIN_REVIEW":"PASS","ID_DUP":"PASS","IMAGE_GONE":"PASS","IMAGE_UNKNOWN":"PASS","LANG_REVIEW":"PASS","MARKET_DIFF":"PASS","MPN_REVIEW":"PASS","PAGE_GONE":"PASS","PAGE_UNKNOWN":"PASS","PRICE_DIFF":"PASS","PRICE_UNKNOWN":"PASS","SCHEMA_PRICE_DIFF":"PASS","SCHEMA_REVIEW":"PASS","SCHEMA_STOCK_DIFF":"PASS","SKU_REVIEW":"REVIEW","STOCK_DIFF":"PASS","STOCK_UNKNOWN":"PASS","VARIANT_UNKNOWN":"PASS","VARIANT_WRONG":"PASS"},"findings":[{"rule":"SKU_REVIEW","outcome":"REVIEW","priority":"P3","title":"Общий SKU у разных ID","owner":"Каталог","expected":"Один SKU на ID","actual":"GABA50","action":"Сверьте упаковку, набор и смысл SKU в этом источнике.","change":"first"}]}],"events":[{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"},{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"}],"open":[{"id":"T250","rule":"VARIANT_WRONG","change":"first"},{"id":"T250C","rule":"PRICE_DIFF","change":"first"},{"id":"T600","rule":"STOCK_DIFF","change":"first"},{"id":"T700","rule":"CURRENCY_DIFF","change":"first"},{"id":"T800","rule":"PAGE_GONE","change":"first"},{"id":"T900","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M500","rule":"PAGE_UNKNOWN","change":"first"},{"id":"M100","rule":"GTIN_INVALID","change":"first"},{"id":"M200","rule":"IMAGE_GONE","change":"first"},{"id":"M300","rule":"SCHEMA_PRICE_DIFF","change":"first"},{"id":"M400","rule":"VARIANT_UNKNOWN","change":"first"},{"id":"DUP","rule":"ID_DUP","change":"first"},{"id":"M700","rule":"SKU_REVIEW","change":"first"},{"id":"M701","rule":"SKU_REVIEW","change":"first"}]};
 "use strict";
 const $ = (s) => document.querySelector(s),
   root = $("#root"),
@@ -3008,6 +3105,7 @@ const labels = {
   cancelled: "Остановлен",
   FAIL: "Ошибка",
   REVIEW: "Проверить",
+  NOTE: "Примечание",
   UNKNOWN: "Нет данных",
   SKIPPED: "Пропущено",
   PASS: "Совпадает",
@@ -3060,6 +3158,17 @@ const date = (v) =>
         })
         .replace(/ [гр]\./, "") + " UTC"
     : "—";
+// A count with its noun: "предложение|предложения|предложений".
+const plural = (n, forms) => {
+  const form = t(forms).split("|"),
+    ten = n % 10,
+    hundred = n % 100;
+  let i = 2;
+  if (lang === "en") i = n === 1 ? 0 : 2;
+  else if (ten === 1 && hundred !== 11) i = 0;
+  else if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) i = 1;
+  return fmt(n) + " " + form[i];
+};
 const kv = (obj) =>
   "<dl>" +
   Object.entries(obj)
@@ -3218,7 +3327,12 @@ function render() {
   r.results = r.results || [];
   all = r.results
     .flatMap((x) => x.findings.map((f) => ({ x, f })))
-    .sort((a, b) => a.f.priority.localeCompare(b.f.priority) || a.x.offer.row - b.x.offer.row);
+    .sort(
+      (a, b) =>
+        a.f.priority.localeCompare(b.f.priority) ||
+        noticed(a.f.rule) - noticed(b.f.rule) ||
+        a.x.offer.row - b.x.offer.row,
+    );
   const el = $("#content");
   if (tab === "overview")
     el.innerHTML = r.unavailable
@@ -3338,7 +3452,7 @@ function overview() {
  </div>
  <div class="lower-grid">
  <section class="card priorities"><div class="cardhead"><h2>${t("Приоритетные проблемы")}</h2>${act("tab-issues", t("Все {}", fmt(z.issues)) + " " + icon("arrow"), "", "plain")}</div>
- ${issueTable(all.slice(0, 5), true)}</section>
+ ${issueTable(groups(all.filter(isIssue)).slice(0, 5), true)}${notes(all)}</section>
  <section class="card panel coverage"><div class="row between"><h2>${t("Охват проверок")}</h2>${toolButton("tab-coverage", "launch", t("Подробное покрытие"))}</div>
  <div class="bars">${bars
    .map(
@@ -3360,6 +3474,31 @@ function problemIcon(rule) {
   if (rule.includes("PAGE") || rule.includes("IMAGE")) return "broken";
   return "file";
 }
+// What the buyer notices first. The client report keeps the same order in report_pdf.go.
+const buyerSees = ["PRICE_DIFF", "VARIANT_WRONG", "STOCK_DIFF", "CURRENCY_DIFF", "MARKET_DIFF", "PAGE_GONE"];
+const noticed = (rule) => (buyerSees.includes(rule) ? buyerSees.indexOf(rule) : buyerSees.length);
+// Advice about the catalogue does not change the status of an offer.
+const isIssue = ({ f }) => f.outcome !== "NOTE";
+// One row for a rule, however many offers it touches. The widest go first among equals.
+function groups(list) {
+  const rules = new Map();
+  for (const item of list) {
+    if (rules.has(item.f.rule)) rules.get(item.f.rule).same.push(item);
+    else rules.set(item.f.rule, { ...item, same: [item] });
+  }
+  return [...rules.values()].sort(
+    (a, b) =>
+      a.f.priority.localeCompare(b.f.priority) ||
+      noticed(a.f.rule) - noticed(b.f.rule) ||
+      b.same.length - a.same.length,
+  );
+}
+function notes(list) {
+  const rows = groups(list.filter((item) => !isIssue(item)));
+  if (!rows.length) return "";
+  return `<div class="notes"><span class="picon">${icon("info")}</span><div><b>${t("Примечания о каталоге")}</b><small>${t("Не влияют на статус предложений")}</small></div>
+ <div class="notelist">${rows.map(({ f, same }) => `<button data-act="rule-${esc(f.rule)}">${esc(said(f.title))}<b>${fmt(same.length)}</b>${icon("right", "chev")}</button>`).join("")}</div></div>`;
+}
 function issueTable(list, compact = false) {
   if (!list.length)
     return (
@@ -3373,15 +3512,24 @@ function issueTable(list, compact = false) {
       ...(compact ? [] : [t("Ответственный"), t("Статус")]),
       "",
     ],
-    list.map(
-      ({ x, f }) => `<tr data-row="${x.offer.row}">
- <td><button class="problem" data-row="${x.offer.row}"><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
+    list.map(({ x, f, same = [] }) => {
+      const many = same.length > 1,
+        target = many ? `data-act="rule-${esc(f.rule)}"` : `data-row="${x.offer.row}"`,
+        ids = same.slice(0, 4).map((item) => item.x.offer.id || "#" + item.x.offer.row);
+      const offer = many
+        ? [
+            plural(same.length, "предложение|предложения|предложений"),
+            ids.join(", ") + (same.length > ids.length ? "…" : ""),
+          ]
+        : [x.offer.id || "—", named(x.offer.title)];
+      return `<tr ${target}>
+ <td><button class="problem" ${target}><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
  <span class="problemText"><b>${esc(said(f.title))}</b><code>${esc(f.rule)}</code></span></button></td>
- <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(named(x.offer.title))}</small></td>
+ <td class="offer"><b>${esc(offer[0])}</b><small>${esc(offer[1])}</small></td>
  <td class="prio">${badge(f.priority)}</td>
  ${compact ? "" : `<td>${esc(said(f.owner))}</td><td>${badge(f.outcome)}</td>`}
- <td class="to">${icon("right", "chev")}</td></tr>`,
-    ),
+ <td class="to">${icon("right", "chev")}</td></tr>`;
+    }),
   );
 }
 
@@ -3412,7 +3560,7 @@ function searchDialog() {
       other = [];
     const limit = 9;
     for (const x of r.results) {
-      if (!q && x.findings.length === 0) continue;
+      if (!q && rowState(x) === "CLEAN") continue;
       const o = x.offer;
       const group = q && o.id.toLowerCase() === q ? ids : q && o.sku.toLowerCase() === q ? skus : other;
       if (group.length >= limit) continue;
@@ -3552,8 +3700,14 @@ function updateTable() {
         [o[k], x[k], f[k]].includes(v),
     );
   });
-  const n = list.length,
-    pages = Math.max(1, Math.ceil(n / 30));
+  // The list starts with one row for a rule. A rule or a search opens the offers behind it.
+  const flat = tab !== "issues" || filters.rule || filters.q,
+    shown = tab === "issues" && !flat && filters.outcome !== "NOTE" ? list.filter(isIssue) : list,
+    advice = shown === list ? "" : notes(list);
+  const n = shown.length;
+  list = flat ? shown : groups(shown);
+  const rules = flat ? 0 : list.length,
+    pages = Math.max(1, Math.ceil(list.length / 30));
   listPage = Math.max(1, Math.min(pages, listPage));
   list = list.slice((listPage - 1) * 30, listPage * 30);
   const variant = tab === "variants";
@@ -3588,7 +3742,7 @@ function updateTable() {
                     esc(money(x.effective_minor, o.currency)),
                     esc(x.variant === "exact" && !p.price_note ? money(p.price_minor, p.currency) : "—"),
                     esc(label(o.availability) || "—"),
-                    fmt(x.findings.length),
+                    fmt(x.findings.filter((f) => isIssue({ f })).length),
                   ];
               return (
                 '<tr data-row="' +
@@ -3610,8 +3764,10 @@ function updateTable() {
         : '<div class="empty">' + t("Совпадений нет") + "</div>";
   $("#rows").innerHTML =
     body +
+    advice +
     '<div class="paging"><small>' +
     t("Найдено {}", fmt(n)) +
+    (rules && rules < n ? " · " + t("Групп: {}", fmt(rules)) : "") +
     '</small><span class="push"></span>' +
     act("prev", "←") +
     listPage +
@@ -3666,7 +3822,7 @@ function details(n) {
               [t("Получено")]: said(f.actual),
               ...(f.rule === "PRICE_DIFF" ? { [t("Разница")]: d } : {}),
               [t("Ответственный")]: said(f.owner),
-              [t("Динамика")]: label(f.change),
+              ...(f.change ? { [t("Динамика")]: label(f.change) } : {}),
             }) +
             '<div class="notice">' +
             esc(said(f.action)) +
@@ -3735,7 +3891,7 @@ function coverage() {
     [t("Отличается цена"), z.price_diff, z.compared, t("Сопоставимые цены")],
     [t("Отличается наличие"), z.stock_diff, z.stock, t("Сопоставимые статусы")],
     [t("Страница удалена"), z.gone, z.pages, t("Ответы 200, 404 и 410")],
-    [t("Нет GTIN"), all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, t("Обработанные строки")],
+    [t("Нет GTIN"), r.results.filter((x) => !x.offer.gtin).length, r.done, t("Обработанные строки")],
   ];
   return (
     '<div class="card"><div class="cardhead"><h2>' +
@@ -3872,12 +4028,15 @@ function help() {
       kv({
         [t("Ошибка")]: t("Есть подтверждённый конфликт, например другой SKU или неверный GTIN."),
         [t("Нет данных")]: t("Не удалось проверить страницу, регион или конкретное поле."),
-        [t("Проверить")]: t("Нужна ручная проверка. Например, не у всех товаров есть GTIN."),
+        [t("Проверить")]: t("Нужна ручная проверка. Например, язык страницы отличается от целевого."),
+        [t("Примечание")]: t(
+          "Совет по каталогу, который не меняет статус товара. Например, не у всех товаров есть GTIN.",
+        ),
         [t("Пропущено")]: t("Не выполнено условие сравнения."),
         [t("Без замечаний")]: t("Нет замечаний в рамках выполненных проверок."),
       }) +
       p(
-        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.",
+        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. Одинаковые замечания собраны в одну строку. Нажмите её, чтобы увидеть все товары.",
       ) +
       p("P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация."),
   );
@@ -3929,14 +4088,82 @@ function exportMenu() {
             "</a>";
     })
     .join("");
+  const pdf = (sub) =>
+    icon("file") + "<div><b>" + t("Отчёт для клиента (PDF)") + "</b><small>" + sub + "</small></div>";
+  // A copy of a report has no server behind it. The demo shows a ready file instead.
+  const client = !offline
+    ? '<button class="choice" data-act="client">' +
+      pdf(t("Ошибки, что исправить и ваш контакт")) +
+      "</button>"
+    : r.demo
+      ? `<a class="btn choice" target="_blank" rel="noreferrer" href="${sample()}">${pdf(t("Готовый пример на вымышленном магазине"))}</a>`
+      : "";
   dialog(
     t("Экспорт отчёта"),
-    opts +
-      act("print", t("Печать текущей вкладки / PDF"), "file", "plain") +
+    client +
+      opts +
+      act("print", t("Печать текущей вкладки"), "file", "plain") +
       '<p class="fine">' +
       t("Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.") +
       "</p>",
   );
+}
+const sample = () =>
+  "https://igor-zatochniy.github.io/ecom-feed-auditor/sample-report-" +
+  (lang === "en" ? "en" : "uk") +
+  ".pdf";
+// The name and the contacts go into every report of the same person, so the browser remembers them.
+const AUTHOR_KEY = "feed-auditor-author";
+function clientReport() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(AUTHOR_KEY)) || {};
+  } catch {}
+  const field = (title, name, value, max, hint = "") =>
+    `<label>${title}<input name="${name}" maxlength="${max}" value="${esc(value)}" placeholder="${esc(hint)}"></label>`;
+  dialog(
+    t("Отчёт для клиента"),
+    '<form id="client">' +
+      field(t("Название магазина"), "store", r.config.source, 120) +
+      field(t("Кто подготовил"), "author", saved.author, 80, t("Имя или компания")) +
+      field(t("Контакты через запятую"), "contact", saved.contact, 160, t("t.me/имя, почта или телефон")) +
+      '<p class="fine">' +
+      t("Имя и контакты остаются в этом браузере и попадают только в PDF.") +
+      '</p><div class="error" role="alert"></div><button class="primary" type="submit">' +
+      icon("download") +
+      t("Скачать PDF") +
+      "</button></form>",
+  );
+  const form = $("#client");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)),
+      button = form.querySelector("button"),
+      name = r.config.source,
+      day = r.started.slice(0, 10);
+    try {
+      localStorage.setItem(AUTHOR_KEY, JSON.stringify({ author: d.author, contact: d.contact }));
+    } catch {}
+    button.disabled = true;
+    try {
+      const query = new URLSearchParams({ format: "pdf", lang, ...d });
+      const res = await fetch(api + "audits/" + r.run_id + "/export?" + query);
+      if (!res.ok) throw Error(said((await res.json()).error) || t("Ошибка запроса"));
+      const title = (d.store || name).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+      download(await res.blob(), ["feed-report", title, day].filter(Boolean).join("-") + ".pdf");
+      if (form.isConnected) modal.close();
+    } catch (err) {
+      form.querySelector(".error").textContent = err.message;
+      button.disabled = false;
+    }
+  };
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 // Only the texts of the auditor change their language. Data from the feed and the pages stays as it came.
 function translated(key, value) {
@@ -4010,12 +4237,7 @@ function save(kind) {
     doc.querySelector("dialog").innerHTML = "";
     payload = "<!DOCTYPE html>" + doc.outerHTML;
   }
-  const u = URL.createObjectURL(new Blob([payload], { type: "application/octet-stream" }));
-  let a = document.createElement("a");
-  a.download = "feed-audit." + kind;
-  a.href = u;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 1000);
+  download(new Blob([payload], { type: "application/octet-stream" }), "feed-audit." + kind);
 }
 function newAudit() {
   const c = r.demo
@@ -4350,6 +4572,8 @@ document.addEventListener("click", async (e) => {
     if (a.startsWith("status-")) return openList("offers", { rowState: a.slice(7) });
     if (a === "metric-compared") return openList("offers", { price_state: "COMPARED" });
     if (a === "metric-prices") return openList("issues", { rule: "PRICE_DIFF" });
+    if (a.startsWith("rule-"))
+      return openList("issues", { ...(tab === "issues" ? filters : {}), rule: a.slice(5) });
     if (a.startsWith("tab-")) {
       modal.close();
       tab = a.slice(4);
@@ -4368,6 +4592,7 @@ document.addEventListener("click", async (e) => {
     else if (a === "help") help();
     else if (a === "about") about();
     else if (a === "export") exportMenu();
+    else if (a === "client") clientReport();
     else if (a === "print") {
       modal.close();
       window.print();

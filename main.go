@@ -94,15 +94,21 @@ func main() {
 		pages := f.String("pages", "", "снимки страниц JSON")
 		at := f.String("at", "", "время RFC3339")
 		profile := f.String("config", "", "профиль JSON")
-		format := f.String("format", "json", "json, html, csv")
+		format := f.String("format", "json", "json, html, csv, pdf")
 		out := f.String("out", "", "файл отчёта")
-		lang := f.String("lang", "", "язык отчёта HTML: uk, en, ru")
+		lang := f.String("lang", "", "язык отчёта HTML или PDF: uk, en, ru")
+		store := f.String("store", "", "название магазина в PDF")
+		author := f.String("author", "", "кто подготовил отчёт PDF")
+		contact := f.String("contact", "", "контакты в PDF через запятую")
 		f.Parse(args)
-		if cmd == "showcase" {
+		if cmd == "showcase" && *format != "pdf" {
 			*format = "html"
 		}
-		if *format != "csv" && *format != "json" && *format != "html" {
-			log.Fatal("выберите csv, json или html")
+		if *format != "csv" && *format != "json" && *format != "html" && *format != "pdf" {
+			log.Fatal("выберите csv, json, html или pdf")
+		}
+		if *format == "pdf" && *out == "" {
+			log.Fatal("укажите файл для PDF в -out")
 		}
 		if *lang != "" && *lang != "uk" && *lang != "en" && *lang != "ru" {
 			log.Fatal("выберите язык отчёта: uk, en или ru")
@@ -150,7 +156,7 @@ func main() {
 			h.Created = demoTime
 		}
 		report := audit(context.Background(), h, s, nil, nil)
-		report.Language = *lang
+		report.Language, report.Store, report.Author, report.Contact = *lang, *store, *author, *contact
 		if *out == "" {
 			check(export(os.Stdout, report, *format))
 		} else {
@@ -267,6 +273,13 @@ func export(w io.Writer, r *Report, format string) error {
 		}
 		c.Flush()
 		return c.Error()
+	case "pdf":
+		b, err := clientReport(r)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(b)
+		return err
 	case "html":
 		body, _ := files.ReadFile("web/index.html")
 		css, _ := files.ReadFile("web/style.css")
@@ -302,5 +315,5 @@ func export(w io.Writer, r *Report, format string) error {
 		_, e = io.WriteString(w, html)
 		return e
 	}
-	return fmt.Errorf("выберите csv, json или html")
+	return fmt.Errorf("выберите csv, json, html или pdf")
 }

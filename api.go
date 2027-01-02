@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 const api = "/v1/projects/local/"
@@ -335,7 +336,7 @@ func (a *app) report(w http.ResponseWriter, r *http.Request) {
 	switch view {
 	case "export":
 		format := q.Get("format")
-		mime := map[string]string{"json": "application/json", "html": "text/html", "csv": "text/csv"}[format]
+		mime := map[string]string{"json": "application/json", "html": "text/html", "csv": "text/csv", "pdf": "application/pdf"}[format]
 		if mime == "" {
 			problem(w, 400, "Недопустимый формат")
 			return
@@ -343,8 +344,17 @@ func (a *app) report(w http.ResponseWriter, r *http.Request) {
 		if lang := q.Get("lang"); lang == "uk" || lang == "en" || lang == "ru" {
 			rep.Language = lang
 		}
+		if format == "pdf" {
+			rep.Store, rep.Author, rep.Contact = q.Get("store"), q.Get("author"), q.Get("contact")
+			if utf8.RuneCountInString(rep.Store) > 120 || utf8.RuneCountInString(rep.Author) > 80 || utf8.RuneCountInString(rep.Contact) > 160 {
+				problem(w, 400, "Слишком длинное название магазина, имя или контакт")
+				return
+			}
+		} else {
+			mime += "; charset=utf-8"
+		}
 		w.Header().Set("Content-Disposition", "attachment; filename=feed-"+rep.ID+"."+format)
-		w.Header().Set("Content-Type", mime+"; charset=utf-8")
+		w.Header().Set("Content-Type", mime)
 		_ = export(w, &rep, format)
 	case "report":
 		reply(w, 200, rep)

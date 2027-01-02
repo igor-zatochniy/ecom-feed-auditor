@@ -542,6 +542,7 @@ h3 {
   color: #966511;
   background: #fff3d8;
 }
+.NOTE,
 .UNKNOWN,
 .P3,
 .unknown,
@@ -922,11 +923,11 @@ td code {
 td .plain {
   font-size: 13px;
 }
-tr[data-row],
+tr:is([data-row], [data-act]),
 tr[data-run] {
   cursor: pointer;
 }
-tr[data-row]:hover,
+tr:is([data-row], [data-act]):hover,
 tr[data-run]:hover {
   background: #f2fbf8;
 }
@@ -1248,6 +1249,39 @@ button.problem:not(:disabled):hover {
   height: 18px;
   stroke-width: 1.75;
 }
+#client label {
+  margin-bottom: 15px;
+}
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 13px;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+}
+.notes b {
+  font-size: 13.5px;
+  font-weight: 570;
+}
+.notes small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.notelist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.notelist button {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: normal;
+  text-align: left;
+}
 td.offer {
   min-width: 120px;
   max-width: 190px;
@@ -1255,14 +1289,14 @@ td.offer {
 td .chev {
   color: #91a09e;
 }
-tr[data-row]:hover .chev {
+tr:is([data-row], [data-act]):hover .chev {
   color: var(--accent);
   transform: translateX(2px);
 }
-tr[data-row]:hover .problemText b {
+tr:is([data-row], [data-act]):hover .problemText b {
   color: var(--green);
 }
-tr[data-row]:hover,
+tr:is([data-row], [data-act]):hover,
 tr[data-run]:hover {
   background-color: #f6faf8;
 }
@@ -1906,7 +1940,7 @@ button.match > svg {
   .priorities td {
     display: block;
   }
-  .priorities tr[data-row] {
+  .priorities tr:is([data-row], [data-act]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "issue priority" "offer priority";
@@ -2171,6 +2205,10 @@ button.match > svg {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .priorities tr[data-act] td.offer b {
+    flex: none;
+    max-width: none;
   }
   #content .priorities td.offer small {
     overflow: hidden;

@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "1.7.0"
+const version = "1.8.0"
 const maxFile = 32 << 20
 const maxRows = 100000
 
@@ -171,6 +171,7 @@ type Summary struct {
 	Review    int `json:"review"`
 	Unknown   int `json:"unknown"`
 	Issues    int `json:"issues"`
+	Notes     int `json:"notes"` // Advice about the catalogue, which does not change the status of an offer.
 	Compared  int `json:"compared"`
 	Stock     int `json:"stock"`
 	Pages     int `json:"pages"`
@@ -201,7 +202,10 @@ type Head struct {
 }
 type Report struct {
 	Head
-	Language string   `json:"-"` // of an HTML copy, chosen by its author
+	Language string   `json:"-"` // of an HTML copy or a client report, chosen by its author
+	Store    string   `json:"-"` // these three stand in a client report only
+	Author   string   `json:"-"`
+	Contact  string   `json:"-"`
 	Results  []Result `json:"results"`
 	Events   []Event  `json:"events"`
 	Open     []Event  `json:"open,omitempty"`

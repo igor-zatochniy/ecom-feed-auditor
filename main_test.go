@@ -20,7 +20,7 @@ func TestAcceptance(t *testing.T) {
 	s := demo()
 	r := runDemo(s, nil)
 	want := []string{"VARIANT_WRONG", "PRICE_DIFF", "", "", "STOCK_DIFF", "CURRENCY_DIFF", "PAGE_GONE", "PAGE_UNKNOWN", "PAGE_UNKNOWN", "GTIN_INVALID", "GTIN_REVIEW", "IMAGE_GONE", "SCHEMA_PRICE_DIFF", "VARIANT_UNKNOWN", "ID_DUP", "ID_DUP", "SKU_REVIEW", "SKU_REVIEW"}
-	if r.Summary.Total != 18 || r.Summary.Issues != 16 || r.Summary.Clean != 2 || r.Summary.FailedIDs != 9 || r.Summary.Compared != 10 || r.Summary.Stock != 11 {
+	if r.Summary.Total != 18 || r.Summary.Issues != 15 || r.Summary.Notes != 1 || r.Summary.Clean != 3 || r.Summary.FailedIDs != 9 || r.Summary.Compared != 10 || r.Summary.Stock != 11 {
 		t.Fatal(r.Summary)
 	}
 	for i, x := range r.Results {
@@ -238,5 +238,29 @@ func TestServer(t *testing.T) {
 	var copy Report
 	if e := st.get("audit_reports", heads[0].ID, &copy); e != nil || !reflect.DeepEqual(copy.Summary, heads[0].Summary) {
 		t.Fatal(fmt.Sprint(e))
+	}
+}
+
+func TestNotesKeepOfferClean(t *testing.T) {
+	for _, c := range []struct{ gtin, mpn, rule string }{{"", "", "MPN_REVIEW"}, {"", "A-1", "GTIN_REVIEW"}, {"4006381333931", "", ""}} {
+		config := defaults()
+		feed := "id,title,link,image_link,price,availability,gtin,mpn\n1,Tea,https://tea.example/1,https://tea.example/1.jpg,100 UAH,in_stock," + c.gtin + "," + c.mpn
+		s, err := readFeed([]byte(feed), config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := audit(context.Background(), begin(s), s, nil, nil)
+		next := audit(context.Background(), begin(s), s, r, nil)
+		found := ""
+		for _, f := range r.Results[0].Findings {
+			found += f.Rule
+		}
+		notes := 1
+		if c.rule == "" {
+			notes = 0
+		}
+		if z := r.Summary; found != c.rule || z.Notes != notes || z.Issues != 0 || z.Clean != 1 || len(r.Events)+len(next.Events) != 0 {
+			t.Errorf("%+v: %s %+v, events %d and %d", c, found, z, len(r.Events), len(next.Events))
+		}
 	}
 }

@@ -83,6 +83,45 @@ async function testDashboard() {
         "Overflow at " + width,
       );
     }
+
+    // One rule on many offers is one row, and missing codes are notes that leave an offer clean.
+    await page.evaluate(() => {
+      const r = window.REPORT;
+      const finding = (rule, outcome, priority) => ({
+        rule,
+        outcome,
+        priority,
+        title: rule,
+        owner: "",
+        action: "",
+      });
+      r.results.forEach((x, i) => {
+        x.findings = [finding("MPN_REVIEW", "NOTE", "P3")];
+        if (i === 0) x.findings.push(finding("ID_DUP", "FAIL", "P1"));
+        if (i > 20) x.findings.push(finding("PRICE_DIFF", "FAIL", "P1"));
+      });
+      Object.assign(r.summary, { issues: 16, notes: 36, clean: 20, failed: 16 });
+    });
+    await page.setViewportSize({ width: 1366, height: 840 });
+    await act("tab-overview");
+    assert.equal(await page.locator(".priorities tbody tr").count(), 2);
+    assert.match(await page.innerText(".priorities tbody tr >> nth=0"), /PRICE_DIFF\s+15 пропозицій/);
+    assert.match(await page.innerText(".priorities .notes"), /MPN_REVIEW\s*36/);
+    await act("status-CLEAN");
+    assert.match(await page.innerText(".paging small"), /20$/);
+    await act("tab-issues");
+    assert.match(await page.innerText(".paging small"), /16 .*: 2$/);
+    await page.click('#rows tr[data-act="rule-PRICE_DIFF"]');
+    assert.equal(await read("rule"), "PRICE_DIFF");
+    assert.equal(await page.locator("#rows tbody tr").count(), 15);
+    await act("reset");
+    await page.click(".notes button");
+    assert.match(await page.innerText(".paging small"), /36$/);
+    for (const width of [1024, 390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => openList("issues", {}));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    }
     assert.deepEqual(errors, []);
     console.log("Dashboard checks passed");
   } finally {

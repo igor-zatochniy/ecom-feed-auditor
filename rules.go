@@ -50,7 +50,7 @@ var advice = map[string][4]string{
 	"FIELD_INVALID":     {"Ошибка в полях фида", "Интеграция", "P1", "Исправьте исходные значения или привязку колонок. Загрузите фид заново."},
 	"GTIN_REVIEW":       {"Не указан GTIN", "Каталог", "P3", "Уточните, присвоен ли код этой упаковке. Не создавайте произвольный GTIN."},
 	"GTIN_INVALID":      {"Некорректный GTIN", "Каталог", "P2", "Проверьте длину, ведущие нули и контрольную цифру по данным производителя."},
-	"MPN_REVIEW":        {"Нет GTIN и MPN", "Каталог", "P3", "Уточните у производителя, есть ли артикул для этой упаковки."},
+	"MPN_REVIEW":        {"Нет GTIN и MPN", "Каталог", "P3", "Уточните у производителя, есть ли у этой упаковки штрихкод или артикул. Не придумывайте код."},
 	"PAGE_GONE":         {"Страница удалена", "Витрина", "P1", "Повторно откройте URL после выгрузки. Проверьте замену адреса или снятие товара."},
 	"PAGE_UNKNOWN":      {"Страница не проверена", "Витрина", "P2", "Проверьте доступ, лимиты и снимок. Не считайте страницу удалённой."},
 	"VARIANT_WRONG":     {"Открыт другой вариант", "Витрина", "P1", "Проверьте, сохраняется ли параметр варианта при переходах. В чистой сессии должен открыться SKU из фида."},
@@ -346,9 +346,12 @@ func (w *crawler) audit(h Head, s *Snapshot, prev *Report, progress func(int)) *
 			r.pass("CURRENCY_DIFF")
 		}
 		if o.GTIN == "" {
-			r.add("GTIN_REVIEW", "REVIEW", "GTIN упаковки", "Не указан")
+			// Many shops sell goods without a code. One note is enough, and it is not an error of the offer.
 			if o.MPN == "" {
-				r.add("MPN_REVIEW", "REVIEW", "MPN производителя", "Не указан")
+				r.add("MPN_REVIEW", "NOTE", "GTIN или MPN производителя", "Не указаны")
+				r.Checks["GTIN_REVIEW"] = "NOTE"
+			} else {
+				r.add("GTIN_REVIEW", "NOTE", "GTIN упаковки", "Не указан")
 			}
 		} else if !gtinOK(o.GTIN) {
 			r.add("GTIN_INVALID", "FAIL", "GTIN с контрольной цифрой", o.GTIN)
@@ -415,7 +418,6 @@ func (w *crawler) audit(h Head, s *Snapshot, prev *Report, progress func(int)) *
 			break
 		}
 		z := &out.Summary
-		z.Issues += len(r.Findings)
 		if r.Page != nil && (r.Page.Status == 200 || r.Page.Status == 404 || r.Page.Status == 410) {
 			z.Pages++
 		}
@@ -440,6 +442,11 @@ func (w *crawler) audit(h Head, s *Snapshot, prev *Report, progress func(int)) *
 		severity := map[string]bool{}
 		for _, f := range r.Findings {
 			severity[f.Outcome] = true
+			if f.Outcome == "NOTE" {
+				z.Notes++
+			} else {
+				z.Issues++
+			}
 		}
 		switch {
 		case severity["FAIL"]:
@@ -487,6 +494,9 @@ func diff(r, prev *Report) {
 			}
 		}
 		for i, f := range x.Findings {
+			if f.Outcome == "NOTE" {
+				continue
+			}
 			k := key{id, f.Rule}
 			change := "new"
 			if _, ok := pending[k]; ok {

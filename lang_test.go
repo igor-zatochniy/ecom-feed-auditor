@@ -75,7 +75,8 @@ func TestTranslationsAreComplete(t *testing.T) {
 	// Messages of the checks. The command line stays in Russian.
 	skip := map[string]bool{}
 	for _, text := range []string{
-		"Магазин", " и ", // has its own place in the interface, joins amounts of money
+		"Магазин", " и ", " і ", // has its own place in the interface, join amounts of money
+		"web/lang.js: нет таблицы переводов", moneyRx.String(), russianRx.String(),
 		"название", "ГРН.", "ГРН", "вналичии", "внаявності", "нетвналичии", "немаєвнаявності", "предзаказ",
 		"нет", "немає", "подзаказ", "підзамовлення", // words of a feed
 		"неверная сумма", "валюта", "формат цены", "цифры", "некорректная дата RFC3339", // become another message
@@ -103,6 +104,13 @@ func TestTranslationsAreComplete(t *testing.T) {
 			}
 			text, err := strconv.Unquote(literal.Value)
 			if err != nil || !cyrillic.MatchString(text) || skip[text] {
+				return true
+			}
+			// Texts of a client report may come from the panel as well.
+			if name == "report_pdf.go" || name == "phrases.go" {
+				if all["report"][text] == nil && all["interface"][text] == nil && all["messages"][text] == nil {
+					t.Errorf("%s: no translation of %q", name, text)
+				}
 				return true
 			}
 			text = verb.ReplaceAllString(text, "{}")

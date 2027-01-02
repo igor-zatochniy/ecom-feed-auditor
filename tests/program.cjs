@@ -69,6 +69,11 @@ async function testProgram(file) {
     assert.deepEqual([run.status, run.summary.total, run.summary.failed], ["completed", 1, 0]);
     const report = await (await call("audits/" + run_id + "/export?format=html&lang=en")).text();
     assert.match(report, /<html lang="en">/);
+    const pdf = await call(
+      "audits/" + run_id + "/export?format=pdf&lang=uk&store=Чайна&author=Igor&contact=t.me/igor",
+    );
+    assert.equal(pdf.headers.get("content-type"), "application/pdf");
+    assert.match(Buffer.from(await pdf.arrayBuffer()).toString("latin1"), /^%PDF-1\.7[^]*%%EOF\n$/);
     assert.ok(fs.existsSync(path.join(folder, "feed-data", "audit_reports", run_id + ".gz")));
     console.log("Program checks passed, version " + run.version);
   } finally {

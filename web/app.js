@@ -142,6 +142,7 @@ const labels = {
   cancelled: "Остановлен",
   FAIL: "Ошибка",
   REVIEW: "Проверить",
+  NOTE: "Примечание",
   UNKNOWN: "Нет данных",
   SKIPPED: "Пропущено",
   PASS: "Совпадает",
@@ -194,6 +195,17 @@ const date = (v) =>
         })
         .replace(/ [гр]\./, "") + " UTC"
     : "—";
+// A count with its noun: "предложение|предложения|предложений".
+const plural = (n, forms) => {
+  const form = t(forms).split("|"),
+    ten = n % 10,
+    hundred = n % 100;
+  let i = 2;
+  if (lang === "en") i = n === 1 ? 0 : 2;
+  else if (ten === 1 && hundred !== 11) i = 0;
+  else if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) i = 1;
+  return fmt(n) + " " + form[i];
+};
 const kv = (obj) =>
   "<dl>" +
   Object.entries(obj)
@@ -352,7 +364,12 @@ function render() {
   r.results = r.results || [];
   all = r.results
     .flatMap((x) => x.findings.map((f) => ({ x, f })))
-    .sort((a, b) => a.f.priority.localeCompare(b.f.priority) || a.x.offer.row - b.x.offer.row);
+    .sort(
+      (a, b) =>
+        a.f.priority.localeCompare(b.f.priority) ||
+        noticed(a.f.rule) - noticed(b.f.rule) ||
+        a.x.offer.row - b.x.offer.row,
+    );
   const el = $("#content");
   if (tab === "overview")
     el.innerHTML = r.unavailable
@@ -472,7 +489,7 @@ function overview() {
  </div>
  <div class="lower-grid">
  <section class="card priorities"><div class="cardhead"><h2>${t("Приоритетные проблемы")}</h2>${act("tab-issues", t("Все {}", fmt(z.issues)) + " " + icon("arrow"), "", "plain")}</div>
- ${issueTable(all.slice(0, 5), true)}</section>
+ ${issueTable(groups(all.filter(isIssue)).slice(0, 5), true)}${notes(all)}</section>
  <section class="card panel coverage"><div class="row between"><h2>${t("Охват проверок")}</h2>${toolButton("tab-coverage", "launch", t("Подробное покрытие"))}</div>
  <div class="bars">${bars
    .map(
@@ -494,6 +511,31 @@ function problemIcon(rule) {
   if (rule.includes("PAGE") || rule.includes("IMAGE")) return "broken";
   return "file";
 }
+// What the buyer notices first. The client report keeps the same order in report_pdf.go.
+const buyerSees = ["PRICE_DIFF", "VARIANT_WRONG", "STOCK_DIFF", "CURRENCY_DIFF", "MARKET_DIFF", "PAGE_GONE"];
+const noticed = (rule) => (buyerSees.includes(rule) ? buyerSees.indexOf(rule) : buyerSees.length);
+// Advice about the catalogue does not change the status of an offer.
+const isIssue = ({ f }) => f.outcome !== "NOTE";
+// One row for a rule, however many offers it touches. The widest go first among equals.
+function groups(list) {
+  const rules = new Map();
+  for (const item of list) {
+    if (rules.has(item.f.rule)) rules.get(item.f.rule).same.push(item);
+    else rules.set(item.f.rule, { ...item, same: [item] });
+  }
+  return [...rules.values()].sort(
+    (a, b) =>
+      a.f.priority.localeCompare(b.f.priority) ||
+      noticed(a.f.rule) - noticed(b.f.rule) ||
+      b.same.length - a.same.length,
+  );
+}
+function notes(list) {
+  const rows = groups(list.filter((item) => !isIssue(item)));
+  if (!rows.length) return "";
+  return `<div class="notes"><span class="picon">${icon("info")}</span><div><b>${t("Примечания о каталоге")}</b><small>${t("Не влияют на статус предложений")}</small></div>
+ <div class="notelist">${rows.map(({ f, same }) => `<button data-act="rule-${esc(f.rule)}">${esc(said(f.title))}<b>${fmt(same.length)}</b>${icon("right", "chev")}</button>`).join("")}</div></div>`;
+}
 function issueTable(list, compact = false) {
   if (!list.length)
     return (
@@ -507,15 +549,24 @@ function issueTable(list, compact = false) {
       ...(compact ? [] : [t("Ответственный"), t("Статус")]),
       "",
     ],
-    list.map(
-      ({ x, f }) => `<tr data-row="${x.offer.row}">
- <td><button class="problem" data-row="${x.offer.row}"><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
+    list.map(({ x, f, same = [] }) => {
+      const many = same.length > 1,
+        target = many ? `data-act="rule-${esc(f.rule)}"` : `data-row="${x.offer.row}"`,
+        ids = same.slice(0, 4).map((item) => item.x.offer.id || "#" + item.x.offer.row);
+      const offer = many
+        ? [
+            plural(same.length, "предложение|предложения|предложений"),
+            ids.join(", ") + (same.length > ids.length ? "…" : ""),
+          ]
+        : [x.offer.id || "—", named(x.offer.title)];
+      return `<tr ${target}>
+ <td><button class="problem" ${target}><span class="picon ${problemIcon(f.rule)}">${icon(problemIcon(f.rule))}</span>
  <span class="problemText"><b>${esc(said(f.title))}</b><code>${esc(f.rule)}</code></span></button></td>
- <td class="offer"><b>${esc(x.offer.id || "—")}</b><small>${esc(named(x.offer.title))}</small></td>
+ <td class="offer"><b>${esc(offer[0])}</b><small>${esc(offer[1])}</small></td>
  <td class="prio">${badge(f.priority)}</td>
  ${compact ? "" : `<td>${esc(said(f.owner))}</td><td>${badge(f.outcome)}</td>`}
- <td class="to">${icon("right", "chev")}</td></tr>`,
-    ),
+ <td class="to">${icon("right", "chev")}</td></tr>`;
+    }),
   );
 }
 
@@ -546,7 +597,7 @@ function searchDialog() {
       other = [];
     const limit = 9;
     for (const x of r.results) {
-      if (!q && x.findings.length === 0) continue;
+      if (!q && rowState(x) === "CLEAN") continue;
       const o = x.offer;
       const group = q && o.id.toLowerCase() === q ? ids : q && o.sku.toLowerCase() === q ? skus : other;
       if (group.length >= limit) continue;
@@ -686,8 +737,14 @@ function updateTable() {
         [o[k], x[k], f[k]].includes(v),
     );
   });
-  const n = list.length,
-    pages = Math.max(1, Math.ceil(n / 30));
+  // The list starts with one row for a rule. A rule or a search opens the offers behind it.
+  const flat = tab !== "issues" || filters.rule || filters.q,
+    shown = tab === "issues" && !flat && filters.outcome !== "NOTE" ? list.filter(isIssue) : list,
+    advice = shown === list ? "" : notes(list);
+  const n = shown.length;
+  list = flat ? shown : groups(shown);
+  const rules = flat ? 0 : list.length,
+    pages = Math.max(1, Math.ceil(list.length / 30));
   listPage = Math.max(1, Math.min(pages, listPage));
   list = list.slice((listPage - 1) * 30, listPage * 30);
   const variant = tab === "variants";
@@ -722,7 +779,7 @@ function updateTable() {
                     esc(money(x.effective_minor, o.currency)),
                     esc(x.variant === "exact" && !p.price_note ? money(p.price_minor, p.currency) : "—"),
                     esc(label(o.availability) || "—"),
-                    fmt(x.findings.length),
+                    fmt(x.findings.filter((f) => isIssue({ f })).length),
                   ];
               return (
                 '<tr data-row="' +
@@ -744,8 +801,10 @@ function updateTable() {
         : '<div class="empty">' + t("Совпадений нет") + "</div>";
   $("#rows").innerHTML =
     body +
+    advice +
     '<div class="paging"><small>' +
     t("Найдено {}", fmt(n)) +
+    (rules && rules < n ? " · " + t("Групп: {}", fmt(rules)) : "") +
     '</small><span class="push"></span>' +
     act("prev", "←") +
     listPage +
@@ -800,7 +859,7 @@ function details(n) {
               [t("Получено")]: said(f.actual),
               ...(f.rule === "PRICE_DIFF" ? { [t("Разница")]: d } : {}),
               [t("Ответственный")]: said(f.owner),
-              [t("Динамика")]: label(f.change),
+              ...(f.change ? { [t("Динамика")]: label(f.change) } : {}),
             }) +
             '<div class="notice">' +
             esc(said(f.action)) +
@@ -869,7 +928,7 @@ function coverage() {
     [t("Отличается цена"), z.price_diff, z.compared, t("Сопоставимые цены")],
     [t("Отличается наличие"), z.stock_diff, z.stock, t("Сопоставимые статусы")],
     [t("Страница удалена"), z.gone, z.pages, t("Ответы 200, 404 и 410")],
-    [t("Нет GTIN"), all.filter((a) => a.f.rule === "GTIN_REVIEW").length, r.done, t("Обработанные строки")],
+    [t("Нет GTIN"), r.results.filter((x) => !x.offer.gtin).length, r.done, t("Обработанные строки")],
   ];
   return (
     '<div class="card"><div class="cardhead"><h2>' +
@@ -1006,12 +1065,15 @@ function help() {
       kv({
         [t("Ошибка")]: t("Есть подтверждённый конфликт, например другой SKU или неверный GTIN."),
         [t("Нет данных")]: t("Не удалось проверить страницу, регион или конкретное поле."),
-        [t("Проверить")]: t("Нужна ручная проверка. Например, не у всех товаров есть GTIN."),
+        [t("Проверить")]: t("Нужна ручная проверка. Например, язык страницы отличается от целевого."),
+        [t("Примечание")]: t(
+          "Совет по каталогу, который не меняет статус товара. Например, не у всех товаров есть GTIN.",
+        ),
         [t("Пропущено")]: t("Не выполнено условие сравнения."),
         [t("Без замечаний")]: t("Нет замечаний в рамках выполненных проверок."),
       }) +
       p(
-        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. В списке проблем видны все отдельные наблюдения.",
+        "Для диаграммы каждая строка учитывается один раз. Приоритет имеют ошибка, затем нехватка данных, затем ручная проверка. Одинаковые замечания собраны в одну строку. Нажмите её, чтобы увидеть все товары.",
       ) +
       p("P1 — критичное расхождение, P2 — задача по данным или доступу, P3 — рекомендация."),
   );
@@ -1063,14 +1125,82 @@ function exportMenu() {
             "</a>";
     })
     .join("");
+  const pdf = (sub) =>
+    icon("file") + "<div><b>" + t("Отчёт для клиента (PDF)") + "</b><small>" + sub + "</small></div>";
+  // A copy of a report has no server behind it. The demo shows a ready file instead.
+  const client = !offline
+    ? '<button class="choice" data-act="client">' +
+      pdf(t("Ошибки, что исправить и ваш контакт")) +
+      "</button>"
+    : r.demo
+      ? `<a class="btn choice" target="_blank" rel="noreferrer" href="${sample()}">${pdf(t("Готовый пример на вымышленном магазине"))}</a>`
+      : "";
   dialog(
     t("Экспорт отчёта"),
-    opts +
-      act("print", t("Печать текущей вкладки / PDF"), "file", "plain") +
+    client +
+      opts +
+      act("print", t("Печать текущей вкладки"), "file", "plain") +
       '<p class="fine">' +
       t("Проверьте содержимое перед передачей. JSON и HTML включают исходные поля фида и доказательства.") +
       "</p>",
   );
+}
+const sample = () =>
+  "https://igor-zatochniy.github.io/ecom-feed-auditor/sample-report-" +
+  (lang === "en" ? "en" : "uk") +
+  ".pdf";
+// The name and the contacts go into every report of the same person, so the browser remembers them.
+const AUTHOR_KEY = "feed-auditor-author";
+function clientReport() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(AUTHOR_KEY)) || {};
+  } catch {}
+  const field = (title, name, value, max, hint = "") =>
+    `<label>${title}<input name="${name}" maxlength="${max}" value="${esc(value)}" placeholder="${esc(hint)}"></label>`;
+  dialog(
+    t("Отчёт для клиента"),
+    '<form id="client">' +
+      field(t("Название магазина"), "store", r.config.source, 120) +
+      field(t("Кто подготовил"), "author", saved.author, 80, t("Имя или компания")) +
+      field(t("Контакты через запятую"), "contact", saved.contact, 160, t("t.me/имя, почта или телефон")) +
+      '<p class="fine">' +
+      t("Имя и контакты остаются в этом браузере и попадают только в PDF.") +
+      '</p><div class="error" role="alert"></div><button class="primary" type="submit">' +
+      icon("download") +
+      t("Скачать PDF") +
+      "</button></form>",
+  );
+  const form = $("#client");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)),
+      button = form.querySelector("button"),
+      name = r.config.source,
+      day = r.started.slice(0, 10);
+    try {
+      localStorage.setItem(AUTHOR_KEY, JSON.stringify({ author: d.author, contact: d.contact }));
+    } catch {}
+    button.disabled = true;
+    try {
+      const query = new URLSearchParams({ format: "pdf", lang, ...d });
+      const res = await fetch(api + "audits/" + r.run_id + "/export?" + query);
+      if (!res.ok) throw Error(said((await res.json()).error) || t("Ошибка запроса"));
+      const title = (d.store || name).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+      download(await res.blob(), ["feed-report", title, day].filter(Boolean).join("-") + ".pdf");
+      if (form.isConnected) modal.close();
+    } catch (err) {
+      form.querySelector(".error").textContent = err.message;
+      button.disabled = false;
+    }
+  };
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 // Only the texts of the auditor change their language. Data from the feed and the pages stays as it came.
 function translated(key, value) {
@@ -1144,12 +1274,7 @@ function save(kind) {
     doc.querySelector("dialog").innerHTML = "";
     payload = "<!DOCTYPE html>" + doc.outerHTML;
   }
-  const u = URL.createObjectURL(new Blob([payload], { type: "application/octet-stream" }));
-  let a = document.createElement("a");
-  a.download = "feed-audit." + kind;
-  a.href = u;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 1000);
+  download(new Blob([payload], { type: "application/octet-stream" }), "feed-audit." + kind);
 }
 function newAudit() {
   const c = r.demo
@@ -1484,6 +1609,8 @@ document.addEventListener("click", async (e) => {
     if (a.startsWith("status-")) return openList("offers", { rowState: a.slice(7) });
     if (a === "metric-compared") return openList("offers", { price_state: "COMPARED" });
     if (a === "metric-prices") return openList("issues", { rule: "PRICE_DIFF" });
+    if (a.startsWith("rule-"))
+      return openList("issues", { ...(tab === "issues" ? filters : {}), rule: a.slice(5) });
     if (a.startsWith("tab-")) {
       modal.close();
       tab = a.slice(4);
@@ -1502,6 +1629,7 @@ document.addEventListener("click", async (e) => {
     else if (a === "help") help();
     else if (a === "about") about();
     else if (a === "export") exportMenu();
+    else if (a === "client") clientReport();
     else if (a === "print") {
       modal.close();
       window.print();
